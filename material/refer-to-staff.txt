@@ -1,0 +1,21 @@
+# Questions on these topics always go to staff, because the township's own papers disagree or contain a mistake,
+# or because the answer is the trustee's to give.
+#
+# topic | words that show the topic, separated by semicolons | why staff should answer
+#
+# The reasons are for staff. Residents only see "Please ask staff".
+
+Office hours | office hours; hours; what time; when are you open; open today; closing time | The 2026 Standards say Monday and Wednesday 9-3 and Friday 9-2. The January 2025 checklist says Monday to Friday 9-1. The website gives two more sets of hours.
+Holidays | holiday; holidays; Memorial Day | The 2026 Standards print the Memorial Day date as May 25, 5025.
+Social Security numbers | social security number; social security numbers; SSN; SSNs | The TA-1 says the number is optional. The 2026 Standards (III-6) ask for one for each member of the household. The checklist does not say whose.
+Accepted ID | which ID; what ID; passport; driver's license; identification | The checklist accepts a U.S. passport. The 2026 Standards (III-6) list an Indiana ID, a university ID and a driver's license, and do not mention a passport.
+Work rules and who is excused | workfare; work requirement; excused from work; exempt from work; have to work | The 2026 Standards (IV-27) send readers to Section IV-33 for the reasons someone is excused, but that section is about vendor fraud.
+Lump sums | lump sum; tax refund; inheritance; lawsuit; settlement; pension payment | The 2026 Standards say $400 over 180 days in the definitions, and $100 over one year in III-16.
+Late fees and past-due rent or mortgage | late fee; late fees; past due; behind on rent; behind on my rent; behind on my mortgage; arrears; back rent | The 2026 Standards allow some late fees and one earlier month in IV-10, and refuse late charges and past-due mortgage payments in IV-12.
+Renting from a relative | relative is my landlord; rent from a relative; rent from my; landlord is my | The 2026 Standards treat this differently in IV-10, IV-12 and IV-15.
+Fraud penalties | fraud; false information; penalty for lying | The 2026 Standards say two years in III-9 item 1 and up to ten years in item 22.
+How long a decision takes | how long; when will I know; when will I hear; decision time; three days; 72 hours | The 2026 Standards (III-3) say 72 hours, not counting weekends and legal holidays, and possibly 72 more. The earnings form says three working days.
+Heating and energy help | energy assistance; EAP; heating assistance; heating bill | The 2026 Standards name different agencies for energy assistance in IV-21 and IV-22.
+Paying help back | pay it back; pay back; repay; repayment | The 2026 Standards (IV-28) point to Sections IV-36, 38 and 39, which do not exist.
+Emergency SNAP food help | SNAP crisis; shutdown; emergency food | The website page was written for the November 2025 government shutdown. Staff need to say whether it still applies.
+Filling in the form by hand | own handwriting; own hand; by hand; handwriting; fill it out for me | The 2026 Standards (III-1) ask for the applicant's own handwriting, and also say the trustee helps when asked or needed.

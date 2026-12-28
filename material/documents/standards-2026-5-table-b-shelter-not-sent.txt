@@ -1,0 +1,10 @@
+Send to Claude: no
+
+TABLE B. MAXIMUM SHELTER PAYMENTS
+Unit Type                          Monthly Amount
+0 BR                               $910.00
+1 BR                               $1,060.00
+2BR                                $1,270.00
+3 BR                               $1,520.00
+4BR                                $2,040.00
+Fair Market Rent Costs for Zip Code 47906, 2026

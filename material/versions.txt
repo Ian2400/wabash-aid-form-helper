@@ -1,0 +1,35 @@
+# The township documents the helper uses, one line for each file in the documents folder.
+# Being listed here does not mean the trustee has approved anything. Approval, with its review-by date,
+# is recorded separately on the office computer by the "Check material" step.
+#
+# file | title | version | copied on (year-month-day) | where it was posted
+#
+# In each file, the first line says whether its text may go to Claude. A file without that line is never sent.
+# Text in square brackets that starts "[Note, not in the original:" was added here. Everything else is the township's own wording,
+# mistakes included. Page numbers are left out. Files ending "-not-sent" hold the rules on who can get help and
+# how much, moved out of the chapter they came from.
+#
+# SHA-256 of the originals, to tell later whether a new download is the same document:
+#   2026 Standards: ecd0e2f83c94f72f63db69741f5fd024721e9735b0177b96097ec84d9b0ee1df
+#   January 2025 checklist: 89427eeef20eef7735eab5ad1e2ea4069b493361f9c8d17c0b12e3bde6fe8c08
+#   Shelter Verification Form: 2d14db5a467e4564dd62b932bdaaf7df96b3d3cf1593663eb8ed406f0f43f017
+#   Request for Earnings Information: 18cb867fde6bfcbb782ff9fca11f0cdf626db7bd6e358aa799876488515fa2ce
+
+checklist-2025-01.txt | Township Assistance document checklist | January 2025 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+other-help.txt | Other help in the community | as shown on the website on the copy date | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/resources/ and https://wabashtownship79.in.gov/trustees/township-assistance/snap-crisis/
+request-for-earnings-information.txt | Request for Earnings Information form | posted June 2024 | 2026-12-28 | https://wabashtownship79.in.gov/wp-content/uploads/2024/06/Request-for-Earnings-Information.pdf
+shelter-verification-form.txt | Shelter Verification Form | 2024 | 2026-12-28 | https://wabashtownship79.in.gov/wp-content/uploads/2024/06/Wabash-Township-Shelter-Verification-Form-2024.pdf
+standards-2026-0-contents-and-adoption.txt | 2026 Standards, contents and adoption | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-1-definitions.txt | 2026 Standards, Chapter I, definitions | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-1-definitions-not-sent.txt | 2026 Standards, Chapter I, definitions kept from Claude | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-2-office.txt | 2026 Standards, Chapter II, policies and office | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-3-applying.txt | 2026 Standards, Chapter III, applying | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-3-rules-not-sent.txt | 2026 Standards, Chapter III, rules kept from Claude | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-4-general.txt | 2026 Standards, Chapter IV, general sections | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-4-rules-not-sent.txt | 2026 Standards, Chapter IV, rules kept from Claude | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-a-income-not-sent.txt | 2026 Standards, Table A, Income | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-b-shelter-not-sent.txt | 2026 Standards, Table B, Shelter payments | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-c-food-not-sent.txt | 2026 Standards, Table C, Food | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-d-supplies-not-sent.txt | 2026 Standards, Table D, Household supplies | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-e-burial-not-sent.txt | 2026 Standards, Table E, Burial | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
+standards-2026-5-table-f-wasted-resources-not-sent.txt | 2026 Standards, Table F, Wasted resources | adopted January 20, 2026 | 2026-12-28 | https://wabashtownship79.in.gov/trustees/township-assistance/assistance-documents/
