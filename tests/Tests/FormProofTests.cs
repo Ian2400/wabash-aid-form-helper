@@ -131,6 +131,35 @@ public class FormProofTests
         if (!caught) Assert.Empty(changes);
     }
 
+    /// <summary>Beside the form's print, not on it, in each ink color.</summary>
+    [Theory]
+    [InlineData(0, 0, 255)]
+    [InlineData(255, 0, 0)]
+    [InlineData(0, 0, 0)]
+    public async Task Check06_Trial_InkRightAgainstTheFormsPrintIsCaught(int red, int green, int blue)
+    {
+        var birthDate = new AnswerSpace(new XRect(277, 134, 86, 13));
+        var blank = (await FormCheck.Look(Blank))[1];
+        // The leftmost dot of the slashes in "Date of Birth". The patch ends just before it.
+        var edge = blank.PixelsIn(birthDate.Area).Where(blank.IsPrinted).MinBy(pixel => pixel % blank.Width);
+        var (x, y) = (edge % blank.Width / 2.0, edge / blank.Width / 2.0);
+        var marked = Fill([], (page, pen) =>
+        {
+            if (page == 2) pen.DrawRectangle(new XSolidBrush(XColor.FromArgb(red, green, blue)), x - 2, y, 2, 0.5);
+        });
+        var changes = await FormCheck.Changes(Blank, marked, [.. Enumerable.Range(1, PagesInForm)
+            .Select(page => new FilledPage(page, page == 2 ? [.. Page2Spaces, birthDate] : SpacesOn(page)))]);
+        Assert.Contains("page 2: an answer touches the form's own print", changes);
+    }
+
+    [Fact]
+    public async Task Check06_Trial_ATurnedPageIsCaught()
+    {
+        using var form = PdfReader.Open(new MemoryStream(Blank), PdfDocumentOpenMode.Modify);
+        form.Pages[2].Rotate = 180;
+        Assert.Contains("page 3: size or direction changed", await Changes(Save(form), []));
+    }
+
     [Fact]
     public async Task Check06_Trial_ACopiedPageWithAnUnlistedLayerIsCaught()
     {
@@ -335,17 +364,21 @@ public static class FormCheck
     static bool IsCoveredOver(Picture blank, Picture filled, XRect space)
     {
         var paper = blank.PixelsIn(space).Where(pixel => !blank.IsPrinted(pixel)).ToList();
-        return paper.Count(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - Noise) > paper.Count / 2;
+        return paper.Count(pixel => GotDarker(blank, filled, pixel)) > paper.Count / 2;
     }
 
+    /// <summary>In red, green or blue. Blue ink leaves the blue as bright as the paper, so one color is not enough.</summary>
+    static bool GotDarker(Picture blank, Picture filled, int pixel) =>
+        Enumerable.Range(pixel * 4, 3).Any(i => filled.Shades[i] < blank.Shades[i] - Noise);
+
     public static IEnumerable<int> NewInk(Picture blank, Picture filled, XRect place) =>
-        blank.PixelsIn(place).Where(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - Noise);
+        blank.PixelsIn(place).Where(pixel => GotDarker(blank, filled, pixel));
 
     /// <summary>One page as Windows shows it, four bytes for each dot.</summary>
     public sealed record Picture(int Width, int Height, byte[] Shades)
     {
         /// <summary>Darker than half, so the form's grey shading and the soft edges of letters do not count.</summary>
-        public bool IsPrinted(int pixel) => pixel >= 0 && pixel < Width * Height && Shades[pixel * 4] < 128;
+        public bool IsPrinted(int pixel) => pixel >= 0 && pixel < Width * Height && Enumerable.Range(pixel * 4, 3).Any(i => Shades[i] < 128);
 
         public IEnumerable<int> PixelsIn(XRect place) =>
             from y in Enumerable.Range((int)(place.Y * PixelsPerPoint), (int)Math.Ceiling(place.Height * PixelsPerPoint))

@@ -47,6 +47,7 @@ One of the tests, `Check16_PublicRepoClean`, searches every file and all past ve
 - names, street addresses and phone numbers
 - nine digits in a row with no dashes, dots or spaces
 - network folders (paths that start with two backslashes)
+- folder paths written without the drive letter, with extra backslashes, or in web form (with %5C or %2F)
 - text inside pictures and compressed files, which includes most PDF and Word files
 - keys and passwords in a form it does not know
 

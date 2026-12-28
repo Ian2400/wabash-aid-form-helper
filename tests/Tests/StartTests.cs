@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace AidFormHelper.Tests;
 
-/// <summary>Added without touching Program.cs or a project file. It takes over the placeholder first page.</summary>
+/// <summary>Takes over the placeholder first page.</summary>
 sealed class OpenTestPart : IHelperPart
 {
     public bool StaffOnly => false;
@@ -18,6 +18,12 @@ sealed class OpenTestPart : IHelperPart
         app.MapGet("/", () => "test part");
         app.MapPost("/", () => "posted");
         app.MapGet("/fails", string () => throw new InvalidOperationException("Testy McSample 000-12-3456"));
+        app.MapGet("/fails-halfway", async (HttpResponse response) =>
+        {
+            await response.WriteAsync("half a page");
+            await response.Body.FlushAsync();
+            throw new InvalidOperationException("Testy McSample");
+        });
     }
 }
 
@@ -28,8 +34,19 @@ sealed class StaffTestPart : IHelperPart
     public void AddPages(WebApplication app) => app.MapGet("/staff-test", () => "staff");
 }
 
+sealed class BrokenPart : IHelperPart
+{
+    public BrokenPart() => throw new FormatException("Testy McSample");
+
+    public bool StaffOnly => false;
+
+    public void AddPages(WebApplication app) { }
+}
+
 public class StartTests
 {
+    static readonly IHelperPart[] TestParts = [new OpenTestPart(), new StaffTestPart()];
+
     static CancellationToken Stop => TestContext.Current.CancellationToken;
 
     static HttpClient NewWindow() => new(new SocketsHttpHandler { UseProxy = false });
@@ -38,21 +55,32 @@ public class StartTests
         (await window.GetAsync(address, Stop)).StatusCode;
 
     [Fact]
-    public async Task Start_ShowsAPlaceholderUntilAPartBringsTheFirstPage()
+    public async Task Start_ThePlaceholderGivesWayToAPartWithTheFirstPage()
     {
-        await using var alone = await Helper.StartAsync();
+        await using var alone = await Helper.StartAsync([new PlaceholderPart()]);
         using var window = NewWindow();
-        var page = await window.GetStringAsync(alone.OpeningAddress, Stop);
-        Assert.Contains("Do not use it for a real application", page);
+        Assert.Contains("Do not use it for a real application", await window.GetStringAsync(alone.OpeningAddress, Stop));
 
-        await using var withPart = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+        await using var withPart = await Helper.StartAsync([new PlaceholderPart(), new OpenTestPart()]);
         Assert.Equal("test part", await window.GetStringAsync(withPart.OpeningAddress, Stop));
+    }
+
+    [Fact]
+    public async Task Start_TheProgramFindsItsOwnParts()
+    {
+        var found = Helper.FindParts([typeof(StartTests), typeof(IHelperPart), typeof(StaffTestPart), typeof(OpenTestPart)]);
+        Assert.Equal([typeof(OpenTestPart), typeof(StaffTestPart)], found.Select(part => part.GetType()));
+
+        // Whichever part has the first page, there is one only if the program found it.
+        await using var helper = await Helper.StartAsync();
+        using var window = NewWindow();
+        Assert.Equal(HttpStatusCode.OK, await Get(window, helper.OpeningAddress));
     }
 
     [Fact]
     public async Task Check16_LocalOnly_OnlyTheOpenedWindowGetsIn()
     {
-        await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+        await using var helper = await Helper.StartAsync(TestParts);
         using var opened = NewWindow();
         using var other = NewWindow();
 
@@ -73,7 +101,7 @@ public class StartTests
     [Fact]
     public async Task Check16_LocalOnly_TwoWindowsRacingWithOneKeyCannotBothWin()
     {
-        await using var helper = await Helper.StartAsync();
+        await using var helper = await Helper.StartAsync(TestParts);
         var results = await Task.WhenAll(Enumerable.Range(0, 20).Select(async _ =>
         {
             using var window = NewWindow();
@@ -85,7 +113,7 @@ public class StartTests
     [Fact]
     public async Task Check16_LocalOnly_TheCookieIsHiddenFromScriptsAndOtherSites()
     {
-        await using var helper = await Helper.StartAsync();
+        await using var helper = await Helper.StartAsync(TestParts);
         using var window = new HttpClient(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false });
         var reply = await window.GetAsync(helper.OpeningAddress, Stop);
 
@@ -110,7 +138,7 @@ public class StartTests
     [InlineData(null, "http://localhost")]
     public async Task Check16_LocalOnly_PagesElsewhereAreRefusedEvenWithTheCookie(string? host, string? origin)
     {
-        await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+        await using var helper = await Helper.StartAsync(TestParts);
         using var window = NewWindow();
         Assert.Equal(HttpStatusCode.OK, await Get(window, helper.OpeningAddress));
 
@@ -132,7 +160,7 @@ public class StartTests
     [InlineData("POST")]
     public async Task Check16_LocalOnly_OnlyAGetUsesTheKey(string method)
     {
-        await using var helper = await Helper.StartAsync();
+        await using var helper = await Helper.StartAsync(TestParts);
         using var other = NewWindow();
         using var request = new HttpRequestMessage(new HttpMethod(method), helper.OpeningAddress);
         Assert.Equal(HttpStatusCode.Forbidden, (await other.SendAsync(request, Stop)).StatusCode);
@@ -149,7 +177,7 @@ public class StartTests
         Environment.SetEnvironmentVariable("Kestrel__Endpoints__Other__Url", "http://0.0.0.0:0");
         try
         {
-            await using var helper = await Helper.StartAsync();
+            await using var helper = await Helper.StartAsync(TestParts);
             var port = new Uri(helper.Address).Port;
 
             var listening = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(l => l.Port == port);
@@ -172,7 +200,7 @@ public class StartTests
     [Fact]
     public async Task Start_FilesInWwwrootAreServedOnlyBehindTheDoor()
     {
-        await using var helper = await Helper.StartAsync();
+        await using var helper = await Helper.StartAsync(TestParts);
         var file = helper.Address + "/about.txt";
         using var opened = NewWindow();
         using var other = NewWindow();
@@ -187,7 +215,7 @@ public class StartTests
     [Fact]
     public async Task Start_RefusalsAndFailuresShowAnAccessiblePageWithEveryProtection()
     {
-        await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+        await using var helper = await Helper.StartAsync(TestParts);
         using var opened = NewWindow();
         using var other = NewWindow();
         await Get(opened, helper.OpeningAddress);
@@ -213,18 +241,43 @@ public class StartTests
         }
     }
 
+    /// <summary>A console someone has paused, for example by clicking in it: whoever writes to it waits.</summary>
+    sealed class PausedConsole : StringWriter
+    {
+        public ManualResetEventSlim Resumed { get; } = new();
+
+        public ManualResetEventSlim Written { get; } = new();
+
+        public override void WriteLine(string? value)
+        {
+            Resumed.Wait();
+            base.WriteLine(value);
+            Written.Set();
+        }
+    }
+
     [Fact]
-    public async Task Start_APageFailureIsLoggedByTypeOnly()
+    public async Task Start_APageFailureReachesThePersonFirstAndIsLoggedByTypeOnly()
     {
         var before = Console.Error;
-        using var log = new StringWriter();
-        Console.SetError(TextWriter.Synchronized(log));
+        var log = new PausedConsole();
+        Console.SetError(log);
         try
         {
-            await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+            await using var helper = await Helper.StartAsync(TestParts);
             using var window = NewWindow();
+            window.Timeout = TimeSpan.FromSeconds(5);
             await Get(window, helper.OpeningAddress);
-            await Get(window, helper.Address + "/fails");
+            try
+            {
+                var reply = await window.GetAsync(helper.Address + "/fails", Stop);
+                Assert.Contains("ask a staff member", await reply.Content.ReadAsStringAsync(Stop));
+            }
+            finally
+            {
+                log.Resumed.Set();
+            }
+            Assert.True(log.Written.Wait(TimeSpan.FromSeconds(5), Stop));
         }
         finally
         {
@@ -232,6 +285,23 @@ public class StartTests
         }
         Assert.Contains("A page failed: InvalidOperationException", log.ToString());
         Assert.DoesNotContain("McSample", log.ToString());
+    }
+
+    [Fact]
+    public async Task Start_APageThatFailsHalfwayNeverLooksFinished()
+    {
+        await using var helper = await Helper.StartAsync(TestParts);
+        using var window = NewWindow();
+        await Get(window, helper.OpeningAddress);
+        await Assert.ThrowsAsync<HttpRequestException>(() => window.GetStringAsync(helper.Address + "/fails-halfway", Stop));
+    }
+
+    [Fact]
+    public async Task Start_APartThatCannotBeMadeIsReportedByItsOwnError()
+    {
+        var (result, shown, _) = await Run([], () => Helper.StartAsync(Helper.FindParts([typeof(BrokenPart)])));
+        Assert.Equal(1, result);
+        Assert.Contains("(FormatException)", shown);
     }
 
     static async Task<(int Result, string Shown, int Waits)> Run(
@@ -261,7 +331,7 @@ public class StartTests
     [Fact]
     public async Task Start_AMissingEdgeIsOnePlainSentence()
     {
-        var (result, shown, waits) = await Run([], () => Helper.StartAsync(),
+        var (result, shown, waits) = await Run([], () => Helper.StartAsync(TestParts),
             _ => throw new System.ComponentModel.Win32Exception(2, "msedge.exe not found"));
 
         Assert.Equal((1, 1), (result, waits));
@@ -277,7 +347,7 @@ public class StartTests
         {
             async Task<(HttpStatusCode Open, HttpStatusCode Staff)> Visit(string materialFolder)
             {
-                await using var helper = await Helper.StartAsync(materialFolder, typeof(StartTests).Assembly);
+                await using var helper = await Helper.StartAsync(TestParts, materialFolder);
                 using var window = NewWindow();
                 return (await Get(window, helper.OpeningAddress), await Get(window, helper.Address + "/staff-test"));
             }
@@ -321,6 +391,17 @@ public class StartTests
             using (Deny(inner, FileSystemRights.CreateFiles, me))
                 Assert.Equal(hidden, await Visit(folder.FullName));
 
+            // A folder this account cannot look into might hold files it cannot change.
+            using (Deny(inner, FileSystemRights.ListDirectory, me))
+                Assert.Equal(hidden, await Visit(folder.FullName));
+
+            var tucked = new FileInfo(Path.Combine(folder.FullName, "tucked-away.txt"));
+            File.WriteAllText(tucked.FullName, "approved words");
+            tucked.Attributes = FileAttributes.Hidden | FileAttributes.ReadOnly;
+            Assert.Equal(hidden, await Visit(folder.FullName));
+            tucked.Attributes = FileAttributes.Normal;
+            tucked.Delete();
+
             Assert.Equal(shown, await Visit(folder.FullName)); // every rule above was taken away again
         }
         finally
@@ -360,7 +441,7 @@ public class StartTests
             File.AppendAllText(own, " still");
             File.Delete(own);
 
-            await using var helper = await Helper.StartAsync(folder.FullName, typeof(StartTests).Assembly);
+            await using var helper = await Helper.StartAsync(TestParts, folder.FullName);
             using var window = NewWindow();
             Assert.Equal(HttpStatusCode.OK, await Get(window, helper.OpeningAddress));
             Assert.Equal(HttpStatusCode.NotFound, await Get(window, helper.Address + "/staff-test"));

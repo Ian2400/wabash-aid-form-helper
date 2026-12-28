@@ -101,10 +101,13 @@ public sealed class Helper : IAsyncDisposable
 
     public ValueTask DisposeAsync() => app.DisposeAsync();
 
+    /// <summary>Starts the helper with every part in this program.</summary>
+    public static Task<Helper> StartAsync() => StartAsync(FindParts(typeof(Helper).Assembly.GetTypes()));
+
+    /// <param name="parts">Tests name the parts they need, so a new part in the program cannot upset them.</param>
     /// <param name="materialFolder">Only tests set this. There is no way to set it when starting the program,
     /// because a resident could then name a folder of their own and be taken for staff.</param>
-    /// <param name="alsoLookIn">Tests pass their own assembly to add test parts.</param>
-    public static async Task<Helper> StartAsync(string? materialFolder = null, params Assembly[] alsoLookIn)
+    internal static async Task<Helper> StartAsync(IEnumerable<IHelperPart> parts, string? materialFolder = null)
     {
         // The empty builder reads no settings files or environment variables, so nothing outside
         // this file can open another address. It also writes no logs, which could hold answers.
@@ -126,17 +129,12 @@ public sealed class Helper : IAsyncDisposable
         // Staff keep the approved material up to date. The Windows account residents use cannot change it,
         // so for that account the staff pages are never added at all.
         var isStaff = CanChange(materialFolder ?? Path.Combine(AppContext.BaseDirectory, "material"));
-        foreach (var part in FindParts([typeof(Helper).Assembly, .. alsoLookIn]))
+        foreach (var part in parts)
         {
             if (isStaff || !part.StaffOnly)
                 part.AddPages(app);
         }
 
-        // A fallback, so the part that brings the real first page can simply claim "/".
-        app.MapFallback("/", context => Pages.Show(context, StatusCodes.Status200OK,
-            "Township aid-form helper: not in use", "Township aid-form helper",
-            "This program is still being built. Do not use it for a real application.",
-            "Please ask township staff for the paper form."));
 
         await app.StartAsync();
         door.Address = app.Urls.Single();
@@ -196,12 +194,26 @@ public sealed class Helper : IAsyncDisposable
     static extern SafeFileHandle CreateFileW(
         string name, uint access, FileShare share, nint security, uint creation, uint flags, nint template);
 
-    static IEnumerable<IHelperPart> FindParts(IEnumerable<Assembly> assemblies) =>
-        assemblies
-            .SelectMany(assembly => assembly.GetTypes())
+    internal static IEnumerable<IHelperPart> FindParts(IEnumerable<Type> types) =>
+        types
             .Where(type => type is { IsClass: true, IsAbstract: false } && type.IsAssignableTo(typeof(IHelperPart)))
             .OrderBy(type => type.FullName, StringComparer.Ordinal)
-            .Select(type => (IHelperPart)Activator.CreateInstance(type, nonPublic: true)!);
+            .Select(type => (IHelperPart)Activator.CreateInstance(type,
+                // Without the last one, a part's own error would be hidden inside a general one.
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DoNotWrapExceptions,
+                binder: null, args: null, culture: null)!);
+}
+
+/// <summary>The first page until a part brings the real one. That part can simply claim "/".</summary>
+sealed class PlaceholderPart : IHelperPart
+{
+    public bool StaffOnly => false;
+
+    // A fallback, so any other page at "/" wins.
+    public void AddPages(WebApplication app) => app.MapFallback("/", context => Pages.Show(context, StatusCodes.Status200OK,
+        "Township aid-form helper: not in use", "Township aid-form helper",
+        "This program is still being built. Do not use it for a real application.",
+        "Please ask township staff for the paper form."));
 }
 
 /// <summary>What every reply has in common, and the few fixed pages the helper itself shows.</summary>
@@ -229,18 +241,23 @@ static class Pages
         }
         catch (Exception error)
         {
-            // The type only: the message could hold an answer.
-            Console.Error.WriteLine($"A page failed: {error.GetType().Name}");
             if (response.HasStarted)
             {
                 context.Abort(); // half a page is out already, so end it rather than let it look finished
-                return;
             }
-            response.Clear();
-            await Show(context, StatusCodes.Status500InternalServerError,
-                "Something went wrong: township aid-form helper", "Something went wrong",
-                "This page did not work. It is not your fault.",
-                "Please ask a staff member for help.");
+            else
+            {
+                response.Clear();
+                await Show(context, StatusCodes.Status500InternalServerError,
+                    "Something went wrong: township aid-form helper", "Something went wrong",
+                    "This page did not work. It is not your fault.",
+                    "Please ask a staff member for help.");
+                await response.CompleteAsync();
+            }
+
+            // Last, because a paused console holds up whoever writes to it, and the person should not wait for that.
+            // The type only: the message could hold an answer.
+            Console.Error.WriteLine($"A page failed: {error.GetType().Name}");
         }
     }
 
