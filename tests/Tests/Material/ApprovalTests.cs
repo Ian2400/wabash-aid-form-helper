@@ -454,6 +454,32 @@ public sealed class ApprovalTests : IDisposable
         Assert.Contains("not set", Assert.Single(refused.Reasons));
     }
 
+    [Theory]
+    [InlineData("caf\u00e9.txt", "cafe\u0301.txt")] // one accented letter, written two ways
+    [InlineData("name.txt", "na\u00adme.txt")] // with a soft hyphen, which cannot be seen
+    public void Check19_AnAcceptedApprovalCountsEvenWithLookalikeFileNames(string one, string other)
+    {
+        File.WriteAllText(At("explanations/" + one), "One.\n");
+        File.WriteAllText(At("explanations/" + other), "Two.\n");
+
+        Approve();
+
+        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+    }
+
+    [Fact]
+    public void Check19_ASecondHelperStartingDoesNotTurnQuestionsOff()
+    {
+        Approve();
+        // What Helper.CanChange holds for a moment while it starts: a trial file, and each file opened for writing.
+        using var trial = new FileStream(At("documents/.access-check-made-up"), FileMode.CreateNew, FileAccess.ReadWrite,
+            FileShare.None, 1, FileOptions.DeleteOnClose);
+        using var opened = new FileStream(At("documents/rules.txt"), FileMode.Open, FileAccess.Write,
+            FileShare.ReadWrite | FileShare.Delete);
+
+        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+    }
+
     [Fact]
     public void Check19_LineEndingsDoNotChangeTheFingerprintButWordsDo()
     {
