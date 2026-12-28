@@ -145,6 +145,7 @@ public class StartTests
     {
         // A common way to open a web program to the network. It must have no effect here.
         Environment.SetEnvironmentVariable("ASPNETCORE_URLS", "http://0.0.0.0:0");
+        Environment.SetEnvironmentVariable("Kestrel__Endpoints__Other__Url", "http://0.0.0.0:0");
         try
         {
             await using var helper = await Helper.StartAsync();
@@ -163,6 +164,7 @@ public class StartTests
         finally
         {
             Environment.SetEnvironmentVariable("ASPNETCORE_URLS", null);
+            Environment.SetEnvironmentVariable("Kestrel__Endpoints__Other__Url", null);
         }
     }
 
