@@ -22,6 +22,9 @@ The Office of the Township Trustee may public aid in the form of purchasing hous
 SECTION IV-5. SHELTER ASSISTANCE.
 The Township shall provide aid in whatever form is necessary to provide shelter or prevent the loss of shelter so long as such aid constitutes the most economical and practical method of relieving the Applicant. Clients will not be denied shelter assistance merely because they are buying their home. However, the amount paid on behalf of a client may not exceed the shelter allowance standards contained in Section V, Table B and must still meet the test of being the most economical and practical method of relieving the applicant.
 
+SECTION IV-6. SHELTER DEFINED.
+For the purpose of administering shelter assistance, the definition of a shelter unit is a house, a mobile home, an apartment, a group of rooms, or a single room, occupied as separate living quarters, or if vacant, intended for occupancy as separate living quarters. "Separate Living Quarters" are those in which the occupants do not live and eat with any other person(s) in the building and which have direct access from the outside of the building or through a common hall. If a housing unit is vacant, the criteria of separateness and direct access apply to the intended occupants. Exceptions to the definition of "Shelter" may include; temporary group homes and/or shelters. (IC 12-7-2-177)
+
 SECTION IV-7. RESIDENCY/SHELTER VERIFICATION.
 It is necessary for the Township to make a determination regarding the Applicant's living arrangements and residency. In order to verify an Applicant's residency, the Township shall consider items including, but are not limited to, the following:
 1. Valid Indiana ID.
@@ -219,3 +222,6 @@ For purposes of this section, the estate of a Township Assistance recipient incl
 
 SECTION IV-31. REPORTING (Payee).
 The Township may from time to time report and recommend to other governmental agencies (AFDC, TANK, or Social Security Administration) the misuse of funds by a recipient. The Township may officially recommend, when reporting misuse, that the recipient's cash "award" be placed in the hands of a "protective or designated payee", The Township may refuse to extend aid to an individual or household member until such time as the applicant initiates and executes the proper instruments for obtaining a payee to handle their finances. The Township may agree to serve as the payee,
+
+SECTION IV-32. REPORTING (Abuse and/or Neglect).
+The Township shall report all suspected cases of abuse or neglect to the proper authorities. Un-emancipated youth requesting Township Assistance will automatically be reported to the Tippecanoe County Office of the Department of Child Services.

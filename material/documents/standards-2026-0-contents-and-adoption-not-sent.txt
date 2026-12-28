@@ -1,4 +1,4 @@
-Send to Claude: yes
+Send to Claude: no
 
 2026
 TOWNSHIP ASSISTANCE ELIGIBILITY

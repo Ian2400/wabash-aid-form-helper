@@ -1,0 +1,969 @@
+# What is held back from Claude, and why
+#
+# This is a log for township staff and the trustee. Claude never sees it, and the program does not read it.
+# You can add notes here at any time. Notes alone do not need new tests or a new approval.
+#
+# NEVER WRITE ANYTHING ABOUT A RESIDENT HERE. No names, no stories, no contact details. This file is public.
+#
+# THE RULE
+# Claude may have a passage that says what to bring, sign or do, who does what, or what happens to an application.
+# Held back: any passage that says who or what counts, how much, or what leads to refusal.
+# Why: the Standards sometimes count less than the TA-1 asks about. A true quote could make someone leave a person,
+# income or property off a form they sign under oath. The helper must also never hint at who gets help.
+#
+# HOW TO RELEASE A PASSAGE
+# 1. Under its entry, write what staff or residents needed in "Feedback". Leave out anything about a person.
+# 2. In "Decision", write who decided, the date, and what was decided. The trustee has to agree.
+# 3. Move the passage, word for word, from the file named in "Kept in" to a file whose first line is
+#    "Send to Claude: yes". Files ending "-not-sent" can never be marked yes, so move the words, not the mark.
+# 4. If "refer-to-staff.txt" has the same topic, change it too, or the question will still go to staff.
+# 5. Move the entry to "Released" at the end of this file, so the history is kept.
+# 6. Run the answer tests again and read the answers they list. Moving a passage turns questions off until this is done.
+# 7. Get the trustee's approval on the "Check material" page.
+# If the public copy of the code should match, a programmer also updates its test of what Claude may see.
+#
+# HOW TO HOLD BACK SOMETHING NEW
+# Move the passage to a "-not-sent" file, add an entry here, then do steps 6 and 7.
+#
+# WHO DECIDED
+# Ian ruled on 2026-12-28 to hold these back and to keep this log, so that more can be released later if the helper
+# works well. The trustee has not reviewed any of it.
+# The groups below are the builder's suggestion only. Nobody has decided to release anything.
+
+
+# ============================================================
+# GROUP 1. LOOKS EASIEST TO RELEASE LATER
+# Mostly about what to do, or a plain list, with little that could make someone leave something off the form.
+# ============================================================
+
+Document: 2026 Standards
+Section: Front pages
+Title: Title and table of contents
+Kept in: standards-2026-0-contents-and-adoption-not-sent.txt
+Starts with: 2026 TOWNSHIP ASSISTANCE ELIGIBILITY
+Why: Held to be careful, not because of the rule itself. It names every topic, held ones too, such as denials and wasted resources. Someone could take a heading for an answer.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Last page
+Title: Adoption statement
+Kept in: standards-2026-0-contents-and-adoption-not-sent.txt
+Starts with: These standards are hereby adopted
+Why: Held to be careful, not because of the rule itself. It is held only because it shares a page with the contents.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: ADULT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: ADULT means
+Why: Says who or what counts. It says who counts as an adult in the household. The signing rule for people 18 and over stays with Claude, in the checklist and III-12.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: APPLICANT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: APPLICANT means
+Why: Says who or what counts. It says who counts as the person applying, including for someone who cannot apply alone.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: BASIC NECESSITIES
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: BASIC NECESSITIES means
+Why: Says who or what counts. It says which kinds of spending and needs count.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: MEDICAL ASSISTANCE
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: MEDICAL ASSISTANCE or
+Why: Says who or what counts. It says what counts as medical help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: MEDICAL NECESSITY
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: MEDICAL NECESSITY means
+Why: Says who or what counts. It says what counts as a medical need.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-2
+Title: COOPERATION
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-2.
+Why: Says what leads to refusal. It mostly says what to do and sign, but also says other public assistance has to come first.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-15
+Title: RECEIPTS-EXPENDITURES
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-15.
+Why: Says who or what counts. It mostly says to bring receipts, but also says which spending counts.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-19
+Title: BASIC NECESSITIES
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-19.
+Why: Says who or what counts. It says which kinds of spending and needs count.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-3
+Title: HOUSEHOLD NECESSITIES, FURNISHINGS, AND APPLIANCES
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-3.
+Why: Says who or what counts. It says which household items can count as needs.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-4
+Title: HOUSEHOLD SUPPLIES
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-4.
+Why: Says how much. It lists household supplies, and points to the amounts in Table D.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-18
+Title: CLOTHING
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-18.
+Why: Says who or what counts. It says when clothing counts as a need.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-20
+Title: TRANSPORTATION
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-20.
+Why: Says who or what counts. It lists the trips that can be paid for.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-29
+Title: ESTATE REIMBURSEMENT
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-29.
+Why: Says who or what counts. It says when the township can claim money from someone's estate, and which relatives prevent that.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: The township's website
+Section: Two pages
+Title: Other help in the community
+Kept in: other-help.txt
+Starts with: OTHER HELPFUL RESOURCES
+Why: Held to be careful, not because of the rule itself. It could sound like "you can get this" if Claude picked from it. Everyone sees the same page instead.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+
+# ============================================================
+# GROUP 2. MIGHT BE RELEASED WITH CARE
+# Useful for explaining the form, but each could make someone leave something out, or give up. It would need extra
+# wording or tests, and in some cases the Standards should be corrected first.
+# ============================================================
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: ASSISTANCE
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: ASSISTANCE means
+Why: Says who or what counts. It counts only help from the township. The TA-1 also asks about other help, so someone could leave that out.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: COUNTABLE ASSET
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: COUNTABLE ASSET means
+Why: Says who or what counts. It says which property counts. It leaves out things the TA-1 asks about, such as an ordinary car.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: COUNTABLE INCOME
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: COUNTABLE INCOME means
+Why: Says who or what counts. It says which income counts and for which days. Someone could leave out income the TA-1 asks about.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: ELIGIBILITY
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: ELIGIBILITY means
+Why: Held to be careful, not because of the rule itself. It calls help a "right to receive benefits". Quoted alone, it could sound like a promise.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: EMANCIPATED CHILD
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: EMANCIPATED CHILD means
+Why: Says who or what counts. It says which young people count as independent.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: EMERGENCY
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: EMERGENCY means
+Why: Says who or what counts. It says what counts as an emergency, which is one of the conditions for help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: EXTRAORDINARY CIRCUMSTANCES
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: EXTRAORDINARY CIRCUMSTANCES means
+Why: Says who or what counts. It says what counts as extraordinary, which can lead to an exception to the income limit.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: FULL TIME EMPLOYMENT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: FULL TIME EMPLOYMENT means
+Why: Says who or what counts. It says how many hours of work count as full time.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: HOUSEHOLD
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: HOUSEHOLD means
+Why: Says who or what counts. It says who counts as a household. Someone could leave a roommate or another person off the form.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: INCOME
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: INCOME means
+Why: Says who or what counts. It says what counts as income and leaves out food stamps, which the TA-1 asks about.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: RECIPIENT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: RECIPIENT means
+Why: Says who or what counts. It says which member of a household counts as the one receiving help, and so may have to work.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: RELATIVE
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: RELATIVE includes
+Why: Says who or what counts. It says who counts as a relative and leaves out aunts and uncles. Someone could leave a person off the form.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: RESIDENT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: RESIDENT is
+Why: Says who or what counts. It says who counts as living in the township, which is one of the conditions for help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: RESOURCES
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: RESOURCES means
+Why: Says who or what counts. It says which property counts. Its short list could be read as the whole list.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: SEASONAL EMPLOYMENT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: SEASONAL EMPLOYMENT means
+Why: Says who or what counts. It says which work counts as seasonal, which changes how income is worked out.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: SHELTER
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: SHELTER means
+Why: Says who or what counts. It says which homes count, which affects help with rent.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-4
+Title: REFERRALS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-4.
+Why: Says what leads to refusal. It gives a deadline for applying elsewhere and a 60-day refusal for missing it.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-14
+Title: COUNTABLE INCOME
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-14.
+Why: Says who or what counts. It lists what counts as income. Someone could leave out income the TA-1 asks about.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-16
+Title: ONE TIME AWARDS/SETTLEMENTS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-16.
+Why: Says how much. It gives a $100 figure and a time limit for lump sums. It also disagrees with the definition of wasted resources.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-18
+Title: EMERGENCY
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-18.
+Why: Says who or what counts. It says what counts as an emergency, which is one of the conditions for help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-20
+Title: ASSETS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-20.
+Why: Says who or what counts. It says to report everything owned, but then says which property counts.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-6
+Title: SHELTER DEFINED
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-6.
+Why: Says who or what counts. It says which homes count, which affects help with rent.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-19
+Title: SCHOOL CLOTHING
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-19.
+Why: Says who or what counts. It gives the conditions and deadline for school clothing.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-28
+Title: REPAYMENTS
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-28.
+Why: Says what leads to refusal. It says when paying help back is a condition. It points to sections that do not exist.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-32
+Title: REPORTING (Abuse and/or Neglect)
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-32.
+Why: Says who or what counts. It says which young people are reported to the state. Someone could be frightened away from asking for help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: January 2025 checklist
+Section: Documents to bring
+Title: Large expenses without a receipt
+Kept in: checklist-2025-01-not-sent.txt
+Starts with: Any large expenses
+Why: Says what leads to refusal. It says which spending counts against someone on a later application.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+
+# ============================================================
+# GROUP 3. PROBABLY STAYS HELD BACK
+# Amounts, conditions and reasons for refusal. With these, Claude could work out who gets help.
+# ============================================================
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: INDIGENT
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: INDIGENT means
+Why: Says who or what counts. It says who counts as being in need, which is close to saying who gets help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: JUST CAUSE FIRING
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: JUST CAUSE FIRING is
+Why: Says what leads to refusal. It lists reasons for losing a job that can lead to a refusal.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: I-2, definitions
+Title: WASTED RESOURCES
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: WASTED RESOURCES means
+Why: Says what leads to refusal. It says which spending counts against someone, with amounts and dates. It also disagrees with III-16.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-6
+Title: INITIAL ELIGIBILITY
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-6.
+Why: Says who or what counts. It lists the conditions for getting help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-8
+Title: AFFIRMATION OF DENIAL
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-8.
+Why: Says what leads to refusal. It says what is not paid after an earlier refusal.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-9
+Title: DENIALS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-9.
+Why: Says what leads to refusal. It lists the reasons for refusal and how long each lasts.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-10
+Title: EMPLOYMENT
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-10.
+Why: Says what leads to refusal. It ties help to looking for work, and says who may get help once.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-13
+Title: INCOME
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-13.
+Why: Says who or what counts. It says how income is worked out against the limit.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-17
+Title: SPECIAL CONDITIONS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-17.
+Why: Says who or what counts. It says when the income limit can be set aside.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-21
+Title: LIQUIDATION
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-21.
+Why: Says what leads to refusal. It says what has to be sold or cashed in before help is given.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-22
+Title: EXEMPTIONS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-22.
+Why: Says who or what counts. It says which property does not have to be sold, and for how long.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-23
+Title: OTHER MEANS
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-23.
+Why: Says what leads to refusal. It says other means are considered before help is given.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-1
+Title: FOOD ORDER ALLOTMENTS
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-1.
+Why: Says how much. It says how food help is worked out.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-2
+Title: FOOD ORDER LIMITATIONS
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-2.
+Why: Says what leads to refusal. It says who cannot get food help.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-5
+Title: SHELTER ASSISTANCE
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-5.
+Why: Says how much. It sets limits on help with housing costs.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-7
+Title: RESIDENCY/SHELTER VERIFICATION
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-7.
+Why: Says who or what counts. It says how living in the township is decided, and who is refused over immigration status or age.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-8
+Title: RESIDENCY REQUIREMENTS
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-8.
+Why: Says who or what counts. It gives the residency and immigration conditions.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-9
+Title: EMERGENCY AND RESIDENCY
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-9.
+Why: Says who or what counts. It says when someone only visiting the township can be helped.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-10
+Title: SHELTER
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-10.
+Why: Says what leads to refusal. It says when rent is not paid, and sets a limit on late fees.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-11
+Title: FIRST TIME RESIDENT
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-11.
+Why: Says what leads to refusal. It says when someone who left a relative's home can be refused.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-12
+Title: MORTGAGE/ LAND CONTRACT
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-12.
+Why: Says what leads to refusal. It says when mortgage help is given or refused.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-13
+Title: OTHER SHELTER
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-13.
+Why: Says what leads to refusal. It says when housing costs are not paid.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-14
+Title: EMERGENCY SHELTER
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-14.
+Why: Says what leads to refusal. It says who can be refused a place in a shelter.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-15
+Title: SHELTER ENCUMBERED
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-15.
+Why: Says how much. It limits help with rent paid to a relative.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-16
+Title: TAX SUPPORTED SHELTER PROGRAMS
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-16.
+Why: Says what leads to refusal. It says which housing programs are not paid.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-17
+Title: SHELTER MOVING
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-17.
+Why: Says what leads to refusal. It refuses some people who moved in the last 60 days.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-21
+Title: FUEL
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-21.
+Why: Says what leads to refusal. It gives the conditions for help with fuel.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-22
+Title: UTILITIES (IC 12-20-16-3)
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-22.
+Why: Says what leads to refusal. It says which utility bills are paid and which are not.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-23
+Title: BURIAL (IC 12-20-16-12)
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-23.
+Why: Says who or what counts. It gives the conditions for help with a burial.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-24
+Title: NON-RESIDENT ASSISTANCE
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-24.
+Why: Says what leads to refusal. It says when people from elsewhere can be helped or refused.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-25
+Title: TEMPORARY RELIEF
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-25.
+Why: Says what leads to refusal. It says other means are considered before lasting help is given.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-26
+Title: MEDICAL ASSISTANCE IC 12-20-16-2
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-26.
+Why: Says what leads to refusal. It refuses medical help when another program could pay.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-27
+Title: SUPPLEMENTAL SECURITY INCOME OR SOCIAL SECURITY DISABILITY
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-27.
+Why: Says what leads to refusal. It ties help for people waiting on SSI or disability payments to work rules and a signed form. It also points to the wrong section.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: IV-31
+Title: REPORTING (Payee)
+Kept in: standards-2026-4-rules-not-sent.txt
+Starts with: SECTION IV-31.
+Why: Says what leads to refusal. It says help can stop until someone else handles a person's money.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table A
+Title: INCOME
+Kept in: standards-2026-5-table-a-income-not-sent.txt
+Starts with: CHAPTER V TOWNSHIP
+Why: Says how much. It gives the income limits.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table B
+Title: MAXIMUM SHELTER PAYMENTS
+Kept in: standards-2026-5-table-b-shelter-not-sent.txt
+Starts with: TABLE B.
+Why: Says how much. It gives the most that is paid for housing.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table C
+Title: FOOD ASSISTANCE
+Kept in: standards-2026-5-table-c-food-not-sent.txt
+Starts with: TABLE C.
+Why: Says how much. It gives the food amounts.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table D
+Title: HOUSEHOLD SUPPLIES ASSISTANCE
+Kept in: standards-2026-5-table-d-supplies-not-sent.txt
+Starts with: TABLE D.
+Why: Says how much. It gives the household supply amounts.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table E
+Title: BURIAL ASSISTANCE (MAXIMUM AMOUNTS)
+Kept in: standards-2026-5-table-e-burial-not-sent.txt
+Starts with: TABLE E.
+Why: Says how much. It gives the burial amounts.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: Table F
+Title: ALLOWABLE WASTED RESOURCES
+Kept in: standards-2026-5-table-f-wasted-resources-not-sent.txt
+Starts with: TABLE F.
+Why: Says how much. It gives the amounts of spending that can lead to a refusal.
+Held since: 2026-12-28
+Decided by: Ian, when the plan was approved. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: January 2025 checklist
+Section: Scheduling TA Appointment
+Title: Emergency contacts
+Kept in: checklist-2025-01-not-sent.txt
+Starts with: If you're facing an emergency
+Why: Held to be careful, not because of the rule itself. It is about emergencies. Someone in an emergency needs a person now, so staff answer, not Claude.
+Held since: 2026-12-28
+Decided by: Ian. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+
+# ============================================================
+# RELEASED
+# ============================================================
+# Nothing yet.

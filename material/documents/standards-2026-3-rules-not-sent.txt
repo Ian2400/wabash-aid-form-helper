@@ -1,5 +1,8 @@
 Send to Claude: no
 
+SECTION III-2. COOPERATION.
+During the application process, the Applicant will be required to complete the Application For Township Assistance – Form TA-1. The Applicant will be required to cooperate with an investigation of the Applicant’s and each member of the Applicant’s household personal finances, present and previous occupation, family responsibilities, and eligibility to receive other types of income in the immediate future from any source, including, past or present employment, a pending claim or cause of action that may result in a monetary award, or other governmental assistance. The investigation may contact the Applicant’s relatives who may be able and willing to assist the Applicant. The Township requires, except in cases of emergencies, that an Applicant for Township Assistance make an application for and utilize all other forms of public assistance before being granted Township Assistance. All adult members of the household will be required to sign all necessary documents, including the Application For Township Assistance – Form TA-1 and the Disclosure and Release of Information Form. See Ind. Code §§ 12-20-6-5,-9.
+
 SECTION III-4. REFERRALS.
 If the Township authorizes Township Assistance on an "emergency" basis and refers the Applicant or member of the Applicant’s household to make application for another governmental program, the client has fifteen (15) working days from the date Township Assistance is authorized to make an application with the other governmental source. Failure on the part of Applicant or member of the Applicant’s household to make and complete the required application process may result in the applicant being denied future Township Assistance for sixty (60) days. See Ind. Code § 12-20-6-3 ,-5.
 
@@ -53,11 +56,51 @@ An individual on maternity leave, an individual working at least 6 months at a t
 SECTION III-13. INCOME.
 The income guidelines used for determining the eligibility are found in Section V, Schedule A and Income includes all monetary benefits received by any members of a household, regardless of age, during the thirty (30) day period preceding the request for Township Assistance. The monthly income of Applicants of members of Applicants households defined to be seasonably employed will be determined by dividing the sum of the prior 12 months of income by 12, if the request for assistance is made during the period of the established or customary vacation, holiday or off-season of work. Examples of such employment are school bus drivers and construction workers. See Ind. Code § 12-20-5.5; Ind. Code 12-7-2-44.7.
 
+SECTION III-14. COUNTABLE INCOME.
+Except as otherwise provided by law, countable income shall include, but not necessarily limited to the following, either paid to the individual members of the household or accrued and legally available for withdrawal by an individual member of the household: (IC 12-7-2-44.7)
+1. Gross wages before mandatory deductions.
+2. Social Security benefits, including Supplemental Security and Social Security Disability income.
+3. Aid to Families with Dependent Children- AFDC Temporary Assistance for Needy Families-TANF
+4. Unemployment Compensation.
+5. Worker's Compensation (except compensation that is restricted for the payment of medical expenses).
+6. Vacation pay.
+7. Sick Benefits.
+8. Strike Benefits.
+9. Private or Public Pensions
+10. Taxable income from self-employment.
+11. The value of bartered goods and services provided by another individual for the payment of nonessential needs on behalf of an applicant or an applicant's household if monetary compensation or the provision of basic necessities would have been reasonably available from that individual.
+12. Child Support.
+13. Gifts of cash, goods, or services.
+14. Educational grants and loans to the extent that they are intended to cover the basic living needs.
+15. The monetary value of subsidized housing or utility assistance. (provided by another governmental agency)
+16. The Township reserves the right to inquire about, review, and react to lump sum payments or expectancies received or to be received by the applicant or member of the applicant's household which could have an impact on the applicant's or member of the applicant's household request for service.
+17. Income from seasonal employment.
+18. Any other sources of income, added at the Trustee's discretion.
+
+SECTION III-15. RECEIPTS-EXPENDITURES.
+The Applicant must provide the Township with proper receipts for all expended income.
+1. Receipts for expenditures not considered basic necessities will not be accepted to substantiate need for emergency assistance. See Ind. Code § 12-7-2-200.5; Ind. Code § 12-20-16-1.
+2. The Township requires receipts for all expenditures of income/benefits received by each member of the Applicant’s household. See Ind. Code § 12-7- 2-200.5.
+3. The Trustee considers the payment of cost of shelter, food, lights, water, fuel for heating and cooking, as PRIORITY basic necessities.
+
 SECTION III-16. ONE TIME AWARDS/SETTLEMENTS.
 Applicants and members of the Applicant’s household are required, when requesting Township Assistance, to disclose any lump sum amounts of money from tax refunds, lawsuits, inheritances, or pension payments of one hundred dollars ($100) or more that are expended by: (A) an Applicant seeking Township Assistance; or (B) an adult member of the Applicant's household; during the one (1) year preceding the date of the application for Township Assistance for items or services that are not basic necessities, if at the time of the expenditure that were amounts due and owing for items or services constituting basic necessities.
 
 SECTION III-17. SPECIAL CONDITIONS.
 Exceptional financial obligations, emergencies, and/or extraordinary expenses or circumstances, as may be determined, documented, and approved by the Trustee, may give justification to temporarily waive the income guidelines. The extraordinary circumstance waiver is a one-time waiver for an over income applicant/household. The Township Trustee may require that a police report be filed within 24 hours of contacting the Office of the Township Trustee due to any incident involving theft or other violations of law.
+
+SECTION III-18. EMERGENCY.
+Is defined as "An unpredictable circumstance or a series of unpredictable circumstances that place the applicant's household or a member of an applicant's household in jeopardy for either health or safety reasons and which cannot be remedied in a timely manner by means other than Township Assistance" (IC 12-7-2-76.5)
+
+SECTION III-19. BASIC NECESSITIES.
+Basic necessities are defined, for the purpose of Township Assistance administration, as those services or items essential to meet the minimum standards of health, safety, and decency, such as: food, shelter, clothing including footwear, medical, transportation (to seek and accept employment, to seek medical services, or carry out other necessary household duties), household supplies, essential utility service, and other necessary services or items as the Trustee may determine. (IC 12-7-2-20.5)
+
+SECTION III-20. ASSETS.
+The Applicant and members of the Applicant’s household must also report all assets belonging to the Applicant and any member of the Applicant’s household. Upon request of the Township Trustee, a person holding assets or title to assets of an Applicant or member of the Applicant's household shall provide the Township Trustee with information sufficient to demonstrate the nature and value of those assets for purposes of determining the households financial eligibility to receive Township Assistance. Countable Assets, which may affect eligibility, are those, which are available to the household, but not considered necessary for the health, safety or decent living standard of the household. Countable assets which may affect an Applicant's eligibility for Township Assistance include, but are not necessarily limited to the following:
+1. Real property other than property that is used for the production of income or that is the primary residence of the household;
+2. Savings and checking accounts, certificates of deposit, bonds, stocks, and other intangibles that have a net cash value; and
+3. Boats, other vehicles, or any other personal property used solely for recreational or entertainment purposes.
+See Ind. Code § 12-7-2-44.6; Ind. Code § 12-20-7-3.5.
 
 SECTION III-21. LIQUIDATION.
 All liquid assets (e.g. bank accounts, bonds, certificates of deposit) must be liquidated prior to receiving Township Assistance. Recreational equipment (e.g. boats, motors, camping trailers, motorcycles) must be liquidated in order to receive continued assistance from the Township. All members of the household will be expected to liquidate any of the assets listed in Section III-21, or other items of a similar nature, as soon as possible, but in no event later than thirty (30) days from the date the initial application is filed. Non-essential assets purchased by any member of a household after applying for Township Assistance must be liquidated before further assistance will be authorized. This also includes the Applicant or members of the Applicant’s household entering into a rental agreement for non-essential household items.
