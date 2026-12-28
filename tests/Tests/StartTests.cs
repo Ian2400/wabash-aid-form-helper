@@ -391,12 +391,14 @@ public class StartTests
             using (Deny(inner, FileSystemRights.CreateFiles, me))
                 Assert.Equal(hidden, await Visit(folder.FullName));
 
-            // A folder this account cannot look into might hold files it cannot change.
+            var tucked = new FileInfo(Path.Combine(folder.FullName, "tucked-away.txt"));
+            File.WriteAllText(tucked.FullName, "approved words");
+            Assert.Equal(shown, await Visit(folder.FullName));
+
+            // A folder this account cannot look into might hold files it cannot change, whatever else it can change.
             using (Deny(inner, FileSystemRights.ListDirectory, me))
                 Assert.Equal(hidden, await Visit(folder.FullName));
 
-            var tucked = new FileInfo(Path.Combine(folder.FullName, "tucked-away.txt"));
-            File.WriteAllText(tucked.FullName, "approved words");
             tucked.Attributes = FileAttributes.Hidden | FileAttributes.ReadOnly;
             Assert.Equal(hidden, await Visit(folder.FullName));
             tucked.Attributes = FileAttributes.Normal;
