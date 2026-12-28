@@ -365,6 +365,96 @@ public sealed class ApprovalTests : IDisposable
     }
 
     [Fact]
+    public void Check19_UnchangedMaterialStillNeedsTheFullReading()
+    {
+        Approve();
+        Assert.Equal(73, Load().MinimumAnswersToRead);
+        Assert.Throws<ApprovalRefusedException>(() => Approve(GoodReport() with { AnswersToRead = 45, AnswersRead = 45 }));
+    }
+
+    [Fact]
+    public void Check19_APracticeNewDateNeverChangesTheRealApproval()
+    {
+        Approve(); // no practice record yet, so the real one is what practice starts from
+        var real = File.ReadAllText(At(MaterialStore.ApprovalFile));
+
+        MaterialStore.Redate(folder, Settings, "Someone", ReviewBy.AddYears(1), practice: true, Today);
+
+        Assert.Equal(real, File.ReadAllText(At(MaterialStore.ApprovalFile)));
+        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+    }
+
+    [Fact]
+    public void Check19_PracticeUsesTheRecordThatFitsTheFilesAndReportsADamagedOne()
+    {
+        Approve(GoodReport() with { Practice = true }, practice: true, reviewBy: ReviewBy.AddYears(1));
+        File.AppendAllText(At("documents/rules.txt"), ".");
+        Approve();
+
+        Assert.Equal(new MaterialState.Approved(ReviewBy), Load(practice: true).State);
+        Assert.False(Load(practice: true).PracticeOnly);
+
+        File.WriteAllText(At(MaterialStore.PracticeApprovalFile), "junk");
+        Assert.Contains("damaged", Changes(Load(practice: true))[0]);
+        Assert.IsType<MaterialState.Approved>(Load().State);
+    }
+
+    [Fact]
+    public void Check19_OnlyTheExactMarkerSendsAPageAndAByteOrderMarkDoesNotHideIt()
+    {
+        File.WriteAllText(At("documents/rules.txt"), "Send to Claude: yes, later\n\nText.\n");
+        Assert.Empty(Load().PagesForClaude);
+        Assert.Contains(Changes(Load()), change => change.Contains("first line"));
+
+        File.WriteAllText(At("documents/rules.txt"), "Send to Claude: yes\n\nText.\n", new UTF8Encoding(true)); // as Notepad may save it
+        Assert.Equal("Text.", Assert.Single(Load().PagesForClaude).Text);
+        Assert.Equal(["This material has not been approved."], Changes(Load()));
+    }
+
+    [Theory]
+    [InlineData("utf-16")]
+    [InlineData("utf-8 with a zero byte")]
+    public void Check19_APageWithControlCharactersIsNeverOffered(string saved)
+    {
+        const string text = "Send to Claude: yes\n\nText.\n";
+        File.WriteAllBytes(At("documents/rules.txt"), saved == "utf-16"
+            ? [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(text)]
+            : Encoding.UTF8.GetBytes(text + "\0"));
+
+        Assert.Empty(Load().PagesForClaude);
+        Assert.Contains(Changes(Load()), change => change.Contains("damaged"));
+    }
+
+    [Fact]
+    public void Check19_AStrayCarriageReturnIsAChange()
+    {
+        var before = Load().Fingerprint;
+        File.WriteAllText(At("explanations/name.txt"), "Write your\r name.\n");
+        Assert.NotEqual(before, Load().Fingerprint);
+    }
+
+    [Theory]
+    [InlineData("rules.txt | Made-up rules | 1 | 2030-01-02 | nowhere\n", "listed twice")]
+    [InlineData("gone.txt | Made-up page | 1 | 2030-01-02 | nowhere\n", "missing or damaged")]
+    public void Check19_AWrongVersionListCannotBeApproved(string line, string problem)
+    {
+        File.AppendAllText(At("versions.txt"), line);
+        Assert.Contains(Changes(Load()), change => change.Contains(problem));
+        Assert.Throws<ApprovalRefusedException>(() => Approve(GoodReport()));
+    }
+
+    [Fact]
+    public void Check19_MaterialWithNoModelNamedCannotBeApproved()
+    {
+        var none = Settings with { AnswerModel = "" };
+        var report = new TestReport(Load(settings: none).Fingerprint, true, true, 73, 73, "Made-up Reader", Practice: false);
+
+        var refused = Assert.Throws<ApprovalRefusedException>(() => Approve(report, settings: none));
+
+        Assert.Contains("not set", Assert.Single(refused.Reasons));
+    }
+
+    [Fact]
     public void Check19_LineEndingsDoNotChangeTheFingerprintButWordsDo()
     {
         var path = At("documents/rules.txt");

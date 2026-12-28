@@ -89,6 +89,55 @@ public class TownshipMaterialTests
         Assert.True(help.Info!.CopiedOn >= new DateOnly(2026, 12, 28));
     }
 
+    [Fact]
+    public void Check19_NoWordingThatRefusesHelpIsForClaude()
+    {
+        // The test above looks for headings. This one notices rule text moved under another heading.
+        string[] bars = ["Denial up to", "cannot exceed", "must be liquidated", "four hundred dollars", "being denied future"];
+        var kept = string.Join("\n", Documents.Where(file => !file.SendToClaude).Select(file => file.Text));
+        Assert.All(bars, bar =>
+        {
+            Assert.Contains(bar, kept);
+            Assert.All(Material.PagesForClaude, page => Assert.DoesNotContain(bar, page.Text));
+        });
+    }
+
+    [Fact]
+    public void Check19_TheTwoAddedNotesSayOnlyWhatWasRuled()
+    {
+        const string rest = " is left out of this public copy. Please contact the township office at ta@wabashtownship79.in.gov instead.]";
+        Assert.Equal(
+            [Note + " one staff member's own email address" + rest, Note + " the trustee's texting number" + rest],
+            Regex.Matches(Text("checklist-2025-01"), Regex.Escape(Note) + @"[^\]]*\]").Select(match => match.Value));
+    }
+
+    [Fact]
+    public void Check22_OtherHelpKeepsItsAddressesAndItsWarning()
+    {
+        var help = Text("other-help");
+        Assert.All(
+        [
+            "https://client.lumserve.org/assistance-programs/financial-assistance/",
+            "https://centralusa.salvationarmy.org/lafayette/meet-the-greatest-need/",
+            "https://bauerfamilyresources.org/",
+            "https://www.areaivagency.org/eap/",
+            "https://drive.google.com/file/d/1qGpPorh2JbQuExnBxc8Scj3vhOBYZyDl/view?usp=drive_link",
+            "https://drive.google.com/file/d/1wpd2B_xMVegDIYJE_HSSkvdlq-LHUEsZ/view?usp=drive_link",
+        ], address => Assert.Contains(address, help));
+        Assert.Contains("November 6, 2025. Ask staff whether it still applies.]", help);
+    }
+
+    [Fact]
+    public void Check19_NoReferToStaffTopicIsDropped()
+    {
+        Assert.Equal(
+        [
+            "Office hours", "Holidays", "Social Security numbers", "Accepted ID", "Work rules and who is excused", "Lump sums",
+            "Late fees and past-due rent or mortgage", "Renting from a relative", "Fraud penalties", "How long a decision takes",
+            "Heating and energy help", "Paying help back", "Emergency SNAP food help", "Filling in the form by hand",
+        ], Material.ReferToStaff.Select(topic => topic.Topic));
+    }
+
     /// <summary>
     /// Run by hand, because one original holds contacts that stay out of this repository. Download the four PDFs named in
     /// versions.txt and turn each into text with "pdftotext -enc UTF-8 -table", as standards.txt, checklist.txt, shelter.txt
