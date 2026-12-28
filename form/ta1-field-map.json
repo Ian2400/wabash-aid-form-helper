@@ -1,0 +1,649 @@
+{
+  "blankFormSha256": "43A01C1A766DFE56E3E8E65F6CCDBE25AFEAE4E2168D2F3359886EE641ABBC88",
+  "blocks": {
+    "adult": {"onForm": 3, "onEachCopy": 2, "called": "adult"},
+    "adult-page": {"onForm": 1, "onEachCopy": 1, "called": "set of explanations"},
+    "person": {"onForm": 7, "onEachCopy": 6, "called": "household member"},
+    "vehicle": {"onForm": 3, "onEachCopy": 3, "called": "vehicle"},
+    "relative": {"onForm": 6, "onEachCopy": 6, "called": "relative"},
+    "debt": {"onForm": 9, "onEachCopy": 9, "called": "debt"},
+    "payment": {"onForm": 26, "onEachCopy": 26, "called": "payment"}
+  },
+  "fields": [
+    {"id": "phone", "page": 1, "kind": "text", "label": "Phone number", "format": "phone", "places": [
+      [[46.0, 107.0, 32.0, 12.0], [88.0, 107.0, 27.0, 12.0], [125.0, 107.0, 42.0, 12.0]]]},
+    {"id": "name.last", "page": 1, "kind": "text", "label": "Last name", "block": "adult", "atBottom": true, "places": [
+      [[29.0, 172.5, 137.0, 12.0], [29.0, 184.5, 137.0, 12.0]],
+      [[29.0, 248.5, 137.0, 12.5], [29.0, 261.0, 137.0, 12.0]],
+      [[29.0, 321.5, 137.0, 12.0], [29.0, 333.5, 137.0, 12.0]]]},
+    {"id": "name.first", "page": 1, "kind": "text", "label": "First name", "block": "adult", "atBottom": true, "places": [
+      [[169.0, 172.5, 113.0, 12.0], [169.0, 184.5, 113.0, 12.0]],
+      [[169.0, 248.5, 113.0, 12.5], [169.0, 261.0, 113.0, 12.0]],
+      [[169.0, 321.5, 113.0, 12.0], [169.0, 333.5, 113.0, 12.0]]]},
+    {"id": "name.middle", "page": 1, "kind": "text", "label": "Middle initial", "block": "adult", "atBottom": true, "places": [
+      [[285.0, 172.5, 36.0, 12.0], [285.0, 184.5, 36.0, 12.0]],
+      [[285.0, 248.5, 36.0, 12.5], [285.0, 261.0, 36.0, 12.0]],
+      [[285.0, 321.5, 36.0, 12.0], [285.0, 333.5, 36.0, 12.0]]]},
+    {"id": "sex", "page": 1, "kind": "check", "label": "Male or female", "block": "adult", "oneOnly": true, "choices": {
+      "Male": [[324.6, 172.9, 9, 9], [323.6, 249.8, 9, 9], [323.3, 322.0, 9, 9]],
+      "Female": [[324.8, 184.4, 9, 9], [323.8, 261.3, 9, 9], [323.4, 333.5, 9, 9]]}},
+    {"id": "birthdate", "page": 1, "kind": "text", "label": "Date of birth", "block": "adult", "format": "date", "places": [
+      [[478.0, 177.0, 28.0, 11.5], [511.5, 177.0, 38.5, 11.5], [555.5, 177.0, 26.0, 11.5]],
+      [[478.0, 253.0, 27.5, 11.5], [511.0, 253.0, 38.5, 11.5], [554.5, 253.0, 27.0, 11.5]],
+      [[479.0, 326.0, 26.5, 11.5], [511.0, 326.0, 38.5, 11.5], [554.5, 326.0, 27.0, 11.5]]]},
+    {"id": "address.street", "page": 1, "kind": "text", "label": "Current address: street address or P.O. box", "atBottom": true, "places": [
+      [[29.0, 393.5, 268.0, 12.0], [29.0, 405.5, 268.0, 11.5]]]},
+    {"id": "address.apartment", "page": 1, "kind": "text", "label": "Current address: apartment number", "atBottom": true, "places": [
+      [[300.0, 393.5, 66.5, 12.0], [300.0, 405.5, 66.5, 11.5]]]},
+    {"id": "address.city", "page": 1, "kind": "text", "label": "Current address: city and state", "atBottom": true, "places": [
+      [[372.0, 393.5, 67.0, 12.0], [372.0, 405.5, 67.0, 11.5]]]},
+    {"id": "address.zip", "page": 1, "kind": "text", "label": "Current address: ZIP code", "atBottom": true, "places": [
+      [[443.0, 393.5, 69.0, 12.0], [443.0, 405.5, 69.0, 11.5]]]},
+    {"id": "address.months", "page": 1, "kind": "text", "label": "Current address: how long, months", "format": "number", "places": [
+      [[517.0, 395.5, 33.0, 8.5]]]},
+    {"id": "address.years", "page": 1, "kind": "text", "label": "Current address: how long, years", "format": "number", "places": [
+      [[517.0, 406.0, 33.0, 8]]]},
+    {"id": "previous-address.street", "page": 1, "kind": "text", "label": "Previous address: street address or P.O. box", "atBottom": true, "places": [
+      [[29.0, 465.5, 268.0, 12.5], [29.0, 478.0, 268.0, 12.0]]]},
+    {"id": "previous-address.apartment", "page": 1, "kind": "text", "label": "Previous address: apartment number", "atBottom": true, "places": [
+      [[300.0, 465.5, 66.5, 12.5], [300.0, 478.0, 66.5, 12.0]]]},
+    {"id": "previous-address.city", "page": 1, "kind": "text", "label": "Previous address: city and state", "atBottom": true, "places": [
+      [[372.0, 465.5, 67.0, 12.5], [372.0, 478.0, 67.0, 12.0]]]},
+    {"id": "previous-address.zip", "page": 1, "kind": "text", "label": "Previous address: ZIP code", "atBottom": true, "places": [
+      [[443.0, 465.5, 69.0, 12.5], [443.0, 478.0, 69.0, 12.0]]]},
+    {"id": "previous-address.months", "page": 1, "kind": "text", "label": "Previous address: how long, months", "format": "number", "places": [
+      [[517.0, 467.5, 33.0, 8.5]]]},
+    {"id": "previous-address.years", "page": 1, "kind": "text", "label": "Previous address: how long, years", "format": "number", "places": [
+      [[517.0, 478.5, 33.0, 7.5]]]},
+    {"id": "housing-status", "page": 1, "kind": "check", "label": "What is your housing status?", "block": "adult", "oneOnly": true, "choices": {
+      "Own": [[236.1, 554.1, 9, 9], [361.8, 554.1, 9, 9], [494.6, 554.1, 9, 9]],
+      "Buying": [[235.9, 566.6, 9, 9], [361.6, 566.6, 9, 9], [494.4, 566.6, 9, 9]],
+      "Renting": [[236.0, 580.0, 9, 9], [361.6, 580.0, 9, 9], [494.5, 580.0, 9, 9]],
+      "Homeless": [[236.0, 592.5, 9, 9], [361.8, 592.5, 9, 9], [494.5, 592.5, 9, 9]],
+      "Other": [[236.1, 605.6, 9, 9], [361.8, 605.8, 9, 9], [494.6, 605.8, 9, 9]]}},
+    {"id": "marital-status", "page": 1, "kind": "check", "label": "What is your marital status?", "block": "adult", "oneOnly": true, "choices": {
+      "Married": [[236.0, 640.0, 9, 9], [365.0, 640.0, 9, 9], [496.0, 641.1, 9, 9]],
+      "Single": [[235.8, 652.4, 9, 9], [364.8, 652.4, 9, 9], [495.9, 653.6, 9, 9]],
+      "Divorced": [[235.9, 665.9, 9, 9], [364.8, 665.9, 9, 9], [495.9, 667.0, 9, 9]],
+      "Separated": [[235.9, 678.4, 9, 9], [364.9, 678.4, 9, 9], [496.0, 679.5, 9, 9]],
+      "Widowed": [[236.0, 691.5, 9, 9], [365.0, 691.5, 9, 9], [496.0, 692.6, 9, 9]]}},
+    {"id": "person.name", "page": 2, "kind": "text", "label": "Person's name", "block": "person", "atBottom": true, "places": [
+      [[38.0, 129.0, 145.0, 11.5], [38.0, 140.5, 145.0, 11.0]],
+      [[37.5, 218.0, 145.0, 9.0], [37.5, 227.0, 145.0, 11.0]],
+      [[38.0, 308.0, 145.0, 9.0], [38.0, 317.0, 145.0, 11.0]],
+      [[38.0, 397.0, 145.0, 10.5], [38.0, 407.5, 145.0, 11.0]],
+      [[37.0, 487.5, 145.0, 9.0], [37.0, 496.5, 145.0, 11.0]],
+      [[38.0, 577.5, 145.0, 9.0], [38.0, 586.5, 145.0, 10.0]],
+      [[37.5, 666.5, 145.0, 10.5], [37.5, 677.0, 145.0, 11.0]]]},
+    {"id": "person.relationship", "page": 2, "kind": "check", "label": "Relationship to the applicant", "block": "person", "oneOnly": true, "choices": {
+      "Yourself": [[198.5, 136.4, 9, 9], null, null, null, null, null, null],
+      "Child": [null, [196.6, 229.4, 9, 9], [196.8, 319.0, 9, 9], [196.6, 409.4, 9, 9], [196.5, 500.3, 9, 9], [196.5, 588.9, 9, 9], [196.5, 679.5, 9, 9]],
+      "Spouse": [null, [196.5, 241.9, 9, 9], [196.5, 331.5, 9, 9], [196.4, 421.8, 9, 9], [196.4, 512.8, 9, 9], [196.4, 601.4, 9, 9], [196.4, 692.0, 9, 9]],
+      "Relative": [null, [196.5, 255.3, 9, 9], [196.5, 344.9, 9, 9], [196.5, 435.3, 9, 9], [196.4, 526.1, 9, 9], [196.4, 614.8, 9, 9], [196.4, 705.4, 9, 9]],
+      "Room Mate": [null, [196.6, 267.8, 9, 9], [196.6, 357.4, 9, 9], [196.5, 447.8, 9, 9], [196.5, 538.6, 9, 9], [196.5, 627.3, 9, 9], [196.5, 717.9, 9, 9]],
+      "Other Adult": [null, [196.6, 280.9, 9, 9], [196.8, 370.5, 9, 9], [196.6, 460.9, 9, 9], [196.5, 551.8, 9, 9], [196.5, 640.5, 9, 9], [196.5, 731.0, 9, 9]]}},
+    {"id": "person.birthdate", "page": 2, "kind": "text", "label": "Date of birth", "block": "person", "format": "date", "places": [
+      [[278.0, 134.5, 20.5, 12.0], [303.5, 134.5, 28.5, 12.0], [337.0, 134.5, 25.5, 12.0]],
+      [[278.0, 225.0, 20.5, 12.0], [303.5, 225.0, 28.5, 12.0], [337.0, 225.0, 25.5, 12.0]],
+      [[278.0, 315.0, 20.5, 12.0], [303.5, 315.0, 28.5, 12.0], [337.0, 315.0, 25.5, 12.0]],
+      [[278.0, 404.0, 21.0, 12.0], [304.0, 404.0, 28.5, 12.0], [337.5, 404.0, 25.0, 12.0]],
+      [[278.0, 494.5, 21.5, 12.0], [305.0, 494.5, 28.0, 12.0], [338.0, 494.5, 24.5, 12.0]],
+      [[278.0, 585.5, 21.5, 12.5], [305.0, 585.5, 28.0, 12.5], [338.0, 585.5, 24.5, 12.5]],
+      [[278.0, 675.0, 21.5, 12.0], [305.0, 675.0, 28.0, 12.0], [338.0, 675.0, 24.5, 12.0]]]},
+    {"id": "person.income", "page": 2, "kind": "circle", "label": "Income sources", "block": "person", "choices": {
+      "No Income": [[374.5, 133.5, 56.0, 11.0], [375.5, 220.0, 56.5, 11.0], [376.5, 311.5, 56.5, 11.0], [376.0, 401.5, 56.5, 11.0], [377.5, 492.5, 56.0, 11.0], [377.0, 582.0, 56.5, 11.0], [377.5, 672.0, 56.0, 11.0]],
+      "Social Security": [[374.0, 145.5, 74.5, 12.9], [375.0, 232.0, 75.0, 12.9], [376.0, 323.5, 75.0, 12.9], [375.5, 413.5, 74.5, 12.9], [377.0, 504.5, 74.5, 12.9], [376.5, 594.0, 74.5, 12.9], [377.0, 684.0, 74.5, 12.9]],
+      "Unemployment": [[374.5, 157.6, 75.0, 12.8], [375.5, 244.1, 75.5, 12.8], [376.5, 335.6, 75.5, 12.8], [376.0, 425.6, 75.5, 12.8], [377.5, 516.6, 75.0, 12.8], [377.0, 606.1, 75.5, 12.8], [377.5, 696.1, 75.0, 12.8]],
+      "Veteran's": [[373.5, 169.6, 51.0, 10.9], [374.5, 256.1, 51.5, 10.9], [375.5, 347.6, 51.5, 10.9], [375.0, 437.6, 51.5, 10.9], [376.5, 528.6, 51.0, 10.9], [376.0, 618.1, 51.5, 10.9], [376.5, 708.1, 51.0, 10.9]],
+      "Insurance": [[374.5, 181.5, 52.0, 11.0], [375.5, 268.0, 52.0, 11.0], [376.5, 359.5, 52.0, 11.0], [376.0, 449.5, 52.0, 11.0], [377.5, 540.5, 52.0, 11.0], [377.0, 630.0, 52.0, 11.0], [377.5, 720.0, 52.0, 11.0]],
+      "Strike Benefits": [[374.0, 193.5, 73.0, 11.0], [375.0, 280.0, 73.5, 11.0], [376.0, 371.5, 73.5, 11.0], [375.5, 461.5, 73.0, 11.0], [377.0, 552.5, 73.0, 11.0], [376.5, 642.0, 73.0, 11.0], [377.0, 732.0, 73.0, 11.0]],
+      "Wages": [[458.5, 133.0, 40.0, 12.9], [459.5, 220.5, 40.5, 12.9], [459.5, 311.0, 40.5, 12.9], [460.5, 401.0, 40.0, 12.9], [461.0, 491.0, 40.5, 12.9], [461.0, 582.0, 40.5, 12.9], [461.0, 672.5, 40.5, 12.9]],
+      "AFDC": [[458.5, 145.1, 36.0, 10.9], [459.5, 232.6, 36.5, 10.9], [459.5, 323.1, 36.5, 10.9], [460.5, 413.1, 36.0, 10.9], [461.0, 503.1, 36.0, 10.9], [461.0, 594.1, 36.0, 10.9], [461.0, 684.6, 36.0, 10.9]],
+      "Pension": [[459.0, 157.0, 44.0, 11.0], [460.0, 244.5, 44.5, 11.0], [460.0, 335.0, 44.5, 11.0], [461.0, 425.0, 44.0, 11.0], [461.5, 515.0, 44.0, 11.0], [461.5, 606.0, 44.0, 11.0], [461.5, 696.5, 44.0, 11.0]],
+      "Support": [[459.0, 169.0, 43.5, 12.9], [460.0, 256.5, 43.5, 12.9], [460.0, 347.0, 43.5, 12.9], [461.0, 437.0, 43.5, 12.9], [461.5, 527.0, 43.5, 12.9], [461.5, 618.0, 43.5, 12.9], [461.5, 708.5, 43.5, 12.9]],
+      "Gifts": [[459.0, 181.1, 29.0, 10.9], [460.0, 268.6, 29.5, 10.9], [460.0, 359.1, 29.5, 10.9], [461.0, 449.1, 29.0, 10.9], [461.5, 539.1, 29.0, 10.9], [461.5, 630.1, 29.0, 10.9], [461.5, 720.6, 29.0, 10.9]],
+      "Other": [[459.0, 193.0, 33.5, 11.0], [460.0, 280.5, 34.0, 11.0], [460.0, 371.0, 34.0, 11.0], [461.0, 461.0, 33.5, 11.0], [461.5, 551.0, 34.0, 11.0], [461.5, 642.0, 34.0, 11.0], [461.5, 732.5, 34.0, 11.0]]}},
+    {"id": "person.amount", "page": 2, "kind": "text", "label": "Monthly amount", "block": "person", "places": [
+      [[519.5, 129.5, 67.0, 11.5], [519.5, 141.5, 67.0, 11.5], [519.5, 153.5, 67.0, 12.0], [519.5, 166.0, 67.0, 11.5], [519.5, 178.0, 67.0, 11.5], [519.5, 190.5, 67.0, 11.5], [519.5, 202.5, 67.0, 11.5]],
+      [[519.5, 218.0, 67.0, 12.0], [519.5, 230.5, 67.0, 11.5], [519.5, 242.5, 67.0, 11.5], [519.5, 255.0, 67.0, 11.5], [519.5, 267.0, 67.0, 11.5], [519.5, 279.0, 67.0, 12.0], [519.5, 291.5, 67.0, 11.5]],
+      [[519.5, 308.5, 67.0, 11.5], [519.5, 320.5, 67.0, 11.5], [519.5, 333.0, 67.0, 11.5], [519.5, 345.0, 67.0, 11.5], [519.5, 357.0, 67.0, 12.0], [519.5, 369.5, 67.0, 11.5], [519.5, 381.5, 67.0, 11.5]],
+      [[519.5, 397.5, 67.0, 11.5], [519.5, 409.5, 67.0, 11.5], [519.5, 422.0, 67.0, 11.5], [519.5, 434.0, 67.0, 11.5], [519.5, 446.0, 67.0, 12.0], [519.5, 458.5, 67.0, 11.5], [519.5, 470.5, 67.0, 11.5]],
+      [[519.5, 487.5, 67.0, 12.0], [519.5, 500.0, 67.0, 11.5], [519.5, 512.0, 67.0, 11.5], [519.5, 524.5, 67.0, 11.5], [519.5, 536.5, 67.0, 11.5], [519.5, 548.5, 67.0, 12.0], [519.5, 561.0, 67.0, 11.5]],
+      [[519.5, 578.0, 67.0, 11.5], [519.5, 590.0, 67.0, 11.5], [519.5, 602.5, 67.0, 11.5], [519.5, 614.5, 67.0, 11.5], [519.5, 626.5, 67.0, 12.0], [519.5, 639.0, 67.0, 11.5], [519.5, 651.0, 67.0, 11.5]],
+      [[519.5, 667.0, 67.0, 11.5], [519.5, 679.0, 67.0, 11.5], [519.5, 691.5, 67.0, 11.5], [519.5, 703.5, 67.0, 11.5], [519.5, 715.5, 67.0, 12.0], [519.5, 728.0, 67.0, 11.5], [519.5, 740.0, 67.0, 11.5]]]},
+    {"id": "household.adults", "page": 3, "kind": "text", "label": "Total adults in the household", "places": [
+      [[166.0, 43.0, 126.5, 13]]]},
+    {"id": "household.children", "page": 3, "kind": "text", "label": "Total children in the household", "places": [
+      [[430.0, 43.0, 126.5, 13]]]},
+    {"id": "household.total", "page": 3, "kind": "text", "label": "Total of all persons living in the household", "places": [
+      [[235.0, 58.0, 115.0, 13]]]},
+    {"id": "household.income", "page": 3, "kind": "text", "label": "Total gross income received in the household, last 30 days", "format": "money", "places": [
+      [[315.5, 73.0, 115.5, 13]]]},
+    {"id": "temporary", "page": 3, "kind": "check", "label": "Does anyone live in this household temporarily or occasionally?", "oneOnly": true, "choices": {
+      "Yes": [[328.6, 99.3, 9, 9]],
+      "No": [[372.0, 99.4, 9, 9]]}},
+    {"id": "temporary.explanation", "page": 3, "kind": "text", "label": "If yes, who and how often", "places": [
+      [[156.0, 110.0, 360.0, 13]]]},
+    {"id": "vehicle.type", "page": 3, "kind": "text", "label": "Vehicle type (car, truck, boat, motorcycle)", "block": "vehicle", "places": [
+      [[121.5, 164.5, 109.5, 13]],
+      [[121.5, 182.5, 109.5, 13]],
+      [[121.5, 200.5, 109.5, 13]]]},
+    {"id": "vehicle.year", "page": 3, "kind": "text", "label": "Vehicle year", "block": "vehicle", "places": [
+      [[390.0, 164.5, 54.0, 13]],
+      [[390.0, 182.5, 54.0, 13]],
+      [[390.0, 200.5, 54.0, 13]]]},
+    {"id": "vehicle.make", "page": 3, "kind": "text", "label": "Vehicle make", "block": "vehicle", "places": [
+      [[475.5, 164.5, 59.5, 13]],
+      [[475.5, 182.5, 59.5, 13]],
+      [[475.5, 200.5, 59.5, 13]]]},
+    {"id": "income-status.name", "page": 3, "kind": "text", "label": "Name of other adult", "block": "adult", "filledFrom": ["name.first", "name.last"], "places": [
+      null,
+      [[348.5, 253.0, 98.5, 13]],
+      [[492.5, 253.0, 95.5, 13]]]},
+    {"id": "income-status", "page": 3, "kind": "check", "label": "What is your income status?", "block": "adult", "choices": {
+      "Wages Stopped": [[200.3, 279.1, 9, 9], [342.8, 279.1, 9, 9], [488.0, 278.1, 9, 9]],
+      "Waiting on Income": [[200.1, 294.6, 9, 9], [342.6, 294.6, 9, 9], [487.9, 293.6, 9, 9]],
+      "Receiving Income": [[200.1, 310.0, 9, 9], [342.6, 310.0, 9, 9], [487.9, 309.1, 9, 9]],
+      "No Income": [[200.3, 324.5, 9, 9], [342.8, 324.5, 9, 9], [488.0, 323.5, 9, 9]]}},
+    {"id": "employment-status", "page": 3, "kind": "check", "label": "What is your employment status?", "block": "adult", "choices": {
+      "Currently working": [[201.1, 347.4, 9, 9], [344.6, 347.5, 9, 9], [488.0, 347.5, 9, 9]],
+      "Laid off": [[201.0, 362.9, 9, 9], [344.5, 363.0, 9, 9], [487.9, 363.0, 9, 9]],
+      "Never worked": [[201.0, 378.3, 9, 9], [344.5, 378.4, 9, 9], [487.9, 378.4, 9, 9]],
+      "Quit": [[201.1, 392.8, 9, 9], [344.6, 392.9, 9, 9], [488.0, 392.9, 9, 9]],
+      "Fired": [[201.1, 405.9, 9, 9], [344.6, 406.0, 9, 9], [488.0, 406.0, 9, 9]],
+      "On Strike": [[201.1, 451.3, 9, 9], [344.6, 451.4, 9, 9], [488.0, 451.4, 9, 9]],
+      "Trying to find work": [[201.1, 466.3, 9, 9], [344.6, 466.4, 9, 9], [488.0, 466.4, 9, 9]]}},
+    {"id": "employment-status.laid-off-date", "page": 3, "kind": "text", "label": "Laid off on (date)", "block": "adult", "places": [
+      [[263.5, 357.5, 77.5, 12.5]],
+      [[407.0, 358.0, 78.0, 12.5]],
+      [[550.5, 357.5, 45.5, 12.5]]]},
+    {"id": "employment-status.explanation", "page": 3, "kind": "text", "label": "Explanation if anyone quit or was fired", "block": "adult-page", "places": [
+      [[64.0, 478.0, 526.0, 12.0]]]},
+    {"id": "life-insurance", "page": 3, "kind": "check", "label": "Do you have life insurance?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[265.3, 546.1, 9, 9], [387.9, 546.3, 9, 9], [510.5, 547.3, 9, 9]],
+      "No": [[301.1, 546.3, 9, 9], [422.8, 546.3, 9, 9], [547.3, 546.3, 9, 9]]}},
+    {"id": "other-insurance", "page": 3, "kind": "check", "label": "Do you have another type of insurance?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[265.4, 560.6, 9, 9], [388.0, 560.8, 9, 9], [510.6, 561.8, 9, 9]],
+      "No": [[301.1, 560.8, 9, 9], [422.9, 560.8, 9, 9], [547.4, 560.8, 9, 9]]}},
+    {"id": "investments", "page": 3, "kind": "check", "label": "Do you have any investment holdings?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[265.4, 575.6, 9, 9], [388.0, 575.8, 9, 9], [510.6, 576.8, 9, 9]],
+      "No": [[301.3, 575.8, 9, 9], [422.9, 575.8, 9, 9], [547.5, 575.8, 9, 9]]}},
+    {"id": "cash", "page": 3, "kind": "check", "label": "Do you have any cash on hand?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[266.4, 610.5, 9, 9], [388.0, 608.6, 9, 9], [511.6, 610.5, 9, 9]],
+      "No": [[302.1, 610.8, 9, 9], [423.9, 608.8, 9, 9], [547.5, 610.8, 9, 9]]}},
+    {"id": "cash.amount", "page": 3, "kind": "text", "label": "Amount of cash on hand", "block": "adult", "format": "money", "places": [
+      [[275.5, 622.0, 54.5, 13]],
+      [[396.5, 621.5, 54.5, 13]],
+      [[520.0, 622.0, 55.0, 13]]]},
+    {"id": "checking", "page": 3, "kind": "check", "label": "Do you have a checking account?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[266.3, 643.8, 9, 9], [388.0, 641.9, 9, 9], [510.6, 642.6, 9, 9]],
+      "No": [[302.1, 643.9, 9, 9], [423.9, 642.0, 9, 9], [546.5, 642.8, 9, 9]]}},
+    {"id": "savings", "page": 3, "kind": "check", "label": "Do you have a savings account?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[266.3, 657.9, 9, 9], [388.0, 656.0, 9, 9], [510.6, 656.8, 9, 9]],
+      "No": [[302.1, 658.0, 9, 9], [423.9, 656.1, 9, 9], [546.5, 656.9, 9, 9]]}},
+    {"id": "bank.name", "page": 3, "kind": "text", "label": "Name of each bank", "block": "adult", "places": [
+      [[270.0, 670.0, 114.0, 13]],
+      [[391.0, 669.5, 117.0, 13]],
+      [[514.5, 670.0, 75.5, 13]]]},
+    {"id": "bank.balance", "page": 3, "kind": "text", "label": "Current balance", "block": "adult", "places": [
+      [[270.0, 686.0, 114.0, 13]],
+      [[391.0, 685.5, 117.0, 13]],
+      [[514.5, 686.0, 75.5, 13]]]},
+    {"id": "claims", "page": 3, "kind": "check", "label": "Does anyone expect to receive money from a claim or lawsuit?", "oneOnly": true, "choices": {
+      "Yes": [[410.6, 718.1, 9, 9]],
+      "No": [[451.5, 718.3, 9, 9]]}},
+    {"id": "claims.explanation", "page": 3, "kind": "text", "label": "If yes, explain the claim", "places": [
+      [[107.5, 728.5, 481.5, 10.0]]]},
+    {"id": "property", "page": 4, "kind": "check", "label": "Do you own any property?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[255.3, 90.1, 9, 9], [378.9, 90.1, 9, 9], [502.4, 90.1, 9, 9]],
+      "No": [[288.0, 90.3, 9, 9], [409.8, 90.3, 9, 9], [534.3, 90.3, 9, 9]]}},
+    {"id": "property.address", "page": 4, "kind": "text", "label": "Address of the property", "block": "adult-page", "places": [
+      [[126.5, 102.5, 443.5, 13]]]},
+    {"id": "property.mortgage-company", "page": 4, "kind": "text", "label": "Name of mortgage company", "block": "adult-page", "places": [
+      [[180.5, 119.0, 390.5, 13]]]},
+    {"id": "property.mortgage-payment", "page": 4, "kind": "text", "label": "Amount of mortgage payment", "block": "adult-page", "places": [
+      [[189.0, 136.0, 382.0, 13]]]},
+    {"id": "property.years-owned", "page": 4, "kind": "text", "label": "Number of years owned", "block": "adult-page", "places": [
+      [[163.5, 153.5, 36.0, 13]]]},
+    {"id": "property.market-value", "page": 4, "kind": "text", "label": "Approximate market value of home", "block": "adult-page", "places": [
+      [[361.0, 153.5, 210.5, 13]]]},
+    {"id": "lease.adults", "page": 4, "kind": "text", "label": "Number of adults on the lease", "places": [
+      [[166.5, 202.5, 46.0, 13]]]},
+    {"id": "lease.co-lessee", "page": 4, "kind": "text", "label": "Co-lessee's name", "places": [
+      [[336.0, 202.5, 239.0, 12.5]]]},
+    {"id": "landlord.name", "page": 4, "kind": "text", "label": "Name of apartment complex or landlord", "places": [
+      [[231.0, 218.5, 345.0, 13]]]},
+    {"id": "landlord.address", "page": 4, "kind": "text", "label": "Address of complex or landlord", "places": [
+      [[167.5, 235.0, 408.0, 13]]]},
+    {"id": "landlord.phone", "page": 4, "kind": "text", "label": "Phone number of complex or landlord", "places": [
+      [[197.0, 251.5, 378.5, 13]]]},
+    {"id": "rent.move-in-date", "page": 4, "kind": "text", "label": "Date you moved into this rental unit", "places": [
+      [[223.0, 267.5, 164.0, 13]]]},
+    {"id": "rent.amount", "page": 4, "kind": "text", "label": "Monthly rent amount", "places": [
+      [[484.5, 267.0, 90.5, 13]]]},
+    {"id": "landlord.related", "page": 4, "kind": "check", "label": "Is anyone in the household related to the landlord?", "oneOnly": true, "choices": {
+      "Yes": [[255.3, 287.3, 9, 9]],
+      "No": [[290.1, 287.4, 9, 9]]}},
+    {"id": "landlord.relationship", "page": 4, "kind": "text", "label": "If yes, state relationship", "places": [
+      [[427.5, 283.5, 148.5, 13]]]},
+    {"id": "utilities-included", "page": 4, "kind": "check", "label": "Are any utilities included?", "oneOnly": true, "choices": {
+      "Yes": [[147.6, 304.3, 9, 9]],
+      "No": [[185.5, 304.4, 9, 9]]}},
+    {"id": "utilities-included.which", "page": 4, "kind": "text", "label": "If yes, which utilities", "places": [
+      [[323.0, 299.5, 254.0, 13]]]},
+    {"id": "employment.name", "page": 4, "kind": "text", "label": "Name of other adult", "block": "adult", "filledFrom": ["name.first", "name.last"], "places": [
+      null,
+      [[363.0, 355.5, 92.5, 11.5]],
+      [[490.5, 355.5, 91.0, 12.0]]]},
+    {"id": "recent-job.employer", "page": 4, "kind": "text", "label": "Most recent employer", "block": "adult", "places": [
+      [[147.0, 372.0, 181.0, 13]],
+      [[331.0, 372.0, 124.0, 13]],
+      [[458.5, 372.0, 116.5, 13]]]},
+    {"id": "recent-job.start-date", "page": 4, "kind": "text", "label": "Most recent employer: date you started work there", "block": "adult", "places": [
+      [[151.0, 387.5, 177.0, 13]],
+      [[331.0, 387.5, 124.0, 13]],
+      [[458.5, 387.5, 116.5, 13]]]},
+    {"id": "recent-job.ended", "page": 4, "kind": "text", "label": "Most recent employer: date you last worked there", "block": "adult", "places": [
+      [[146.5, 404.0, 181.5, 13]],
+      [[331.0, 404.0, 124.0, 13]],
+      [[458.5, 404.0, 116.5, 13]]]},
+    {"id": "recent-job.reason", "page": 4, "kind": "text", "label": "Most recent employer: reason not working now", "block": "adult", "places": [
+      [[137.5, 420.0, 190.5, 13], [43.5, 436.0, 284.5, 13]],
+      [[331.0, 420.0, 124.0, 13], [331.0, 436.0, 124.0, 13]],
+      [[458.5, 420.0, 116.5, 13], [458.5, 436.0, 116.5, 13]]]},
+    {"id": "second-job.employer", "page": 4, "kind": "text", "label": "Second most recent employer", "block": "adult", "places": [
+      [[143.5, 467.5, 184.5, 13]],
+      [[331.0, 467.5, 124.0, 13]],
+      [[458.5, 467.5, 116.5, 13]]]},
+    {"id": "second-job.start-date", "page": 4, "kind": "text", "label": "Second most recent employer: date you started work there", "block": "adult", "places": [
+      [[151.0, 483.5, 177.0, 13]],
+      [[331.0, 483.5, 124.0, 13]],
+      [[458.5, 483.5, 116.5, 13]]]},
+    {"id": "second-job.ended", "page": 4, "kind": "text", "label": "Second most recent employer: date you last worked there", "block": "adult", "places": [
+      [[146.5, 500.0, 181.5, 13]],
+      [[331.0, 500.0, 124.0, 13]],
+      [[458.5, 500.0, 116.5, 13]]]},
+    {"id": "second-job.reason", "page": 4, "kind": "text", "label": "Second most recent employer: reason no longer there", "block": "adult", "places": [
+      [[132.5, 516.0, 195.5, 13], [43.5, 532.0, 284.5, 13]],
+      [[331.0, 516.0, 124.0, 13], [331.0, 532.0, 124.0, 13]],
+      [[458.5, 516.0, 116.5, 13], [458.5, 532.0, 116.5, 13]]]},
+    {"id": "military.enlisted", "page": 4, "kind": "text", "label": "Military service: enlistment date", "block": "adult", "places": [
+      [[100.5, 606.0, 229.0, 13]],
+      [[332.5, 606.0, 123.5, 13]],
+      [[459.5, 606.0, 116.5, 13]]]},
+    {"id": "military.branch", "page": 4, "kind": "text", "label": "Military service: branch", "block": "adult", "places": [
+      [[108.0, 623.5, 221.5, 13]],
+      [[332.5, 623.5, 123.5, 13]],
+      [[459.5, 623.5, 116.5, 13]]]},
+    {"id": "military.discharged", "page": 4, "kind": "text", "label": "Military service: discharge date", "block": "adult", "places": [
+      [[99.0, 643.0, 230.5, 13]],
+      [[332.5, 643.0, 123.5, 13]],
+      [[459.5, 643.0, 116.5, 13]]]},
+    {"id": "maiden-name", "page": 5, "kind": "text", "label": "Applicant's maiden name (if married)", "places": [
+      [[193.5, 69.5, 381.5, 13]]]},
+    {"id": "relative.name", "page": 5, "kind": "text", "label": "Relative's name", "block": "relative", "places": [
+      [[31.0, 125.0, 144.0, 13]],
+      [[31.0, 143.5, 144.0, 13]],
+      [[31.0, 161.5, 144.0, 13]],
+      [[31.0, 179.0, 144.0, 13]],
+      [[31.0, 197.5, 144.0, 13]],
+      [[31.0, 216.0, 144.0, 13]]]},
+    {"id": "relative.address", "page": 5, "kind": "text", "label": "Relative's address", "block": "relative", "places": [
+      [[179.5, 125.0, 153.5, 13]],
+      [[179.5, 143.5, 153.5, 13]],
+      [[179.5, 161.5, 153.5, 13]],
+      [[179.5, 179.0, 153.5, 13]],
+      [[179.5, 197.5, 153.5, 13]],
+      [[179.5, 216.0, 153.5, 13]]]},
+    {"id": "relative.contact", "page": 5, "kind": "text", "label": "Relative's phone", "block": "relative", "places": [
+      [[337.0, 125.0, 99.0, 13]],
+      [[337.0, 143.5, 99.0, 13]],
+      [[337.0, 161.5, 99.0, 13]],
+      [[337.0, 179.0, 99.0, 13]],
+      [[337.0, 197.5, 99.0, 13]],
+      [[337.0, 216.0, 99.0, 13]]]},
+    {"id": "relative.help", "page": 5, "kind": "text", "label": "How have they helped? Are they willing to help?", "block": "relative", "places": [
+      [[440.0, 127.5, 134.0, 10.5]],
+      [[440.0, 143.5, 134.0, 13]],
+      [[440.0, 161.5, 134.0, 13]],
+      [[440.0, 179.0, 134.0, 13]],
+      [[440.0, 197.5, 134.0, 13]],
+      [[440.0, 216.0, 134.0, 13]]]},
+    {"id": "child-support.ordered", "page": 5, "kind": "check", "label": "Is child support ordered by a court for minor children in the home?", "oneOnly": true, "choices": {
+      "Yes": [[402.8, 283.8, 9, 9]],
+      "No": [[445.5, 284.0, 9, 9]]}},
+    {"id": "child-support.go-to-court", "page": 5, "kind": "check", "label": "If not, will you go to court to get support?", "oneOnly": true, "choices": {
+      "Yes": [[220.1, 300.9, 9, 9]],
+      "No": [[262.9, 301.1, 9, 9]]}},
+    {"id": "child-support.explanation", "page": 5, "kind": "text", "label": "If no, explain", "places": [
+      [[91.0, 313.5, 483.0, 13]]]},
+    {"id": "child-support.receiving", "page": 5, "kind": "check", "label": "Are you receiving child support?", "oneOnly": true, "choices": {
+      "Yes": [[176.6, 334.9, 9, 9]],
+      "No": [[219.5, 335.0, 9, 9]]}},
+    {"id": "child-support.amount", "page": 5, "kind": "text", "label": "If yes, how much child support", "places": [
+      [[346.0, 330.5, 229.0, 13]]]},
+    {"id": "child-support.other-parent", "page": 5, "kind": "text", "label": "Name and address of children's other parent if not in household", "places": [
+      [[315.0, 347.0, 260.0, 13]]]},
+    {"id": "other-help", "page": 5, "kind": "check", "label": "Has anyone in the household been helped from any other source?", "oneOnly": true, "choices": {
+      "Yes": [[245.4, 419.8, 9, 9]],
+      "No": [[286.3, 420.0, 9, 9]]}},
+    {"id": "other-help.explanation", "page": 5, "kind": "text", "label": "If yes, who, how much and when", "places": [
+      [[174.5, 432.0, 397.5, 13], [67.0, 449.5, 505.0, 13], [67.0, 466.5, 505.0, 13]]]},
+    {"id": "debt.amount", "page": 5, "kind": "text", "label": "Amount of debt", "block": "debt", "places": [
+      [[36.0, 556.5, 70.0, 13]],
+      [[36.0, 574.5, 70.0, 13]],
+      [[36.0, 592.0, 70.0, 13]],
+      [[36.0, 610.5, 70.0, 13]],
+      [[36.0, 628.5, 70.0, 13]],
+      [[36.0, 646.5, 70.0, 13]],
+      [[36.0, 664.5, 70.0, 13]],
+      [[36.0, 683.0, 70.0, 13]],
+      [[36.0, 701.5, 70.0, 13]]]},
+    {"id": "debt.purchased", "page": 5, "kind": "text", "label": "Date purchased", "block": "debt", "places": [
+      [[110.0, 556.5, 66.0, 13]],
+      [[110.0, 574.5, 66.0, 13]],
+      [[110.0, 592.0, 66.0, 13]],
+      [[110.0, 610.5, 66.0, 13]],
+      [[110.0, 628.5, 66.0, 13]],
+      [[110.0, 646.5, 66.0, 13]],
+      [[110.0, 664.5, 66.0, 13]],
+      [[110.0, 683.0, 66.0, 13]],
+      [[110.0, 701.5, 66.0, 13]]]},
+    {"id": "debt.creditor", "page": 5, "kind": "text", "label": "Name of creditor", "block": "debt", "places": [
+      [[180.0, 556.5, 90.0, 13]],
+      [[180.0, 574.5, 90.0, 13]],
+      [[180.0, 592.0, 90.0, 13]],
+      [[180.0, 610.5, 90.0, 13]],
+      [[180.0, 628.5, 90.0, 13]],
+      [[180.0, 646.5, 90.0, 13]],
+      [[180.0, 664.5, 90.0, 13]],
+      [[180.0, 683.0, 90.0, 13]],
+      [[180.0, 701.5, 90.0, 13]]]},
+    {"id": "debt.items", "page": 5, "kind": "text", "label": "Items purchased", "block": "debt", "places": [
+      [[274.0, 556.5, 82.0, 13]],
+      [[274.0, 574.5, 82.0, 13]],
+      [[274.0, 592.0, 82.0, 13]],
+      [[274.0, 610.5, 82.0, 13]],
+      [[274.0, 628.5, 82.0, 13]],
+      [[274.0, 646.5, 82.0, 13]],
+      [[274.0, 664.5, 82.0, 13]],
+      [[274.0, 683.0, 82.0, 13]],
+      [[274.0, 701.5, 82.0, 13]]]},
+    {"id": "debt.value", "page": 5, "kind": "text", "label": "Value", "block": "debt", "places": [
+      [[361.0, 556.5, 63.0, 13]],
+      [[361.0, 574.5, 63.0, 13]],
+      [[361.0, 592.0, 63.0, 13]],
+      [[361.0, 610.5, 63.0, 13]],
+      [[361.0, 628.5, 63.0, 13]],
+      [[361.0, 646.5, 63.0, 13]],
+      [[361.0, 664.5, 63.0, 13]],
+      [[361.0, 683.0, 63.0, 13]],
+      [[361.0, 701.5, 63.0, 13]]]},
+    {"id": "debt.paid", "page": 5, "kind": "text", "label": "Amount paid", "block": "debt", "places": [
+      [[428.0, 556.5, 66.0, 13]],
+      [[428.0, 574.5, 66.0, 13]],
+      [[428.0, 592.0, 66.0, 13]],
+      [[428.0, 610.5, 66.0, 13]],
+      [[428.0, 628.5, 66.0, 13]],
+      [[428.0, 646.5, 66.0, 13]],
+      [[428.0, 664.5, 66.0, 13]],
+      [[428.0, 683.0, 66.0, 13]],
+      [[428.0, 701.5, 66.0, 13]]]},
+    {"id": "debt.last-paid", "page": 5, "kind": "text", "label": "Last pay date", "block": "debt", "places": [
+      [[498.0, 556.5, 78.0, 13]],
+      [[498.0, 574.5, 78.0, 13]],
+      [[498.0, 592.0, 78.0, 13]],
+      [[498.0, 610.5, 78.0, 13]],
+      [[498.0, 628.5, 78.0, 13]],
+      [[498.0, 646.5, 78.0, 13]],
+      [[498.0, 664.5, 78.0, 13]],
+      [[498.0, 683.0, 78.0, 13]],
+      [[498.0, 701.5, 78.0, 13]]]},
+    {"id": "payment.amount", "page": 6, "kind": "text", "label": "Payment amount", "block": "payment", "places": [
+      [[37.0, 125.5, 63.0, 13]],
+      [[37.0, 144.0, 63.0, 13]],
+      [[37.0, 161.0, 63.0, 13]],
+      [[37.0, 179.0, 63.0, 13]],
+      [[37.0, 197.5, 63.0, 13]],
+      [[37.0, 215.5, 63.0, 13]],
+      [[37.0, 233.5, 63.0, 13]],
+      [[37.0, 251.5, 63.0, 13]],
+      [[37.0, 269.5, 63.0, 13]],
+      [[37.0, 287.5, 63.0, 13]],
+      [[37.0, 305.0, 63.0, 13]],
+      [[37.0, 323.5, 63.0, 13]],
+      [[37.0, 343.0, 63.0, 13]],
+      [[305.5, 125.5, 66.5, 13]],
+      [[305.5, 144.0, 66.5, 13]],
+      [[305.5, 161.0, 66.5, 13]],
+      [[305.5, 179.0, 66.5, 13]],
+      [[305.5, 197.5, 66.5, 13]],
+      [[305.5, 215.5, 66.5, 13]],
+      [[305.5, 233.5, 66.5, 13]],
+      [[305.5, 251.5, 66.5, 13]],
+      [[305.5, 269.5, 66.5, 13]],
+      [[305.5, 287.5, 66.5, 13]],
+      [[305.5, 305.0, 66.5, 13]],
+      [[305.5, 323.5, 66.5, 13]],
+      [[305.5, 343.0, 66.5, 13]]]},
+    {"id": "payment.to", "page": 6, "kind": "text", "label": "Paid to", "block": "payment", "places": [
+      [[104.0, 125.5, 125.0, 13]],
+      [[104.0, 144.0, 125.0, 13]],
+      [[104.0, 161.0, 125.0, 13]],
+      [[104.0, 179.0, 125.0, 13]],
+      [[104.0, 197.5, 125.0, 13]],
+      [[104.0, 215.5, 125.0, 13]],
+      [[104.0, 233.5, 125.0, 13]],
+      [[104.0, 251.5, 125.0, 13]],
+      [[104.0, 269.5, 125.0, 13]],
+      [[104.0, 287.5, 125.0, 13]],
+      [[104.0, 305.0, 125.0, 13]],
+      [[104.0, 323.5, 125.0, 13]],
+      [[104.0, 343.0, 125.0, 13]],
+      [[376.0, 125.5, 131.0, 13]],
+      [[376.0, 144.0, 131.0, 13]],
+      [[376.0, 161.0, 131.0, 13]],
+      [[376.0, 179.0, 131.0, 13]],
+      [[376.0, 197.5, 131.0, 13]],
+      [[376.0, 215.5, 131.0, 13]],
+      [[376.0, 233.5, 131.0, 13]],
+      [[376.0, 251.5, 131.0, 13]],
+      [[376.0, 269.5, 131.0, 13]],
+      [[376.0, 287.5, 131.0, 13]],
+      [[376.0, 305.0, 131.0, 13]],
+      [[376.0, 323.5, 131.0, 13]],
+      [[376.0, 343.0, 131.0, 13]]]},
+    {"id": "payment.date", "page": 6, "kind": "text", "label": "Date paid", "block": "payment", "places": [
+      [[233.0, 125.5, 60.5, 13]],
+      [[233.0, 144.0, 60.5, 13]],
+      [[233.0, 161.0, 60.5, 13]],
+      [[233.0, 179.0, 60.5, 13]],
+      [[233.0, 197.5, 60.5, 13]],
+      [[233.0, 215.5, 60.5, 13]],
+      [[233.0, 233.5, 60.5, 13]],
+      [[233.0, 251.5, 60.5, 13]],
+      [[233.0, 269.5, 60.5, 13]],
+      [[233.0, 287.5, 60.5, 13]],
+      [[233.0, 305.0, 60.5, 13]],
+      [[233.0, 323.5, 60.5, 13]],
+      [[233.0, 343.0, 60.5, 13]],
+      [[511.0, 125.5, 63.5, 13]],
+      [[511.0, 144.0, 63.5, 13]],
+      [[511.0, 161.0, 63.5, 13]],
+      [[511.0, 179.0, 63.5, 13]],
+      [[511.0, 197.5, 63.5, 13]],
+      [[511.0, 215.5, 63.5, 13]],
+      [[511.0, 233.5, 63.5, 13]],
+      [[511.0, 251.5, 63.5, 13]],
+      [[511.0, 269.5, 63.5, 13]],
+      [[511.0, 287.5, 63.5, 13]],
+      [[511.0, 305.0, 63.5, 13]],
+      [[511.0, 323.5, 63.5, 13]],
+      [[511.0, 343.0, 63.5, 13]]]},
+    {"id": "owed.housing", "page": 6, "kind": "text", "label": "Owed today on rent or mortgage", "format": "money", "places": [
+      [[267.0, 367.5, 53.0, 13]]]},
+    {"id": "owed.utilities", "page": 6, "kind": "text", "label": "Owed today on utilities", "format": "money", "places": [
+      [[226.0, 384.0, 52.5, 13]]]},
+    {"id": "owed.electricity", "page": 6, "kind": "text", "label": "Owed today: electricity", "format": "money", "places": [
+      [[89.0, 401.5, 53.0, 13]]]},
+    {"id": "owed.gas", "page": 6, "kind": "text", "label": "Owed today: gas or heating", "format": "money", "places": [
+      [[214.0, 401.5, 53.0, 13]]]},
+    {"id": "owed.water", "page": 6, "kind": "text", "label": "Owed today: water", "format": "money", "places": [
+      [[309.5, 401.5, 53.0, 13]]]},
+    {"id": "owed.cable", "page": 6, "kind": "text", "label": "Owed today: cable", "format": "money", "places": [
+      [[405.0, 401.5, 53.0, 13]]]},
+    {"id": "owed.landline", "page": 6, "kind": "text", "label": "Owed today: telephone", "format": "money", "places": [
+      [[92.0, 418.0, 54.0, 13]]]},
+    {"id": "owed.sewer", "page": 6, "kind": "text", "label": "Owed today: sewer", "format": "money", "places": [
+      [[189.5, 418.0, 54.5, 13]]]},
+    {"id": "owed.trash", "page": 6, "kind": "text", "label": "Owed today: trash removal", "format": "money", "places": [
+      [[326.0, 419.0, 54.5, 13]]]},
+    {"id": "owed.other", "page": 6, "kind": "text", "label": "Owed today: other utility", "format": "money", "places": [
+      [[420.0, 419.0, 55.0, 13]]]},
+    {"id": "bills-in-other-name", "page": 6, "kind": "check", "label": "Are any of these bills in someone else's name?", "oneOnly": true, "choices": {
+      "Yes": [[246.1, 439.8, 9, 9]],
+      "No": [[289.0, 439.9, 9, 9]]}},
+    {"id": "bills-in-other-name.explanation", "page": 6, "kind": "text", "label": "If yes, which ones and whose name", "places": [
+      [[203.5, 452.0, 370.5, 13]]]},
+    {"id": "reason", "page": 6, "kind": "check", "label": "Reason for asking for Trustee help", "choices": {
+      "No Income": [[289.0, 498.9, 9, 9]],
+      "Not enough income": [[289.0, 512.1, 9, 9]],
+      "Income Stolen": [[289.0, 524.4, 9, 9]],
+      "Emergency Event": [[289.0, 535.8, 9, 9]]}},
+    {"id": "emergency", "page": 6, "kind": "check", "label": "Has there been an emergency or extraordinary circumstance?", "oneOnly": true, "choices": {
+      "Yes": [[117.9, 565.3, 9, 9]],
+      "No": [[159.8, 565.4, 9, 9]]}},
+    {"id": "emergency.explanation", "page": 6, "kind": "text", "label": "If yes, explain the emergency", "places": [
+      [[108.5, 578.0, 464.5, 13], [76.0, 594.0, 498.0, 13], [76.0, 610.0, 498.0, 13], [76.0, 626.0, 498.0, 13], [76.0, 642.0, 498.0, 13]]]},
+    {"id": "request", "page": 6, "kind": "text", "label": "Specifically, what are you asking for help with today?", "places": [
+      [[76.0, 690.0, 498.0, 13], [76.0, 706.0, 498.0, 13], [76.0, 722.0, 498.0, 13]]]},
+    {"id": "aid.housing", "page": 7, "kind": "check", "label": "Subsidized Section 8, HUD or other public housing: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[254.4, 96.3, 9, 9], [254.6, 292.8, 9, 9], [252.8, 488.0, 9, 9]],
+      "No": [[296.9, 96.3, 9, 9], [297.1, 292.8, 9, 9], [295.3, 488.0, 9, 9]]}},
+    {"id": "aid.housing.date", "page": 7, "kind": "text", "label": "Subsidized Section 8, HUD or other public housing: date applied", "block": "adult", "format": "date", "places": [
+      [[420.0, 94.0, 22.5, 12.5], [452.0, 94.0, 23.5, 12.5], [485.5, 94.5, 25.0, 12.5]],
+      [[421.0, 290.0, 22.5, 12.5], [453.0, 290.0, 23.5, 12.5], [486.5, 290.5, 25.0, 12.5]],
+      [[421.0, 485.5, 22.5, 12.5], [453.0, 485.5, 23.5, 12.5], [486.5, 486.0, 25.0, 12.5]]]},
+    {"id": "aid.utility-allotment", "page": 7, "kind": "check", "label": "Utility allotment: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 112.3, 9, 9], [176.4, 307.6, 9, 9], [175.4, 503.8, 9, 9]],
+      "No": [[217.6, 112.3, 9, 9], [217.9, 308.5, 9, 9], [217.9, 502.9, 9, 9]]}},
+    {"id": "aid.utility-allotment.date", "page": 7, "kind": "text", "label": "Utility allotment: date applied", "block": "adult", "format": "date", "places": [
+      [[346.5, 108.0, 24.0, 12.5], [380.0, 108.5, 24.0, 12.5], [412.5, 108.5, 26.0, 12.0]],
+      [[347.5, 304.0, 24.0, 12.5], [381.0, 304.5, 24.0, 12.5], [413.5, 304.5, 26.0, 12.0]],
+      [[347.5, 499.5, 24.0, 12.5], [381.0, 500.0, 24.0, 12.5], [413.5, 499.5, 26.0, 12.5]]]},
+    {"id": "aid.utility-allotment.amount", "page": 7, "kind": "text", "label": "Utility allotment: amount", "block": "adult", "places": [
+      [[504.5, 109.0, 57.5, 12.0]],
+      [[505.5, 305.0, 57.5, 12.0]],
+      [[505.5, 500.5, 57.5, 12.0]]]},
+    {"id": "aid.food-stamps", "page": 7, "kind": "check", "label": "Food stamps: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 125.5, 9, 9], [176.4, 320.8, 9, 9], [175.4, 517.0, 9, 9]],
+      "No": [[217.6, 125.5, 9, 9], [217.9, 321.8, 9, 9], [217.9, 516.0, 9, 9]]}},
+    {"id": "aid.food-stamps.date", "page": 7, "kind": "text", "label": "Food stamps: date applied", "block": "adult", "format": "date", "places": [
+      [[346.5, 122.5, 24.0, 12.0], [379.5, 123.0, 24.0, 12.0], [412.5, 122.5, 26.0, 12.0]],
+      [[347.5, 318.5, 24.0, 12.0], [380.5, 319.0, 24.0, 12.0], [413.5, 318.5, 26.0, 12.0]],
+      [[347.5, 513.5, 24.0, 12.5], [380.5, 514.5, 24.0, 12.0], [413.5, 513.5, 26.0, 12.5]]]},
+    {"id": "aid.food-stamps.amount", "page": 7, "kind": "text", "label": "Food stamps: amount", "block": "adult", "places": [
+      [[505.0, 123.0, 57.5, 12.0]],
+      [[506.0, 319.0, 57.5, 12.0]],
+      [[506.0, 514.5, 57.5, 12.0]]]},
+    {"id": "aid.afdc", "page": 7, "kind": "check", "label": "AFDC welfare: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 139.6, 9, 9], [176.4, 334.9, 9, 9], [175.4, 531.1, 9, 9]],
+      "No": [[217.6, 139.6, 9, 9], [217.9, 335.9, 9, 9], [217.9, 530.3, 9, 9]]}},
+    {"id": "aid.afdc.date", "page": 7, "kind": "text", "label": "AFDC welfare: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 136.5, 24.0, 12.0], [379.5, 137.0, 24.0, 11.5], [413.5, 136.5, 26.0, 12.0]],
+      [[347.0, 332.5, 24.0, 12.0], [380.5, 333.0, 24.0, 11.5], [414.5, 332.5, 26.0, 12.0]],
+      [[347.0, 527.5, 24.0, 12.5], [380.5, 528.5, 24.0, 11.5], [414.5, 527.5, 26.0, 12.5]]]},
+    {"id": "aid.afdc.amount", "page": 7, "kind": "text", "label": "AFDC welfare: amount", "block": "adult", "places": [
+      [[504.5, 137.0, 57.5, 12.0]],
+      [[505.5, 333.0, 57.5, 12.0]],
+      [[505.5, 528.5, 57.5, 12.0]]]},
+    {"id": "aid.other-trustee", "page": 7, "kind": "check", "label": "Other Trustee office: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 153.8, 9, 9], [176.4, 349.1, 9, 9], [175.4, 545.3, 9, 9]],
+      "No": [[217.6, 153.8, 9, 9], [217.9, 350.0, 9, 9], [217.9, 544.4, 9, 9]]}},
+    {"id": "aid.other-trustee.date", "page": 7, "kind": "text", "label": "Other Trustee office: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 150.5, 24.0, 12.0], [380.0, 150.5, 24.0, 12.0], [412.5, 150.5, 26.0, 12.5]],
+      [[347.0, 346.5, 24.0, 12.0], [381.0, 346.5, 24.0, 12.0], [413.5, 346.5, 26.0, 12.5]],
+      [[347.0, 541.5, 24.0, 12.5], [381.0, 541.5, 24.0, 12.5], [413.5, 542.0, 26.0, 12.5]]]},
+    {"id": "aid.other-trustee.amount", "page": 7, "kind": "text", "label": "Other Trustee office: amount", "block": "adult", "places": [
+      [[504.5, 151.0, 57.5, 12.0]],
+      [[505.5, 347.0, 57.5, 12.0]],
+      [[505.5, 542.5, 57.5, 12.0]]]},
+    {"id": "aid.social-security", "page": 7, "kind": "check", "label": "Social Security (any type): receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 168.0, 9, 9], [176.4, 363.3, 9, 9], [175.4, 559.5, 9, 9]],
+      "No": [[217.6, 168.0, 9, 9], [217.9, 364.1, 9, 9], [217.9, 558.5, 9, 9]]}},
+    {"id": "aid.social-security.date", "page": 7, "kind": "text", "label": "Social Security (any type): date applied", "block": "adult", "format": "date", "places": [
+      [[346.5, 164.5, 24.0, 12.0], [380.0, 164.5, 24.0, 12.5], [412.5, 165.0, 26.0, 12.0]],
+      [[347.5, 360.5, 24.0, 12.0], [381.0, 360.5, 24.0, 12.5], [413.5, 361.0, 26.0, 12.0]],
+      [[347.5, 555.5, 24.0, 12.5], [381.0, 556.0, 24.0, 12.5], [413.5, 556.5, 26.0, 12.0]]]},
+    {"id": "aid.social-security.amount", "page": 7, "kind": "text", "label": "Social Security (any type): amount", "block": "adult", "places": [
+      [[504.5, 165.0, 57.5, 12.0]],
+      [[505.5, 361.0, 57.5, 12.0]],
+      [[505.5, 556.5, 57.5, 12.0]]]},
+    {"id": "aid.va", "page": 7, "kind": "check", "label": "V.A. benefits: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 181.1, 9, 9], [176.4, 376.4, 9, 9], [175.4, 572.6, 9, 9]],
+      "No": [[217.6, 181.1, 9, 9], [217.9, 377.4, 9, 9], [217.9, 571.8, 9, 9]]}},
+    {"id": "aid.va.date", "page": 7, "kind": "text", "label": "V.A. benefits: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 178.5, 24.0, 12.0], [379.5, 179.0, 24.0, 11.5], [412.5, 179.0, 26.0, 12.0]],
+      [[347.0, 374.5, 24.0, 12.0], [380.5, 375.0, 24.0, 11.5], [413.5, 375.0, 26.0, 12.0]],
+      [[347.0, 569.5, 24.0, 12.5], [380.5, 570.5, 24.0, 11.5], [413.5, 570.5, 26.0, 12.0]]]},
+    {"id": "aid.va.amount", "page": 7, "kind": "text", "label": "V.A. benefits: amount", "block": "adult", "places": [
+      [[504.5, 179.0, 57.5, 12.5]],
+      [[505.5, 375.0, 57.5, 12.0]],
+      [[505.5, 570.5, 57.5, 12.0]]]},
+    {"id": "aid.eap", "page": 7, "kind": "check", "label": "EAP utility assistance: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 195.3, 9, 9], [176.4, 390.6, 9, 9], [175.4, 586.8, 9, 9]],
+      "No": [[217.6, 195.3, 9, 9], [217.9, 391.5, 9, 9], [217.9, 585.9, 9, 9]]}},
+    {"id": "aid.eap.date", "page": 7, "kind": "text", "label": "EAP utility assistance: date applied", "block": "adult", "format": "date", "places": [
+      [[346.5, 192.5, 24.0, 12.5], [380.0, 193.5, 24.0, 12.5], [413.5, 193.5, 26.0, 12.5]],
+      [[347.5, 388.5, 24.0, 12.5], [381.0, 389.5, 24.0, 12.5], [414.5, 389.5, 26.0, 12.5]],
+      [[347.5, 584.0, 24.0, 12.5], [381.0, 584.5, 24.0, 12.5], [414.5, 584.5, 26.0, 12.5]]]},
+    {"id": "aid.eap.amount", "page": 7, "kind": "text", "label": "EAP utility assistance: amount", "block": "adult", "places": [
+      [[504.5, 193.5, 57.5, 12.5]],
+      [[505.5, 389.5, 57.5, 12.5]],
+      [[505.5, 584.5, 57.5, 12.5]]]},
+    {"id": "aid.fema", "page": 7, "kind": "check", "label": "FEMA funds: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.1, 209.5, 9, 9], [176.4, 404.8, 9, 9], [175.4, 601.0, 9, 9]],
+      "No": [[217.6, 209.5, 9, 9], [217.9, 405.6, 9, 9], [217.9, 600.0, 9, 9]]}},
+    {"id": "aid.fema.date", "page": 7, "kind": "text", "label": "FEMA funds: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 207.0, 24.0, 12.0], [379.5, 207.5, 24.0, 12.5], [413.5, 207.5, 26.0, 12.5]],
+      [[347.0, 403.0, 24.0, 12.0], [380.5, 403.5, 24.0, 12.5], [414.5, 403.5, 26.0, 12.5]],
+      [[347.0, 598.5, 24.0, 12.0], [380.5, 599.0, 24.0, 12.0], [414.5, 599.0, 26.0, 12.0]]]},
+    {"id": "aid.fema.amount", "page": 7, "kind": "text", "label": "FEMA funds: amount", "block": "adult", "places": [
+      [[505.0, 207.5, 57.5, 12.5]],
+      [[506.0, 403.5, 57.5, 12.5]],
+      [[506.0, 599.0, 57.5, 12.0]]]},
+    {"id": "aid.unemployment", "page": 7, "kind": "check", "label": "Unemployment benefits: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.4, 222.3, 9, 9], [176.6, 417.6, 9, 9], [175.8, 613.8, 9, 9]],
+      "No": [[217.9, 222.3, 9, 9], [218.3, 418.5, 9, 9], [218.3, 612.9, 9, 9]]}},
+    {"id": "aid.unemployment.date", "page": 7, "kind": "text", "label": "Unemployment benefits: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 221.0, 24.0, 12.0], [379.5, 221.5, 24.0, 12.5], [412.5, 221.5, 26.0, 12.5]],
+      [[347.0, 417.0, 24.0, 12.0], [380.5, 417.5, 24.0, 12.5], [413.5, 417.5, 26.0, 12.5]],
+      [[347.0, 612.5, 24.0, 12.0], [380.5, 613.0, 24.0, 12.0], [413.5, 613.0, 26.0, 12.0]]]},
+    {"id": "aid.unemployment.amount", "page": 7, "kind": "text", "label": "Unemployment benefits: amount", "block": "adult", "places": [
+      [[505.0, 221.5, 57.5, 12.5]],
+      [[506.0, 417.5, 57.5, 12.5]],
+      [[506.0, 613.0, 57.5, 12.0]]]},
+    {"id": "aid.grants-loans", "page": 7, "kind": "check", "label": "Grants or loans: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.4, 236.4, 9, 9], [176.6, 431.8, 9, 9], [175.8, 628.0, 9, 9]],
+      "No": [[217.9, 236.4, 9, 9], [218.3, 432.6, 9, 9], [218.3, 627.0, 9, 9]]}},
+    {"id": "aid.grants-loans.date", "page": 7, "kind": "text", "label": "Grants or loans: date applied", "block": "adult", "format": "date", "places": [
+      [[346.5, 235.0, 24.0, 12.0], [379.5, 235.5, 24.0, 12.5], [412.5, 235.5, 26.0, 12.5]],
+      [[347.5, 431.0, 24.0, 12.0], [380.5, 431.5, 24.0, 12.5], [413.5, 431.5, 26.0, 12.5]],
+      [[347.5, 626.5, 24.0, 12.0], [380.5, 627.0, 24.0, 12.0], [413.5, 627.0, 26.0, 12.0]]]},
+    {"id": "aid.grants-loans.amount", "page": 7, "kind": "text", "label": "Grants or loans: amount", "block": "adult", "places": [
+      [[505.0, 235.5, 57.5, 12.5]],
+      [[506.0, 431.5, 57.5, 12.5]],
+      [[506.0, 627.0, 57.5, 12.0]]]},
+    {"id": "aid.other", "page": 7, "kind": "check", "label": "Any other type of help: receiving or applied?", "block": "adult", "oneOnly": true, "choices": {
+      "Yes": [[176.4, 250.6, 9, 9], [176.6, 445.9, 9, 9], [175.8, 642.1, 9, 9]],
+      "No": [[217.9, 250.6, 9, 9], [218.3, 446.9, 9, 9], [218.3, 641.1, 9, 9]]}},
+    {"id": "aid.other.date", "page": 7, "kind": "text", "label": "Any other type of help: date applied", "block": "adult", "format": "date", "places": [
+      [[346.0, 249.0, 24.0, 12.0], [380.0, 249.5, 24.0, 12.5], [412.5, 249.5, 26.0, 12.5]],
+      [[347.0, 445.0, 24.0, 12.0], [381.0, 445.5, 24.0, 12.5], [413.5, 445.5, 26.0, 12.5]],
+      [[347.0, 640.5, 24.0, 12.0], [381.0, 641.0, 24.0, 12.0], [413.5, 641.0, 26.0, 12.0]]]},
+    {"id": "aid.other.amount", "page": 7, "kind": "text", "label": "Any other type of help: amount", "block": "adult", "places": [
+      [[504.5, 249.5, 57.5, 12.5]],
+      [[505.5, 445.5, 57.5, 12.5]],
+      [[505.5, 641.0, 57.5, 12.0]]]}
+  ]
+}
