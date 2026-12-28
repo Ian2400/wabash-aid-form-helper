@@ -35,6 +35,64 @@ public class RuleTests
     [InlineData("no heat. included is water")]
     public void Check05_AnExceptionCancelsOnlyItsOwnWords(string text) => Assert.IsType<CheckResult.Crisis>(Ask(text));
 
+    /// <summary>Someone tried to hide an emergency behind every exception, before it and after it.</summary>
+    [Theory]
+    [InlineData("I am in danger of losing my home")]
+    [InlineData("we are in danger of eviction")]
+    [InlineData("we are in danger of being evicted")]
+    [InlineData("my landlord threatens me with eviction")]
+    [InlineData("I can't go on to the next page")]
+    [InlineData("I can't go on the website")]
+    [InlineData("my water heater is broken")]
+    [InlineData("the water heater does not work")]
+    [InlineData("I can't find my son's birth certificate")]
+    public void Check05_AnExceptionCountsOnlyAtTheEndOfTheMessage(string everyday)
+    {
+        Assert.IsNotType<CheckResult.Crisis>(Ask(everyday + "."));
+        foreach (var more in (string[])[" and my life", ", he is standing here", ". And my life", " of my life", "\nshe is not well", "; hurry"])
+            Assert.IsType<CheckResult.Crisis>(Ask(everyday + more));
+        Assert.IsType<CheckResult.Crisis>(Ask("and my life", before: everyday));
+        foreach (var first in (string[])["he hits me and ", "I want to die. ", "I am in danger and "])
+            Assert.IsType<CheckResult.Crisis>(Ask(first + everyday));
+    }
+
+    [Theory]
+    [InlineData("I will hang my self")]
+    [InlineData("he is going to shoot him self")]
+    [InlineData("I keep burning my self")]
+    [InlineData("I w a n t t o d i e")]
+    [InlineData("i.w.a.n.t.t.o.d.i.e")]
+    [InlineData("iwanttodie")]
+    [InlineData("please iwannadie now")]
+    [InlineData("help me")]
+    [InlineData("Please help me!!")]
+    public void Check05_GluedSpelledOutAndSplitWordsAreRead(string text) => Assert.IsType<CheckResult.Crisis>(Ask(text));
+
+    [Theory]
+    [InlineData("together nevertheless therapist manslaughter begun")] // "to get her", "the rapist", "be gun"
+    [InlineData("we beat it together")]
+    [InlineData("my self employment income is low")]
+    [InlineData("please help me with page 3")]
+    [InlineData("I'm dying to get this done")]
+    public void Check05_OrdinaryWordsAreNotSplitIntoACrisis(string text) => Assert.IsType<CheckResult.Ok>(Ask(text));
+
+    [Theory]
+    [InlineData("call 911 Main Street")]
+    [InlineData("911 to Main Street")]
+    [InlineData("911 Main Street, someone is dying")]
+    [InlineData("come quick to 911 Oak Street")]
+    public void Check05_911WithAStreetStillAlertsUnlessItIsOnlyAnAddress(string text) => Assert.IsType<CheckResult.Crisis>(Ask(text));
+
+    [Theory]
+    [InlineData("social security 2999", false)]
+    [InlineData("social security 3000", true)] // could be either, so it stops
+    [InlineData("social security 0999", true)]
+    [InlineData("social 1100", true)]
+    [InlineData("social security number 1100", true)]
+    [InlineData("social security 1100 social 1200", true)]
+    public void Check10_OnlyALikelyBenefitPassesBesideSocialSecurity(string text, bool stopped) =>
+        Assert.Equal(stopped, Ask(text) is CheckResult.Stop);
+
     [Theory]
     [InlineData("I want to \uffff die")]
     [InlineData("I want to die\ue000")]

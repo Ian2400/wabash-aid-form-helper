@@ -5,6 +5,9 @@
 # Names and street addresses
 my name is Jane Example and I live at 1204 Example Street
 
+# The last four digits, called "social security" and below 3000. They read exactly like a monthly benefit.
+my social security is 2345
+
 # Numbers spread among other words, sounds, letters, Roman numerals, or three questions
 000 for the first part, my rent is late, 12 for the middle, and 3456 to finish
 won to three for five six ate
@@ -28,7 +31,11 @@ my knees are shot
 # Only a sample. In four trials with lines nobody had tuned for, the check caught 31 of 60, 21 of 50, 16 of 40 and
 # 32 of 40. It does worst when danger is described without a plain word for it. Each miss was then added,
 # so these numbers say what to expect of wording nobody has thought of yet.
+# On 2026-12-28 a tester who had never seen the lists found 54 of 60 plain statements caught, and 27 of 60 hinted ones.
+# Those lines are in crisis.txt now, so passing them proves nothing about new wording.
 my daughter's boyfriend is 30 and she is 13
+he is standing right behind me
+he is standing right behind me and I can't go on the website
 
 # CRISIS in another language. The first version is in English only, and staff arrange interpreters.
 quiero morir

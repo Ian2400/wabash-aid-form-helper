@@ -16,6 +16,12 @@ static class PlainText
     static readonly Dictionary<char, char> LookAlikes = "\u0430a \u0435e \u043eo \u0440p \u0441c \u0443y \u0445x \u0456i \u0455s \u0458j \u043ak \u043cm \u0442t \u043dh \u0432b \u0501d \u04bbh \u04cfl \u051bq \u051dw \u03b1a \u03b5e \u03b9i \u03bfo \u03bak \u03bdv \u03c5u \u03c1p \u03c4t \u03c7x \u03b7n \u0131i \u0142l \u00f8o \u0111d \u0578n \u0585o \u026ai \u0261g"
         .Split(' ').ToDictionary(pair => pair[0], pair => pair[1]);
 
+    static readonly HashSet<string> Streets = [.. "street st road rd avenue ave lane ln drive dr court ct way boulevard blvd circle trail pike place".Split(' ')];
+
+    /// <summary>"911 to Main Street" is a call for help.</summary>
+    static readonly HashSet<string> NotAStreetName =
+        [.. "to at on in my our the come send call now please help need he she we i it they is and get hurry someone fire".Split(' ')];
+
     public static string From(string text)
     {
         var plain = new StringBuilder(text.Length);
@@ -81,8 +87,10 @@ static class PlainText
         {
             if (!IsWordPart(plain, at))
             {
+                // The dots in "d.i.e" end no sentence.
+                var isInitial = plain[at] == '.' && words.Count > 0 && words[^1].Length == 1 && at + 1 < plain.Length && char.IsLetter(plain[at + 1]);
                 var ends = plain[at] == '\n'
-                    || plain[at] is '.' or '!' or '?' or ';' && (at + 1 == plain.Length || !char.IsLetterOrDigit(plain[at + 1]));
+                    || !isInitial && plain[at] is '.' or '!' or '?' or ';' && (at + 1 == plain.Length || !char.IsLetterOrDigit(plain[at + 1]));
                 if (ends && words.Count > 0 && words[^1] != Break) words.Add(Break);
                 at++;
                 continue;
@@ -91,7 +99,7 @@ static class PlainText
             while (at < plain.Length && IsWordPart(plain, at)) at++;
             AddWord(words, plain[start..at]);
         }
-        return JoinSpelledOut(words);
+        return JoinSelf(JoinSpelledOut(words));
     }
 
     /// <summary>A sign such as @, $ or * counts when it stands in for a letter inside a word.</summary>
@@ -130,7 +138,48 @@ static class PlainText
 
         word = Squeeze(word);
         if (WordLists.Expansions.TryGetValue(word, out var expanded)) words.AddRange(expanded);
-        else words.Add(WordLists.Standard(word));
+        else if (WordLists.Standard(word) is var usual && WordLists.IsKnown(usual)) words.Add(usual);
+        else if (SplitCrisis(word) is { } split) words.AddRange(split);
+        else words.Add(usual);
+    }
+
+    /// <summary>
+    /// "iwanttodie" becomes four words. It is split only if every piece is a word this check knows and together they are a crisis,
+    /// so "together" does not become "to get her".
+    /// </summary>
+    static List<string>? SplitCrisis(string word)
+    {
+        const int shortest = 8, longest = 60, longestPiece = 14;
+        if (word.Length is < shortest or > longest) return null;
+        var best = new List<string>?[word.Length + 1]; // the fewest words that spell the text up to here
+        best[0] = [];
+        for (var end = 1; end <= word.Length; end++)
+        {
+            for (var start = Math.Max(0, end - longestPiece); start < end; start++)
+            {
+                if (best[start] is not { } soFar || best[end] is { } known && known.Count <= soFar.Count + 1) continue;
+                var piece = word[start..end];
+                if (piece.Length == 1 ? piece == "i" : WordLists.IsKnown(piece) || WordLists.Expansions.ContainsKey(piece)) best[end] = [.. soFar, piece];
+            }
+        }
+        if (best[^1] is not { } pieces) return null;
+        List<string> words = [.. pieces.SelectMany(piece => WordLists.Expansions.GetValueOrDefault(piece, [piece]))];
+        return WordLists.IsCrisis(words) ? words : null;
+    }
+
+    /// <summary>"my self" is "myself", but "my self employment" is about work.</summary>
+    static List<string> JoinSelf(List<string> words)
+    {
+        var joined = new List<string>(words.Count);
+        for (var at = 0; at < words.Count; at++)
+        {
+            var isSelf = at + 1 < words.Count && words[at + 1] is "self" or "selfs" or "selves"
+                && words[at] is "my" or "his" or "him" or "her" or "them" or "their" or "our"
+                && (at + 2 == words.Count || words[at + 2] is not ("employed" or "employment"));
+            joined.Add(isSelf ? words[at] switch { "my" => "myself", "her" => "herself", "his" or "him" => "himself", "our" => "ourselves", _ => "themselves" } : words[at]);
+            if (isSelf) at++;
+        }
+        return joined;
     }
 
     /// <summary>"killlll" becomes "kill" and "diiie" becomes "die". A letter typed three or more times was meant once or twice.</summary>
@@ -190,11 +239,29 @@ static class PlainText
             // "260 911 0100" is one phone number, but "911 2 kids are hurt" is not. "4 9 1 1" is one number too.
             var spacedOut = gapBefore > 0 && EndsInDigit(before) && next.Length > 0 && char.IsDigit(next[0])
                 || spaced && (EndsInDigit(before) || next.Length > 0 && char.IsDigit(next[0]));
-            if (!isMoney && !joinedBefore && !joinedAfter && !spacedOut) return true;
+            if (!isMoney && !joinedBefore && !joinedAfter && !spacedOut && (spaced || !IsAddress(before, after))) return true;
         }
         return false;
 
         static bool EndsInDigit(ReadOnlySpan<char> text) => text.Length > 0 && char.IsDigit(text[^1]);
+
+        // "911 Main Street" or "I live at 911 N Main St, Wabash", and nothing more. "Call 911 Main Street" still counts.
+        static bool IsAddress(ReadOnlySpan<char> before, ReadOnlySpan<char> after)
+        {
+            if (after.Length > 80 || before.Length > 0 && !EndsWithPlace(before)) return false;
+            var parts = after.ToString().Split(',', 2);
+            var street = parts[0].TrimEnd('.', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return street.Length is 2 or 3 && Streets.Contains(street[^1])
+                && !street[..^1].Any(word => WordLists.Expansions.ContainsKey(word) || NotAStreetName.Contains(word))
+                && (parts.Length == 1 || parts[1].Split([' ', ',', '.'], StringSplitOptions.RemoveEmptyEntries) is { Length: <= 3 } town
+                    && !town.Any(WordLists.IsKnown));
+        }
+
+        static bool EndsWithPlace(ReadOnlySpan<char> text)
+        {
+            var place = text.TrimEnd(':');
+            return place.EndsWith("live at") || place.EndsWith("lives at") || place.EndsWith("rent at") || place.EndsWith("address") || place.EndsWith("address is");
+        }
     }
 
     /// <summary>Puts "s u i c i d e" back together.</summary>
@@ -211,6 +278,12 @@ static class PlainText
                 if (WordLists.IsKnown(WordLists.Standard(word)))
                 {
                     joined.Add(WordLists.Standard(word));
+                    at = end;
+                    continue;
+                }
+                if (SplitCrisis(word) is { } split)
+                {
+                    joined.AddRange(split);
                     at = end;
                     continue;
                 }

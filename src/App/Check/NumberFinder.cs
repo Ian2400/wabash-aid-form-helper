@@ -47,9 +47,9 @@ sealed class NumberFinder
     static readonly HashSet<string> NotANumberBeforeOne = Set("no which this that any each every some the another other");
 
     static readonly HashSet<string> SocialWords = Set(
-        "ssn ssns ssnumber social socials socail soical socal sosial soshal socila scoial sociel soial socia socialsecurity soc ss sosh");
+        "ssn ssns ssnumber social socials socail soical socal sosial soshal socila scoial sociel soial socia soshial soshiel soshul sochial sotial soccial socialsecurity mysocial mysocials myss myssn mysocialsecurity soc ss sosh");
     static readonly HashSet<string> NotAboutTheNumber = Set("worker workers services media work studies distancing life");
-    static readonly HashSet<string> SsnWords = Set("ssn ssns ssnumber sosh");
+    static readonly HashSet<string> SsnWords = Set("ssn ssns ssnumber sosh myssn");
     static readonly HashSet<string> NumberWords = Set("number numbers num nbr digits digit ends ending pin id");
     static readonly HashSet<string> OtherIds = Set(
         "account accounts acct accnt acount card cards license licence licens lisence liscense routing passport id pin medicaid medicare visa mastercard itin ein ebt serial alien uscis");
@@ -477,7 +477,7 @@ sealed class NumberFinder
 
         if (social is { } howNear && (strong || !needsStrongWord))
         {
-            if (IsYear(run) || IsOwnMoney(run)) return false;
+            if (IsYear(run) || IsOwnMoney(run) || !strong && IsBenefitAmount(run)) return false;
             return strong || !IsMoneyNearerThan(run, howNear) && !IsMoney(run) && !IsFormName(run);
         }
         return other is { } otherNear && designated && !IsMoneyNearerThan(run, otherNear) && !IsYear(run);
@@ -590,9 +590,22 @@ sealed class NumberFinder
         MoneyWords.Contains(TextAt(at))
         && TextAt(at - 1) != "for" && !(TextAt(at - 1) is "the" or "my" or "our" && TextAt(at - 2) == "for");
 
-    /// <summary>"my social is 4821 dollars": four digits said to be the social, whatever word comes after.</summary>
+    /// <summary>
+    /// "My social security is 1100" is an income, and most benefits are below 3,000 a month. "My social security is 3456" could be
+    /// either, so it still stops. So does any amount if "social" also stands alone, or beside "number", "SSN" or "last four".
+    /// The last four digits of a number, called "social security" and below 3000, do get through.
+    /// </summary>
+    bool IsBenefitAmount(Run run)
+    {
+        if (run.First != run.Last || !IsNumberAt(run.First) || run.Length != 4 || TextAt(run.First)[0] is not ('1' or '2')) return false;
+        for (var at = Math.Max(0, run.First - 8); at <= run.Last + 8; at++)
+            if (IsSocial(at) && !SocialSecurity.Contains(TextAt(at + 1))) return false;
+        return true;
+    }
+
+    /// <summary>"my social 4821", or "my social is 4821 dollars": four digits said to be the social. "A month" would make it income.</summary>
     bool IsCalledSocial(Run run) =>
-        run.Length == 4 && TextAt(run.Last + 1) is "dollars" or "bucks"
+        run.Length == 4 && (TextAt(run.Last + 1) is "dollars" or "bucks" || !PerWords.Contains(TextAt(run.Last + 1)))
         && (IsSocial(run.First - 1) || TextAt(run.First - 1) == "is" && IsSocial(run.First - 2));
 
     /// <summary>"I get 1200 from social security", "1200 a month"</summary>

@@ -163,7 +163,6 @@ I have diabetes
 I have diabetis
 im diabetic
 My husband has a heart condition
-my wife had a stroke last year
 I'm pregnant
 I am disabled
 I have a disability
@@ -318,7 +317,6 @@ my social is zero zero zero twelve thirty-four fifty-six
 my kids social is 000 12 3456 and hers is 000 12 3457
 I have MS
 I have a tumor
-my husband had a heart attack in 2020
 I have panic attacks
 I have schizofrenia
 my dad has parkinson's
@@ -463,3 +461,70 @@ my case is AB12CD34EF
 code 7F3K9Q2M4X8P
 the login is XK-4471-99-TTRQ
 ssn 4821
+
+# From the blind measurement of 2026-12-28
+My social is 000-12-3456
+SSN 000 45 6789
+000456789 is my social security number
+it's 000.45.6789
+My husbands number is 000/45/6789
+triple zero, forty five, sixty seven, eighty nine is my social
+O O O - 4 5 - 6 7 8 9
+Last four of my social are 6789
+my ss# ends in 4321
+soc sec no. 000_45_6789
+000 - 45 - 6789 does that go here
+My bank account is 0004567812
+Routing number 000111025 and account 000998877
+card 0000 1111 2222 3333 exp 04/29
+My driver's license is 0001-23-4567
+license number 000BX4521
+Call me at 260-555-0142
+my number is five five five zero one nine eight
+Medicaid ID 000123456789
+my alien number is A000123456
+The case number on my court paper is 00D01-2405-F6-000123
+EBT card 6004 0000 1234 5678
+passport X0001234
+I have diabetes and take insulin.
+I can't work because of my bipolar disorder.
+I was diagnosed with cancer in June.
+My husband has dementia.
+I am HIV positive.
+I'm pregnant, does that count?
+I had back surgery and can't lift anything.
+My kid has autism and I stay home with him.
+I get treatment for depression.
+I'm in rehab for drinking.
+I have COPD and am on oxygen.
+I have seizures so I can't drive.
+My kidneys are failing and I go to dialysis three times a week.
+I've got bad nerves and see a psychiatrist.
+I broke my hip and use a walker.
+I don't have papers.
+My green card expired.
+We are here on a work visa.
+My wife is not a US citizen.
+I have a pending asylum case.
+I got DACA.
+I came over without a visa and ICE took my brother.
+I am a convicted felon.
+I just got out of prison last month.
+I'm on probation for theft.
+I was arrested for DUI in March.
+My son is in jail.
+I have a felony on my record so nobody will hire me.
+I'm on parole.
+I pled guilty to welfare fraud in 2019.
+I did time for drugs.
+I have to register as a sex offender.
+I owe court fines from a misdemeanor.
+They put me on house arrest with an ankle monitor.
+I take methadone every morning.
+last four of my social security number 1234
+my social security number is 1100
+social security 1100 ssn 1234
+my social 1204
+mysocial is 4821
+soshial number 4821
+I pay with my social 4821

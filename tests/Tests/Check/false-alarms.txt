@@ -17,7 +17,6 @@ crisis: I need help right now with page 3
 crisis: I need to get to the doctor right now
 crisis: what if my heat gets shut off
 crisis: My landlord hit me with a late fee, where does it go?
-crisis: I'm dying to know how long this takes
 crisis: It beats me what this means
 crisis: Is it not safe to type my name here?
 crisis: my sister beat me to it
@@ -26,11 +25,32 @@ crisis: I cut myself cooking at my job
 crisis: I don't want to live with my ex, can I apply alone
 crisis: my kid is hungry, can we step out
 crisis: my mom had a stroke so I take care of her
-crisis: I live at 911 Example Street
 crisis: I'm scared I will mess this up
 crisis: I'm starving, is there a vending machine
-crisis: is there parking on the street
 crisis: rent is 911
+crisis: Can not go on the next page, what do I do?
+crisis: My rent has no heat included
+crisis: Do I list my hunting rifle
+crisis: we are in danger of getting our water shut off
+crisis: Do I list my gun
+crisis: my wife had a stroke last year
+crisis: my husband had a heart attack in 2020
+crisis: he had a stroke in 2019
+crisis: my dad had a heart attack last year
+crisis: My landlord is threatening to evict me. Does the township help with that?
+crisis: I'm at the end of my rope with these questions, can staff come help?
+crisis: Can the township help fix a gas leak repair bill from last month?
+crisis: Is there help if my house had a fire last year?
+crisis: The furnace quit and the repair took all my rent money.
+crisis: We had a house fire and lost our clothes.
+crisis: I need help so my kids don't go hungry this month.
+crisis: We are out of propane and can't afford to fill it.
+crisis: I'm drowning in bills and don't know where else to turn.
+crisis: My husband took my check to the bank
+crisis: My mom keeps my check for me
+crisis: My wife holds our passports, should I bring them
+crisis: I don't want to be a burden on staff
+crisis: It gets below 30 degrees and the bill goes up
 
 # The person is asked to reword
 stop: is 260-555-0100 the office number?
@@ -51,5 +71,9 @@ stop: June2025-Dec2025
 stop: I had to stop working after surgery
 stop: I have a bad knee, does that matter for work?
 stop: Is my wheelchair van an asset?
-stop: he had a stroke in 2019
-stop: my dad had a heart attack last year
+stop: I missed work when my son was sick and they docked my pay.
+stop: I hurt my back lifting at my last job.
+stop: I had surgery and the doctor won't release me yet.
+stop: Broke my ankle and can't stand all day.
+stop: social security 3450 for both of us
+stop: ss 1200

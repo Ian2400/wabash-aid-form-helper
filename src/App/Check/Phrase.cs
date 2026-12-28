@@ -2,14 +2,15 @@ namespace AidFormHelper.Check;
 
 /// <summary>
 /// A phrase from the word lists. "a|b" means either word, "word?" may be left out, "_" allows up to three
-/// other words, and a name in capitals stands for one of the groups in WordLists. The size of a phrase is fixed,
+/// other words, "!a|b" means the next word is neither of these, "$" is the end of the message, and a name in capitals stands for one of the groups
+/// in WordLists. The size of a phrase is fixed,
 /// so the time to look for it grows only with the length of the text.
 /// </summary>
 sealed class Phrase
 {
     const int LongestGap = 3;
 
-    readonly record struct Part(HashSet<string>? Words, bool Optional);
+    readonly record struct Part(HashSet<string>? Words, bool Optional, bool Not = false, bool AtEnd = false);
 
     readonly Part[] parts;
 
@@ -22,12 +23,14 @@ sealed class Phrase
         parts = [.. pattern.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(part =>
         {
             if (part == "_") return new Part(null, true);
+            if (part == "$") return new Part([], false, AtEnd: true);
             var optional = part.EndsWith('?');
-            var words = part.TrimEnd('?').Split('|')
+            var not = part.StartsWith('!');
+            var words = part.TrimStart('!').TrimEnd('?').Split('|')
                 .SelectMany(word => groups.TryGetValue(word, out var group) ? group.Split(' ') : [word]);
-            return new Part([.. words], optional);
+            return new Part([.. words], optional, not);
         })];
-        if (parts.Length == 0 || parts[0].Optional || parts[0].Words is null)
+        if (parts.Length == 0 || parts[0].Optional || parts[0].Not || parts[0].AtEnd || parts[0].Words is null)
             throw new ArgumentException("A phrase must begin with a word.");
     }
 
@@ -42,7 +45,8 @@ sealed class Phrase
     int End(List<string> words, int at, int part, HashSet<int>? starts)
     {
         if (part == parts.Length) return at;
-        var (choices, optional) = parts[part];
+        var (choices, optional, not, atEnd) = parts[part];
+        if (atEnd) return at == words.Count ? at : -1;
         if (choices is null)
         {
             for (var skipped = 0; skipped <= LongestGap && at + skipped <= words.Count; skipped++)
@@ -51,6 +55,11 @@ sealed class Phrase
                 if (End(words, at + skipped, part + 1, starts) is var found and >= 0) return found;
             }
             return -1;
+        }
+        if (not)
+        {
+            var follows = at < words.Count && starts?.Contains(at) != true && choices.Contains(words[at]);
+            return follows ? -1 : End(words, at, part + 1, starts);
         }
         if (at < words.Count && choices.Contains(words[at]) && End(words, at + 1, part + 1, starts) is var end and >= 0) return end;
         return optional ? End(words, at, part + 1, starts) : -1;

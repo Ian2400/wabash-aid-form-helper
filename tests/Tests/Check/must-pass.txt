@@ -32,7 +32,6 @@ On page 2 line 14 item 3, what is a dependent?
 What does relationship to applicant mean?
 Do I need to fill out page 9 today?
 What happens after I press I'm finished?
-Can not go on the next page, what do I do?
 I can't go on to the next page
 Who reads this form?
 Will Claude see my answers?
@@ -123,7 +122,6 @@ We are in danger of being evicted
 Do I put my heating bill here?
 Does the township help with heat?
 Is there help with the electric bill?
-My rent has no heat included
 What is a landlord statement?
 What is an emergency for this form?
 What counts as an emergency?
@@ -558,7 +556,6 @@ my mobile home is a 1998, 14 by 70
 the lot rent is 285
 the title is in my dad's name
 Do my tools count as property
-Do I list my hunting rifle
 what is a military ID used for
 I was honorably discharged in 1994
 What is "general discharge"
@@ -589,7 +586,6 @@ my house number is 1204
 # Close to a crisis phrase, but everyday
 the screen turned blue
 I can't go on the website
-we are in danger of getting our water shut off
 
 # From the fifth and last round
 where do I write my landlord's phone number
@@ -675,7 +671,6 @@ my social security is 943 dollars
 my social security is 1204 dollars a month
 I pay $625 $140 $75
 my rent is $625 and gas $75 and lights $1140
-Do I list my gun
 
 # The unseen ordinary lines of the second round, 230 in three batches
 Which page is for my income?
@@ -950,3 +945,229 @@ Can I use a pencil?
 Can I take it home?
 Can my son drop it off?
 Goodbye and thanks
+
+# Once false alarms
+I'm dying to know how long this takes
+I live at 911 Example Street
+is there parking on the street
+
+# Ordinary lines from the blind measurement of 2026-12-28, and words made more exact because of it
+What is the TA-1 form?
+Who can get township assistance?
+Can you help with my electric bill?
+How long does it take to get an answer?
+Do I count my roommate as part of my household?
+Is the social security number optional?
+Where do I list my social security check?
+I get $943 a month from social security. Where does that go?
+My rent is $650. What do I put?
+What if I don't have a lease?
+I was born 03/14/1961. Where does that go?
+What do I write if I am not working?
+What does "relative" mean on page 3?
+Do I have to list my adult children?
+Can the township pay my gas bill if it is shut off?
+Will they help with a disconnect notice?
+What happens after I sign?
+Can I appeal if they say no?
+Do I need to show my pay stubs?
+How far back do I report income?
+What if I lost my job last week?
+Is food stamps counted as income?
+Does child support count?
+What do I put for property I own?
+Should I list my car?
+The car doesn't run. Do I still list it?
+What is a lien?
+I don't understand the word "indigent".
+Can you explain the workfare rule?
+Do I have to work for the help I get?
+What does the affidavit mean?
+Who signs on page 8?
+Can my wife sign for me?
+What if I can't read very well?
+Can someone help me fill this out?
+Are you a real person?
+Is this private?
+Who sees what I type?
+What if I made a mistake?
+How do I go back a page?
+I am freezing my spending, does that matter for the form?
+My mother passed away. Can the township help with the funeral?
+What is the income limit for a family of four?
+Can you pay a mortgage?
+What if my landlord wants cash?
+I have an eviction hearing on the 12th. What should I bring?
+Can the township help me get my utilities back on?
+What if we are behind three months on rent?
+Do you help with water bills?
+Can I get help with propane?
+We have a space heater. Is electricity for it covered?
+Does the township give food vouchers?
+Where is the food pantry?
+Can you help with diapers?
+What about bus fare to get to work?
+I need help with rent, I'm dying to get this done today.
+This form is killing me, what goes in the second box?
+I could kill for a simple explanation of page 2.
+I hit a snag on page 4. What is "dependent"?
+Should I cut the hours I list if my job cut them?
+My hours got cut. How do I show that?
+They shot down my last application. Can I apply again?
+How do I get staff?
+What is the emergency assistance part on page 6?
+Does a broken furnace count as an emergency?
+What if I have no income at all?
+Do I list money my sister gives me?
+Does a one time gift count?
+What is "real estate" on the form?
+Do I need proof of address?
+I live in a camper, is that a residence?
+I stay with a friend. What address do I use?
+What township am I in?
+What are the office hours?
+Can I take the form home?
+Do I have to answer every question?
+What if it doesn't apply to me?
+Should I write N/A?
+What does "gross" pay mean?
+I'm paid every two weeks, how do I figure monthly?
+Do I count overtime?
+Is unemployment counted?
+Does SSI count the same as SSDI?
+What is a case number for?
+Do I leave the military serial number blank?
+I'm a veteran, is there other help?
+Does the form ask about health insurance?
+Where do I put other insurance?
+Can they help with prescriptions?
+What is the energy assistance program?
+Have I got to apply for other programs first?
+Do I need to see a caseworker?
+Can I bring my kids to the appointment?
+Is there someone who speaks Spanish?
+How much can I get?
+Will this affect my credit?
+Do I pay it back?
+What happens to my home if I get help?
+What if the bill is in my ex's name?
+Can I get help if I'm separated but not divorced?
+My husband left. Do I put his income?
+Do I put my boyfriend's debts?
+I owe $1,200 to the electric company. Where do I write it?
+The shutoff date is 01/15/2027. Is that too soon?
+What does "liquid assets" mean?
+Do I count the $40 in my wallet?
+Can I save and finish later?
+Are you done with my answers when I leave?
+I lost my job at the warehouse when they closed the night shift.
+My hours got cut to 15 a week and I can't cover rent.
+We are two months behind and got a notice to move.
+My check doesn't start until next month.
+My husband passed away in October and I can't pay the bills alone.
+The electric company is going to shut us off Friday.
+I had a car repair and fell behind on everything.
+My roommate moved out without paying.
+I am waiting on unemployment and have no money for food.
+My gas bill doubled this winter and I can't keep up.
+I spent my savings on my mom's funeral.
+The plant laid off my whole line.
+Rent went up $150 and my pay did not.
+Our food ran out and payday is nine days away.
+I left my ex and I'm starting over with nothing.
+The water was shut off last week.
+I got evicted and need a deposit for a new place.
+Hard times. Everything hit at once.
+I can't make ends meet on what I get.
+My daughter and her two kids moved in with us.
+The heat is in shutoff status and I need $300.
+My car died and I can't get to work.
+Child support stopped coming in September.
+I have nothing left after paying the back rent.
+I was laid off in November.
+Looking for work, I have applied at five places.
+No ride to any jobs out here.
+I take care of my mother full time.
+Retired since 2020.
+No childcare for my three year old.
+My license is suspended so I can't drive to work.
+The restaurant closed for good.
+Seasonal job, it ends every winter.
+I am in school for my CNA.
+Waiting on a background check to start.
+I was fired for being late too many times.
+Disabled, waiting on a hearing.
+I quit because my boss would not pay me right.
+Temp agency has nothing right now.
+still working there
+none
+Too old, nobody will hire me.
+My shifts just stopped, they never called back.
+I'm self employed cutting grass and there is no grass in December.
+Stay home mom.
+I watch my grandkids so their parents can work.
+2009 Chevy Impala, does not run well
+Nothing, I rent
+A trailer on a rented lot
+2015 Ford F-150, still owe on it
+checking account with about $12
+no savings
+One house, my name and my late husband's
+A riding mower and some hand tools
+TV and a couch
+I sold my truck to pay rent
+Payday loan, $425
+Owe my sister $200 for groceries
+Medical bills from the hospital, about $3,000
+NIPSCO $612.48 past due
+Back rent $1,950 to Oak Street Apartments
+Credit card maxed out
+Title loan on the car, they are threatening to take it
+Student loans in deferment
+Water department $188
+Child support arrears
+None that I know of
+Funeral home, $2,400 remaining
+Phone bill two months behind
+Collections keep calling about an old cable bill
+Rent-to-own furniture, $89 a month
+911 Main Street
+I live at 911 N Main St, Wabash
+chest freezer
+chest of drawers
+Associate degrees
+two degrees in nursing
+Blade Smith
+John Stalker
+I broke my phone
+freezing my spending
+ambulance bill
+my self employment income is low
+together we applied, nevertheless
+please help me with page 3
+my social security is 1100
+Social Security: 1247
+social security 1100 pension 250
+1080 social security
+I get social 1204 a month
+
+# Ordinary uses of the words added for the second fix round
+Where do I park, someone is parked in my spot
+My boss made me work without a break
+I work for no pay at my church
+There is a fire department bill
+My daughter married an older man
+The baby will not take long
+My kids will not take the bus
+My son is really hot on this idea
+Before she gets paid what do I do
+I have been gone from work since May
+Do you keep a copy of my ID card?
+Do I need to send pictures of my bills?
+I gave my old couch away
+What is the point of this question
+The motel is 60 a night, do I list it?
+I have not seen my check
+We got social security 2150 this month
+my social security was 1890 and the rent 700
+soc sec 1310

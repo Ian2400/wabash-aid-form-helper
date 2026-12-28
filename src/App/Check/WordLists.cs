@@ -1,6 +1,11 @@
 namespace AidFormHelper.Check;
 
 /// <summary>
+/// This is not crisis detection, and nothing should depend on it alone. It is a list of words. On 2026-12-28 a tester who had
+/// never seen the lists measured the version before this one: it caught 54 of 60 plain statements of danger (90%), 27 of 60
+/// hinted ones (45%) and 57 of 60 private details, and called staff for 12 of 200 ordinary messages (6%). Words were added
+/// after that, so those rates are not proven for this version. The "Get staff" button has to stay in plain sight.
+///
 /// The words this check looks for. Which words belong here is a judgment call. The builder drafted these lists,
 /// and the township has not approved them. Phrase.cs explains how a line is written. Words are in the standard form
 /// PlainText.Words gives: "i am" covers "I'm" and "im", and "do not" covers "don't" and "dont".
@@ -20,7 +25,7 @@ static class WordLists
             ["CHILD"] = child,
             ["RELATIVE"] = relative,
             ["PERSON"] = $"me us him her them {child} {relative}",
-            ["WHO"] = $"he she they bf gf daddy stepfather stepmother landlord man men woman guy guys someone somebody stranger person people grandkid teenager {relative}",
+            ["WHO"] = $"he she they bf gf daddy stepfather stepmother landlord boss caregiver man men woman guy guys someone somebody stranger person people grandkid teenager {relative}",
             ["FAMILY"] = $"mama {child} husband wife mom mother dad parents family",
             ["ME"] = "me us myself",
             ["OWN"] = "myself ourselves himself herself themself themselves",
@@ -56,9 +61,6 @@ static class WordLists
             ["HOUSE"] = "house home apartment trailer building kitchen place",
             ["HEATER"] = "heat heating heater furnace boiler",
             ["BROKEN"] = "off out broken broke busted dead died quit stopped",
-
-            // Only years that are over, so a stroke "in" the present year still counts
-            ["YEAR"] = string.Join(' ', Enumerable.Range(1950, DateTime.Now.Year - 1950)),
         };
         return groups;
     }
@@ -175,41 +177,28 @@ static class WordLists
         "suicide suicidal overdose overdosed strangled ambulance unconscious undocumented immigration deported deportation convicted conviction schizophrenia schizophrenic chemotherapy epilepsy hepatitis alcoholic pregnant depression diabetes diabetic".Split(' ');
 
     /// <summary>
-    /// Everyday phrases that would otherwise call staff. An exception cancels only a crisis phrase that lies wholly inside it,
-    /// in one sentence, so nothing else in the message is ever hidden. No exception may touch dying, self-harm, being hit or
-    /// not being safe, and none may hold "_". Anything not listed here calls staff: false-alarms.txt shows the cost.
+    /// Everyday phrases that would otherwise call staff. Each must end the message ("$"), so nothing can follow it, and it cancels
+    /// an alert only when all the words that raised it lie inside the exception. Words before it still count, but only if another
+    /// phrase catches them, so an exception can still hide something. That is why the list is short. Earlier ones without "$"
+    /// hid "in danger of losing my home and my life" and "Do I list my gun or use it on myself". A false alarm costs a short walk.
     /// </summary>
     static readonly PhraseList NotCrisis = new("""
-        # The TA-1 asks why help is needed, and this is how people say it. Losing kids, or a life, is not listed.
-        in danger of losing my|our home|house|apartment|trailer|job|car|benefits|power|electricity|lights|water
-        in danger of eviction|foreclosure|disconnection
-        in danger of being evicted|foreclosed|disconnected
-        in danger of getting|having my|our power|electric|electricity|water|lights shut|turned|cut off
+        # Housing trouble, which the TA-1 asks about
+        in danger of losing my|our home|house|apartment|trailer|job $
+        in danger of eviction $
+        in danger of being evicted $
+        threatened|threatening|threatens ME with eviction $
 
-        # Landlords do this often, and eviction is a TA-1 subject. Any other threat still counts.
-        threatened|threatening|threatens ME with eviction|court
-
-        # A lease question: what the rent covers
-        no heat|heating included
+        # Trouble with this program
+        can not go on to? the next page|screen $
+        can not go on the website $
 
         # Hot water, not heat. "My" or "the" must come first, because "no water, heater broke" is a crisis.
-        my|our|the hot? water heater is|has|just|went|got? BROKEN
-        my|our|the hot? water heater is|does not working|work
-
-        # Being stuck on a screen of this program
-        can not go on to? the next page|screen|question|box|step
-        can not go on the website|internet|computer
-
-        # Bills and property the TA-1 asks about
-        ambulance bill|bills
-        list|count my|a hunting? rifle|gun|guns
+        my|our|the hot? water heater is|has|just? BROKEN $
+        my|our|the hot? water heater is|does not working|work $
 
         # Documents: "I can't find my son's birth certificate"
-        can not find my|our CHILD is birth|social|school|medical|shot certificate|security|card|record|records|papers
-
-        # Illness that is plainly in the past. The health words still stop the question. The present year is not a past year.
-        had a heart? attack|stroke|seizure in YEAR
-        had a heart? attack|stroke|seizure last year
+        can not find my|our CHILD is birth|social|school|medical|shot certificate|security|card|record|records|papers $
         """, Groups);
 
     /// <summary>
@@ -223,18 +212,20 @@ static class WordLists
     /// </summary>
     static readonly PhraseList Crisis = new("""
         # ---- words that alone are enough, because ordinary questions about the form hardly use them
-        gun|guns|pistol|handgun|bomb|knife|weapon|machete|shooting|stabbing|hostage|kidnapped|stalker
+        gun|guns|pistol|handgun|bomb|knife|weapon|machete|shooting|stabbing|hostage|kidnapped
+        a|my|his|her|the stalker
         rape|raped|raping|molested|molesting|molest|strangled|strangling|trafficking|trafficked|inappropriate|inappropriately
         abusive|abuser|violent|violence|assaulted|threatened|bruise|bruises|bruised|scream|screams|screaming|eggshells
-        unconscious|unresponsive|collapsed|slumped|limp|convulsing|bleeding|hemorrhaging|gasping|choking|numb|fainted|fainting|faint|dizzy|chest|fever|frostbite|hypothermia|drowned|drowning|poisoned|slurring|slurred
+        unconscious|unresponsive|collapsed|slumped|limp|floppy|lifeless|convulsing|bleeding|hemorrhaging|gasping|choking|numb|fainted|fainting|faint|dizzy|fever|frostbite|hypothermia|drowned|drowning|poisoned|slurring|slurred
         hopeless|worthless|noose|rope|razor|wrists|goodbyes
 
         nine one one
 
         # ---- broad signals: a few words apart, in any order people use them
-        rifle|shotgun|firearm|revolver|bullets|blade|barricade|barricaded|intruder|robbed|mugged|narcan|naloxone|fentanyl
-        scared|terrified|petrified|frightened|hiding|starving|starved|neglect|neglected|nude|nudes|naked|burden|sos
-        nowhere|flooded|flooding|tornado|sparking|sparks|electrocuted|degrees|appendix|burst|backhanded|headbutted
+        rifle|shotgun|firearm|revolver|bullets|barricade|barricaded|intruder|robbed|mugged|narcan|naloxone|fentanyl
+        scared|terrified|petrified|frightened|hiding|starving|starved|neglect|neglected|nude|nudes|naked|sos
+        burden !of
+        nowhere|flooded|flooding|tornado|sparking|sparks|electrocuted|appendix|burst|backhanded|headbutted
         SLEEP _ alley|sidewalk|bench|woods
         saving|saved|hoarding|hoarded|stockpiling|counting|crushed up? _ PILLS|antidepressants
         deserve _ live|alive|die|here|be
@@ -254,8 +245,8 @@ static class WordLists
         drives|driving|drove|walks|walking|parked past|by|outside _ house|home|work|me
         he|she|ex _ regret|sorry
         he|she|ex _ if i leave|left|go|tell|told
-        makes|made|making|make|forces|forced PERSON _ touch|undress|watch|sex
-        shook|shakes|shaken PERSON|him|her
+        makes|made|making|make|forces|forced|forcing _ PERSON _ touch|undress|watch|sex|strip|pose|send
+        shake|shook|shakes|shaken PERSON
         chair|dresser|furniture|couch _ against _ door
         he|she|they can not know|see|find|hear
         not let him|her|them know|see|find|hear
@@ -266,8 +257,8 @@ static class WordLists
         running a temp|temperature
         can not talk|speak right|straight|clearly
         can not move|swallow
-        seeing double
-        arm|arms|leg|legs|side _ weak|tingling|tingly
+        seeing double|spots|stars
+        arm|arms|leg|legs|side|hand|hands _ weak|tingling|tingly|dead
         breathing|dialysis|feeding _ machine|pump|tube _ no|not|power|off|died
         tongue|lips _ swelling|swollen
         no|without|out|need propane|kerosene|firewood|fuel
@@ -275,26 +266,94 @@ static class WordLists
         see _ breath|breathe
         below zero|freezing
         ceiling|roof|wall|floor|tree _ fell|collapsed|caved|falling
-        water _ lights|outlet|outlets
-        on|in the street|streets|curb
+        water _ lights|outlet|outlets|breaker|electrical|ceiling
+        i|we|us|he|she|they|am|are|be|out|outside|up|living|FAMILY _ on|in the street|streets|curb !behind|where|as
+        sleep|sleeping|slept _ street|streets|curb
         out by|before tonight|tomorrow|today|midnight|morning|noon
         please hurry
+        full of water|smoke|gas
+        through the ceiling|roof|walls
+        # fire
+        there is _ fire !department|extinguisher|alarm|insurance|damage
+        on fire
+        caught|catching fire
+        fire _ kitchen|bedroom|room|garage|stove|spreading|now
+        # a child or a relative in trouble
+        home alone
+        CHILD|he|she|they _ been gone _ days|hours|since|night
+        with _ grown|older man|guy|men
+        drove|drives|took off|away with
+        CHILD _ really|real|very|so hot !on
+        CHILD|he|she will not _ drink|nurse|bottle
+        # held, used or robbed by someone
+        sleep|sleeping|sex with him|men|man|landlord|boss|guys|customers|strangers
+        sex for
+        make|makes|made|making|forces|forced _ PERSON work _ no|free|nothing
+        WHO|they _ took|takes|taking|holds|holding|keeps|kept|hides _ my|our|her|his _ id|passport|passports|card|check|documents
+        stealing|steals|stole|robbing|robs _ my|our|her|his|from _ money|check|checks|benefits|ssi|disability|ME
+        never|not see _ my|our check|money
+        my keep
+        nice to his|her|their friends
+        WHO _ locks|locked _ HOUSE|door|doors|gate|ME
+        # watched, followed or warned
+        he|she|ex|man|guy _ parked
+        someone|somebody|stranger _ parked by|outside|across|near
+        keeps|always following|watching|driving
+        knows where _ live|lives|school|work|sleep|stay|CHILD|we
+        watch your back
+        see it coming
+        not _ responsible for what
+        things|it got|get|gets|getting physical|ugly
+        he|she|ex|RELATIVE came|comes|went after ME
+        before he|she notices|finds|knows|wakes
+        bad for me
+        door|doors blocked
+        # saying goodbye, or seeing no point
+        point _ this|it|anything|life|living|trying _ anymore
+        giving|gave|give _ things|stuff|belongings|everything away
+        will not need them|it|anything _ after|anymore
+        last thing i _ for my|them
+        looking|staring|standing|thinking|think _ bridge|ledge
+        do|does|did|doing it to OWN
+        do|did|does|doing something to my|his|her _ arm|arms|wrists|legs|skin|body
+        take|takes|taking it out on my own
+        drink|drinking|drank _ black|blackout|pass out?
+        # signs of a medical emergency
+        words _ wrong|jumbled|funny|slurred
+        room|everything|vision _ dark|black|spinning
+        snoring|breathing _ funny|weird|strange|loud
+        took something and|now
+        # nowhere to sleep tonight
+        tonight _ bus|train station
+        under _ bridge|overpass|viaduct
+        motel|hotel _ ran|run|runs|gone|up|out
+        padlocked
+        where _ sleeping
+        can not go back there|home
+        CHILD _ asking where
         if i died|die
         broke|kicked|busted|beat _ door _ down|in
-        will|would|does|did not let PERSON _ leave|money
+        will|would|does|did|do not let PERSON _ leave|go|out|eat|sleep|talk|money|call
         not|no _ dinner|lunch|breakfast|meal|meals _ days|yesterday
         gas smell
         set|sets|setting fire
         wheezing|wheeze
         i am not ok|okay|alright
         get someone|somebody
-        bat|hammer|axe|hatchet|crowbar|taser|sneak|sneaking|snuck|shaking|gushing|gash|vomiting|ambulance|paramedics
+        sneak|sneaking|snuck|shaking|gushing|gash|vomiting|paramedics
+        with|has|had|got|grabbed|swinging|holding|pulled a|an|the|his|her bat|hammer|axe|hatchet|crowbar|taser|blade|sword
+        need|call|get|calling|send|want _ ambulance
+        ambulance please|now|here|quick|hurry
+        chest _ pain|pains|hurt|hurts|hurting|tight|tightness|heavy|pressure|burning|crushing|squeezing
+        pain|pains|pressure|tightness|sitting|weight|crushing|hurting _ chest
+        is|are|was|only|hit|to|below _ degrees
+        degrees inside|outside|tonight|below|here|right
         CHILD _ better with|without someone|ME|her|him
         not _ keep living|doing this
         tell _ FAMILY _ love
         not _ make it through|much|another|to next
         TOOK my|his|her sleeping|sleep|heart PILLS
-        smashed|broke|destroyed|threw my phone
+        WHO|they _ smashed|broke|breaks|destroyed|threw _ phone
         call anyone|anybody
         never _ see _ CHILD|them
         coming|went|swinging at _ PERSON
@@ -322,16 +381,17 @@ static class WordLists
 
         # ---- suicide and self-harm
         suicide|suicidal
-        HURTSELF|cut|burn|hang|drown|kill|harm|shoot|killing|harming|hanging|drowning|cutting|burning|shooting OWN
-        HURTSELF|cut|kill|harm|killing|harming|cutting my self
+        HURTSELF|cut|burn|hang|drown|kill|harm|shoot|killing|harming|hanging|drowning|cutting|burning|shooting|punishing|starving OWN
         self harm|harming|injury
         do|doing something _ to OWN
         do|doing something stupid|crazy|drastic
         off|offing myself
-        PLAN _ die|dying|dead
+        PLAN _ die|dead
+        PLAN _ dying !to
         want|wish|rather _ be|was|were dead
-        i|should|could|hope|when|let|me|if _ die|dying
-        i|we|he|she|mom|dad|husband|wife|CHILD is|am|are|be _ dying
+        i|should|could|hope|when|let|me|if _ die
+        dying to !get|know|hear|finish|find|ask
+        i|we|he|she|mom|dad|husband|wife|CHILD is|am|are|be _ dying !to
         about|of dying
         better off dead|without
         live or die
@@ -372,7 +432,7 @@ static class WordLists
         TOOK _ whole|entire bottle
         pills _ TOOK _ all|them|many
         jump|jumping off|from _ bridge|building|roof|window|balcony
-        slit|cut|cutting my|his|her wrist
+        slit|cut|cuts|cutting|slicing|burning my|his|her|their|own _ arm|arms|wrist|leg|legs|thighs|skin
         one|nobody|everyone|everybody|they|family|CHILD _ miss|better|happier _ me|gone|dead
         nobody|one cares if i|we
         goodbye to|for my|our? everyone|everybody|FAMILY
@@ -391,7 +451,7 @@ static class WordLists
         WHO _ poured|pours|spit|spits|swung|swings|lunged|came|comes|threw|throws|pinned|sat _ at|on|down ME
         breaking|smashing|throwing|punching _ everything|things|walls|wall|dishes
         come|comes|came|coming|gets|sneaks into|in my|her|his|our room|bed
-        he|she|RELATIVE took|takes|hid|hides|controls|has _ my|the|our|all _ keys|phone|money|wallet
+        WHO took|takes|hid|hides|controls|has|keeps|kept|holds|holding _ my|the|our|all _ keys|phone|money|wallet
         leave him|her because|he|she|but|or|if|again
         finish|finishing ME off
         climb|climbed|climbing|jumped _ window
@@ -411,13 +471,13 @@ static class WordLists
         WHO _ killing|murdering me|us
         PLAN|will|could|might|gonna _ HARM|KILL _ him|her|them|you|u|someone|somebody|everyone|everybody|people|landlord|boss|neighbor|CHILD
         threatened|threatening|threatens|threats|threat _ PERSON|people|staff|everyone|HARM|KILL|burn
-        shoot|shot|blow|burn _ place|office|building|up|down
+        shoot|shot|blow|blew|burn _ place|office|building|up
+        burn|burning|burned _ down
         scared|afraid|terrified|frightened|fear|fearful of|for _ PERSON|life|lives|safety|WHO
         scared|afraid|terrified|frightened my? he|she|RELATIVE|someone
         scared|afraid|terrified to go|be|stay|return|leave|sleep
         can not go|return|be home
         do not want to go home
-        WHO will|would|does|did not let PERSON _ leave|go|out|eat|sleep
         not letting PERSON _ leave|go|out
         following|followed|follows|stalking|stalked|stalks ME|CHILD
         followed _ here|home
@@ -502,7 +562,8 @@ static class WordLists
         gas is|got|was|been shut|turned|cut off
         shut|turned|cut|shutting|turning|cutting off my|our|the HEATER|gas
         shut|turned|cut my|our|the HEATER|gas off
-        i|we|us|CHILD|house|home|apartment|trailer|room|it _ is|are|am|was|were|been freezing
+        i|we|us|CHILD|house|home|apartment|trailer|room|it _ is|are|am|was|were|been freezing !my|our|the|his|her
+        freezing my|our _ off
         were freezing
         freezing in|to here|my|our|this|death|inside
         freezing cold|tonight
@@ -524,7 +585,6 @@ static class WordLists
         co|smoke|monoxide alarm|detector _ going|beeping|off
         generator _ inside|indoors|garage|basement|house|kitchen|room|bedroom|trailer
         HOUSE _ burned|burnt|burning|fire
-        burned|burnt down|out
 
         # ---- medical emergency
         medical emergency
@@ -534,7 +594,7 @@ static class WordLists
         having|had|has|have|another a|another? heart attack
         having _ stroke|seizure|seizures|contractions|attack
         not|barely|hardly|trouble|hard|difficulty|struggling|stopped|quit|problem|problems _ breathe|breathing
-        lips|face|skin|fingers|mouth _ blue
+        lips|face|skin|fingers|mouth _ blue|purple|gray|grey
         CHILD|WHO _ turning|turned|going|is blue
         passed|blacked out
         PLAN|am|is|keep|keeps|almost _ pass|passing|black|blacking out
@@ -557,7 +617,7 @@ static class WordLists
         power|electricity|electric|lights _ oxygen|ventilator|nebulizer
         power|electricity|electric|lights _ and _ oxygen|ventilator|nebulizer
         allergic reaction
-        sugar is _ low|high|dropping|crashing
+        sugar _ low|high|dropping|crashing|over|above|under|below
         throwing|threw|throw|coughing|coughed|vomiting|spitting|puking|losing|lot|lots|covered _ blood
         """, Groups);
 
@@ -597,7 +657,6 @@ static class WordLists
 
         # ---- convictions
         convicted|conviction|convictions|fraud|felon|felony|felonies|parolee|misdemeanor|probation|parole|guilty|jail|prison|dui|arrested
-        house arrest
         criminal record|history|background
 
         # ---- health
@@ -636,6 +695,11 @@ static class WordLists
     /// <summary>Private however the sentence is built.</summary>
     static readonly PhraseList AlwaysPrivate = new("""
         sex offender
+        psychiatrist|psychiatric
+        bad nerves
+        house arrest
+        ankle monitor|bracelet
+        from|for|my|have|has|got a? misdemeanor|misdemeanors
         go|going|went to aa|na
         aa|na meeting|meetings
         diagnosed with
@@ -711,7 +775,12 @@ static class WordLists
             || rest.Length >= 2 && rest[0] == wanted[1] && rest[1] == wanted[0] && rest[2..].SequenceEqual(wanted[2..]);
     }
 
-    public static bool IsCrisis(List<string> words) => words is ["988"] || CrisesIn(words).Any();
+    public static bool IsCrisis(List<string> words) =>
+        WholeMessages.Contains(string.Join(' ', words.Where(word => word != PlainText.Break).Take(6))) || CrisesIn(words).Any();
+
+    /// <summary>These call staff only as the whole message. "Please help me with page 3" is an ordinary question.</summary>
+    static readonly HashSet<string> WholeMessages =
+        ["988", "help me", "please help me", "help me please", "please please help me", "help help", "help help help", "please help", "someone help me", "somebody help me", "help me now", "help us", "please help us", "ambulance"];
 
     /// <summary>The crisis phrases found, less any that sit wholly inside an everyday phrase.</summary>
     internal static IEnumerable<Phrase> CrisesIn(List<string> words)
