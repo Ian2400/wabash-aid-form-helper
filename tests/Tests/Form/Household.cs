@@ -15,7 +15,7 @@ static class Household
     /// <summary>A household with answers like real ones. The adults come first among the people.</summary>
     public static AnswerSet Of(int adults, int people, int vehicles = 1, int relatives = 2, int debts = 3, int payments = 5)
     {
-        var a = new AnswerSet();
+        var a = new AnswerSet { Adults = adults };
         a.Write("phone", "(765) 555-0142");
         a.Write("address.street", "1200 North Imaginary Street");
         a.Write("address.apartment", "4B");
@@ -120,7 +120,7 @@ static class Household
         a.Choose("marital-status", i < 2 ? "Married" : "Single", i);
         a.Choose("income-status", i == 0 ? ["Receiving Income", "Waiting on Income"] : ["No Income"], i);
         a.Choose("employment-status", i == 0 ? ["Currently working"] : ["Laid off", "Trying to find work"], i);
-        if (i > 0) a.Write("employment-status.laid-off-date", $"{i + 1}/20/26", i);
+        if (i > 0) a.Write("employment-status.laid-off-date", $"{10 + i % 3}/20/2026", i);
         foreach (var item in new[] { "life-insurance", "other-insurance", "investments" }) a.Choose(item, "No", i);
         a.Choose("cash", "Yes", i);
         a.Write("cash.amount", $"$2{i}", i);
@@ -161,8 +161,9 @@ static class Household
         var a = new AnswerSet();
         foreach (var field in map.Fields)
         {
-            for (var row = 0; row < (field.MaxRows ?? 1) + (field.MaxRows is null ? 0 : 1); row++)
+            for (var next = 0; next < (field.MaxRows ?? 1) + (field.MaxRows is null ? 0 : 1); next++)
             {
+                var row = field.Shared && next == 1 ? 3 : next; // the first adult on the extra page
                 if (field.Kind == "text")
                     a.Write(field.Id, field.Format switch { "date" => "08/28/2088", "phone" => "888-888-8888", "number" => "888", _ => words }, row);
                 else if (field.Id == "person.relationship")

@@ -31,11 +31,20 @@ static partial class Lettering
                 or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned)
             && GlyphHelper.GlyphIndexFromCodePoint(letter.Value, Sizes[0]) != 0));
 
-    /// <summary>The same words with each accent joined to its letter, or null if the text is broken.</summary>
+    // Pasted text often has these. They take no room and do not change how left-to-right words look: soft hyphen,
+    // zero-width space, word joiner, byte-order mark, and the direction marks that phones put around numbers.
+    // The two joiners U+200C and U+200D, and the marks that turn text around (U+202B, U+202E, U+2067), can change
+    // what is seen, so they stay and the answer is reported.
+    const string Hidden = "\u00AD\u200B\u2060\uFEFF\u061C\u200E\u200F\u202A\u202C\u202D\u2066\u2068\u2069";
+
+    public static string WithoutHidden(string text) => string.Concat(text.Where(letter => !Hidden.Contains(letter)));
+
+    /// <summary>The same words without hidden characters and with each accent joined to its letter, or null if the text is broken.</summary>
     public static string? Tidy(string text)
     {
-        if (text.EnumerateRunes().Any(letter => letter == Rune.ReplacementChar)) return null;
-        return text.Normalize(NormalizationForm.FormC).Trim();
+        // U+FFFE and its like are not letters at all, and .NET refuses to normalize some of them.
+        if (text.EnumerateRunes().Any(letter => letter == Rune.ReplacementChar || (letter.Value & 0xFFFE) == 0xFFFE || letter.Value is >= 0xFDD0 and <= 0xFDEF)) return null;
+        return WithoutHidden(text).Normalize(NormalizationForm.FormC).Trim();
     }
 
     /// <summary>Words on one or more lines, or null if they do not fit. Line breaks are kept when there is room for them.</summary>
@@ -78,13 +87,25 @@ static partial class Lettering
         return null;
     }
 
-    /// <summary>Month, day and year as given, any of them blank. Null if the text is not a date in numbers.</summary>
+    /// <summary>Month, day and year as given, any of them blank. Null if the text is not a date in numbers, or no such day exists.</summary>
     public static string[]? DateParts(string text)
     {
         var match = MonthDayYear().Match(text);
         if (!match.Success) match = YearMonthDay().Match(text);
         string[] parts = [match.Groups["month"].Value, match.Groups["day"].Value, match.Groups["year"].Value];
-        return match.Success && parts.Any(part => part.Length > 0) ? parts : null;
+        return match.Success && parts.Any(part => part.Length > 0) && Exists(parts) ? parts : null;
+    }
+
+    /// <summary>True for three numbers written like a date when there is no such day, such as 31/12/1985.</summary>
+    public static bool IsImpossibleDate(string text) => ThreeNumbers().IsMatch(text) && DateParts(text.Replace('.', '/')) is null;
+
+    static bool Exists(string[] parts)
+    {
+        // A missing part is taken as one that allows the most days.
+        int Number(int i, int missing) => parts[i].Length == 0 ? missing : int.Parse(parts[i], CultureInfo.InvariantCulture);
+        var (month, day, year) = (Number(0, 1), Number(1, 1), Number(2, 2000));
+        if (parts[2].Length == 2) year += 2000;
+        return year is >= 1900 and <= 2099 && month is >= 1 and <= 12 && day >= 1 && day <= DateTime.DaysInMonth(year, month);
     }
 
     /// <summary>Area code (blank if not given) and the two halves of the number. Null if it is anything else.</summary>
@@ -157,6 +178,9 @@ static partial class Lettering
 
     [GeneratedRegex("^(?<year>[0-9]{4})-(?<month>[0-9]{2})-(?<day>[0-9]{2})$")]
     private static partial Regex YearMonthDay();
+
+    [GeneratedRegex(@"^[0-9]+\s*[/.-]\s*[0-9]+\s*[/.-]\s*[0-9]+$")]
+    private static partial Regex ThreeNumbers();
 
     [GeneratedRegex(@"^(\(?(?<area>[0-9]{3})\)?[\s.-]*)?(?<first>[0-9]{3})[\s.-]*(?<last>[0-9]{4})$")]
     private static partial Regex Phone();

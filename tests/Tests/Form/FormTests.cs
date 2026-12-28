@@ -95,14 +95,73 @@ public class FormTests
             File.WriteAllBytes(other, [.. Blank, (byte)'\n']);
             Assert.Throws<InvalidDataException>(() => FormMap.Load(MapFile, other));
 
-            // A map that lost a row is refused too, and not used in part.
+            // So is a map with any change at all, but not one that only has other line endings.
             var map = Path.Combine(folder.FullName, "map.json");
-            File.WriteAllText(map, File.ReadAllText(MapFile).Replace("\"onForm\": 9", "\"onForm\": 10"));
-            Assert.Contains("debt.amount", Assert.Throws<InvalidDataException>(() => FormMap.Load(map, BlankFile)).Message);
+            var text = File.ReadAllText(MapFile).Replace("\r", "");
+            File.WriteAllText(map, text.Replace("\n", "\r\n"));
+            Assert.Equal(Map.Fields.Count, FormMap.Load(map, BlankFile).Fields.Count);
+            foreach (var (from, to) in new[]
+            {
+                ("\"page\": 7", "\"page\": 9"), ("\"onForm\": 9", "\"onForm\": 10"), ("\"name.last\"]", "\"name.lost\"]"),
+                ("[[100.5, 606.0, 229.0, 13]]", "null"), ("[31.0, 125.0,", "[31.0, 143.5,"), ("\"id\": \"phone\",", "\"id\": \"phone\", \"id\": \"phone\","),
+            })
+            {
+                Assert.Contains(from, text);
+                File.WriteAllText(map, text.Replace(from, to));
+                Assert.Throws<InvalidDataException>(() => FormMap.Load(map, BlankFile));
+            }
         }
         finally
         {
             folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The program trusts the one map it has the fingerprint of, so that map has to be right.</summary>
+    [Fact]
+    public void Check06_FormUnchanged_TheMapHasNoMistakesOfItsOwn()
+    {
+        Assert.Equal(Map.Items.Count, Map.Items.Select(item => item.Id).Distinct().Count());
+        Assert.Equal(["income-status.name", "employment.name"], Map.Items.Where(item => item.FilledFrom is not null).Select(item => item.Id));
+        foreach (var item in Map.Items)
+        {
+            Assert.InRange(item.Page, 1, 7);
+            Assert.Contains(item.Kind, new[] { "text", "check", "circle" });
+            Assert.Equal(item.Kind == "text", item.Places is not null);
+            Assert.Equal(item.Kind != "text", item.Choices is not null);
+            Assert.Contains(item.Format, new[] { null, "date", "phone", "number", "money", "date-text" });
+            Assert.All(item.FilledFrom ?? [], id => Assert.Contains(Map.Fields, field => field.Id == id && field.MaxRows == 3));
+
+            var rows = item.Block is null ? 1 : Map.Blocks[item.Block].OnForm;
+            if (item.Places is { } places)
+            {
+                Assert.Equal(rows, places.Length);
+                // Only the applicant has no line for a repeated name.
+                Assert.All(places.Select((lines, row) => (lines, row)), place => Assert.Equal(item.FilledFrom is not null && place.row == 0, place.lines is null));
+                if (item.Format is "date" or "phone") Assert.All(places, parts => Assert.Equal(3, parts!.Length));
+            }
+            foreach (var (choice, areas) in item.Choices ?? [])
+            {
+                Assert.Equal(rows, areas.Length);
+                Assert.All(areas.Select((area, row) => (area, row)), place => Assert.Equal(
+                    item.Id == "person.relationship" && (choice == "Yourself") != (place.row == 0), place.area is null));
+            }
+        }
+
+        // No two places on a page overlap, so no answer can land on another.
+        foreach (var page in Map.Items.GroupBy(item => item.Page))
+        {
+            var areas = page.SelectMany(item => (item.Places ?? []).SelectMany(lines => lines ?? []).Concat((item.Choices ?? []).Values.SelectMany(all => all).OfType<double[]>())
+                .Select(area => (item.Id, Area: FormMap.Area(area)))).ToList();
+            Assert.All(areas, one => Assert.True(new XRect(0, 0, 612, 792).Contains(one.Area), one.Id));
+            for (var i = 0; i < areas.Count; i++)
+                for (var j = i + 1; j < areas.Count; j++)
+                {
+                    var both = XRect.Intersect(areas[i].Area, areas[j].Area);
+                    // The words to circle are so close together that their rings' edges share a little of the gap.
+                    var room = page.Key == 2 && areas[i].Id == "person.income" && areas[j].Id == "person.income" ? 1 : 0.1;
+                    Assert.True(both.IsEmpty || both.Width < room || both.Height < room, $"page {page.Key}: {areas[i]} is on {areas[j]}");
+                }
         }
     }
 
@@ -329,7 +388,7 @@ public class FormTests
             if (item.Kind != "text") continue;
             var copy = item.Block is null ? 0 : Map.Blocks[item.Block].Find(row).Copy;
             var page = copy == 0 ? item.Page : filled.ExtraPages.First(extra => extra.CopyOf == item.Page).PdfPage + copy - 1;
-            foreach (var word in Regex.Split(household[id, row][0], item.Format is null ? @"\s+" : @"[^\w,.]+").Where(word => word.Length > 0))
+            foreach (var word in Regex.Split(household[id, row][0], item.Format is null or "date-text" ? @"\s+" : @"[^\w,.]+").Where(word => word.Length > 0))
                 Assert.True(pages[page - 1].Split(' ').Contains(word), $"{id}, row {row}: a word is missing on page {page}");
         }
         Assert.Contains("Example McTest-4", pages[filled.ExtraPages.Single(extra => extra.CopyOf == 4).PdfPage - 1]);
@@ -443,8 +502,8 @@ public class FormTests
         Save("every-item.pdf", Household.Everything(Map, "Wg"));
 
         var names = Household.Of(adults: 3, people: 3);
-        string[] last = ["Nu\u00F1ez-\u00C5ngstr\u00F6m \u00D8ster", "\u0141ukasiewicz-\u017B\u00F3\u0142\u0107", "Nguy\u1EC5n Th\u1ECB H\u1EB1ng"];
-        string[] first = ["\u0418\u0432\u0430\u043D", "\u03A0\u03B1\u03C0\u03B1\u03B4\u03BF\u03C0\u03BF\u03CD\u03BB\u03BF\u03C5", "Fran\u00E7ois-J\u00F3zef Maximiliana Alexandrina"];
+        string[] last = ["Nu\u00F1ez-\u00C5ngstr\u00F6m \u00D8ster", "Rodr\u00EDguez-Villanueva", "Nguy\u1EC5n Th\u1ECB H\u1EB1ng"];
+        string[] first = ["\u0418\u0432\u0430\u043D", "Guadalupe", "Fran\u00E7ois-J\u00F3zef Maximiliana Alexandrina"];
         for (var i = 0; i < 3; i++)
         {
             names.Write("name.last", last[i], i);

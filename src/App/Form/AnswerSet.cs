@@ -9,9 +9,27 @@ public sealed class AnswerSet
     /// <summary>Far more than any household needs. It stops a slip from asking for thousands of pages.</summary>
     public const int MostRows = 500;
 
+    int adults;
+
+    /// <summary>
+    /// How many adults are in the household. Set it even if some gave no answers, so that each gets a place and pages to sign.
+    /// If a later adult has answers, that adult counts too.
+    /// </summary>
+    public int Adults
+    {
+        get => adults;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MostRows);
+            adults = value;
+        }
+    }
+
     readonly Dictionary<(string FieldId, int Row), IReadOnlyList<string>> answers = [];
 
-    /// <summary>Sets a written answer. A blank one takes the answer away.</summary>
+    /// <summary>Sets a written answer. One with nothing to see in it takes the answer away.</summary>
+    /// <param name="row">For lines that adults share (<see cref="FieldInfo.Shared"/>), the number of the adult who answers.</param>
     public void Write(string fieldId, string? text, int row = 0) => Put(fieldId, row, [text ?? ""]);
 
     /// <summary>Sets which boxes are checked or words circled, by the names in <see cref="FieldInfo.Choices"/>.</summary>
@@ -27,7 +45,7 @@ public sealed class AnswerSet
     {
         ArgumentOutOfRangeException.ThrowIfNegative(row);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, MostRows);
-        values = [.. values.Where(value => !string.IsNullOrWhiteSpace(value))];
+        values = [.. values.Where(value => !string.IsNullOrWhiteSpace(Lettering.WithoutHidden(value)))];
         if (values.Length == 0) answers.Remove((fieldId, row));
         else answers[(fieldId, row)] = values;
     }

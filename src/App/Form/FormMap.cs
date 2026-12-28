@@ -16,8 +16,20 @@ public sealed record FieldInfo(string Id, int Page, string Kind, string Label, i
     /// <summary>True if only one of the choices can be given, as with yes and no.</summary>
     public bool OneOnly { get; init; }
 
-    /// <summary>date, phone, number or money when the form's print calls for that shape. Otherwise null.</summary>
+    /// <summary>
+    /// date, phone, number or money when the form's print calls for that shape, or date-text for a date that is printed as
+    /// typed. Otherwise null.
+    /// </summary>
     public string? Format { get; init; }
+
+    /// <summary>
+    /// True for lines that all the adults on a page share. Give the answer under the number of the adult who answers.
+    /// If two adults on one page answer, only the first adult's answers print, and the others are reported.
+    /// </summary>
+    public bool Shared { get; init; }
+
+    /// <summary>For a name that is repeated from page 1, the items it is made of. Nobody is asked for it again. Otherwise empty.</summary>
+    public IReadOnlyList<string> FilledFrom { get; init; } = [];
 }
 
 /// <summary>
@@ -26,6 +38,13 @@ public sealed record FieldInfo(string Id, int Page, string Kind, string Label, i
 /// </summary>
 public sealed class FormMap
 {
+    /// <summary>
+    /// The SHA-256 of the one field map that the tests have checked, whichever line endings it has. Anything wrong with the
+    /// file, even one moved box, could put a true answer in the wrong place. After changing the map on purpose, run the
+    /// tests: the one about this fingerprint shows the new value.
+    /// </summary>
+    const string CheckedMap = "BDF6FB1CED2ECC27DFAC3CBD8592542FAB94015E69BA9E590B4C01ACAFA06CFE";
+
     readonly byte[] blank;
 
     FormMap(byte[] blank, IReadOnlyDictionary<string, Block> blocks, IReadOnlyList<Item> items)
@@ -33,64 +52,55 @@ public sealed class FormMap
         this.blank = blank;
         Blocks = blocks;
         Items = items;
-        Fields = [.. items.Where(item => item.FilledFrom is null).Select(item =>
-            new FieldInfo(item.Id, item.Page, item.Kind, item.Label, item.Block is null ? null : blocks[item.Block].OnForm)
-            {
-                Choices = item.Choices is null ? [] : [.. item.Choices.Keys],
-                OneOnly = item.OneOnly,
-                Format = item.Format,
-            })];
+        var all = items.Select(item => new FieldInfo(item.Id, item.Page, item.Kind, item.Label, item.Block is null ? null : blocks[item.Block].OnForm)
+        {
+            Choices = item.Choices is null ? [] : [.. item.Choices.Keys],
+            OneOnly = item.OneOnly,
+            Format = item.Format,
+            Shared = item.Block is not null && blocks[item.Block].SharedBy is not null,
+            FilledFrom = item.FilledFrom ?? [],
+        }).ToList();
+        Fields = [.. all.Where(field => field.FilledFrom.Count == 0)];
+        RepeatedNames = [.. all.Where(field => field.FilledFrom.Count > 0)];
     }
 
     /// <summary>Every item to ask about, in the form's order.</summary>
     public IReadOnlyList<FieldInfo> Fields { get; }
 
+    /// <summary>The names printed again over the adults' columns on pages 3 and 4. They can be in NotPrinted, but are never asked for.</summary>
+    public IReadOnlyList<FieldInfo> RepeatedNames { get; }
+
+    /// <summary>Any item that NotPrinted can name, asked for or repeated. Null if there is no such item.</summary>
+    public FieldInfo? Find(string fieldId) => Fields.Concat(RepeatedNames).FirstOrDefault(field => field.Id == fieldId);
+
     internal IReadOnlyList<Item> Items { get; }
+
+    internal Item? ItemCalled(string id) => Items.FirstOrDefault(item => item.Id == id);
 
     internal IReadOnlyDictionary<string, Block> Blocks { get; }
 
     internal MemoryStream OpenBlank() => new(blank, writable: false);
 
-    /// <summary>Fails if the blank TA-1 is not the exact file the map was made for, because answers could land in the wrong places.</summary>
+    /// <summary>Fails unless both files are exactly the ones that were tested together, because answers could land in the wrong places.</summary>
     public static FormMap Load(string mapPath, string blankFormPath)
     {
-        var file = JsonSerializer.Deserialize<MapFile>(File.ReadAllBytes(mapPath), Reading)
+        var map = File.ReadAllBytes(mapPath);
+        var found = Convert.ToHexString(SHA256.HashData([.. map.Where(letter => letter != '\r')]));
+        if (found != CheckedMap) throw new InvalidDataException($"The form map is not the one that was checked. Its fingerprint is {found}.");
+        var file = JsonSerializer.Deserialize<MapFile>(map, Reading)
             ?? throw new InvalidDataException("The form map is empty.");
         var blank = File.ReadAllBytes(blankFormPath);
         if (Convert.ToHexString(SHA256.HashData(blank)) != file.BlankFormSha256)
             throw new InvalidDataException("The blank TA-1 is not the file the form map was made for.");
 
-        foreach (var item in file.Fields)
-        {
-            if (Problem(item, file.Blocks) is { } problem)
-                throw new InvalidDataException($"The form map is wrong at \"{item.Id}\": {problem}.");
-        }
-        var twice = file.Fields.GroupBy(item => item.Id).FirstOrDefault(same => same.Count() > 1);
-        if (twice is not null) throw new InvalidDataException($"The form map has \"{twice.Key}\" twice.");
         return new(blank, file.Blocks, file.Fields);
-    }
-
-    static string? Problem(Item item, Dictionary<string, Block> blocks)
-    {
-        if (item.Block is not null && !blocks.ContainsKey(item.Block)) return "unknown block";
-        if (item.Kind is not ("text" or "check" or "circle")) return "unknown kind";
-        if (item.Kind == "text" ? item.Places is null || item.Choices is not null : item.Choices is null || item.Places is not null)
-            return "written answers need places, and the others need choices";
-        if (item.Format is not (null or "date" or "phone" or "number" or "money")) return "unknown format";
-
-        var rows = item.Block is null ? 1 : blocks[item.Block].OnForm;
-        if (item.Places is not null && item.Places.Length != rows) return "wrong number of rows";
-        if (item.Choices?.Values.Any(places => places.Length != rows) == true) return "wrong number of rows";
-        if (item.Format is "date" or "phone" && item.Places!.Any(lines => lines is not null && lines.Length != 3)) return "needs three parts";
-
-        var all = (item.Places ?? []).SelectMany(lines => lines ?? []).Concat((item.Choices ?? []).Values.SelectMany(places => places).OfType<double[]>());
-        return all.All(place => place is [>= 0, >= 0, > 0, > 0] && place[0] + place[2] <= 612 && place[1] + place[3] <= 792) ? null : "a place is off the page";
     }
 
     static readonly JsonSerializerOptions Reading = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
         RespectRequiredConstructorParameters = true,
         RespectNullableAnnotations = true,
     };
@@ -99,15 +109,14 @@ public sealed class FormMap
 
     /// <summary>A set of rows that go together, such as the adults' columns or the lines for debts.</summary>
     /// <param name="OnEachCopy">Fewer than OnForm when the first place belongs to the applicant alone. It then stays empty on copies.</param>
-    /// <param name="Called">What staff call one row, for the list of extra pages.</param>
-    internal sealed record Block(int OnForm, int OnEachCopy, string Called)
+    /// <param name="Called">What staff call one row.</param>
+    /// <param name="SharedBy">For lines that all the adults on a page share, the block of adults.</param>
+    internal sealed record Block(int OnForm, int OnEachCopy, string Called, string? SharedBy = null)
     {
         /// <summary>Which copy of the page a row goes on (0 is the form itself), and which place on it.</summary>
         public (int Copy, int Place) Find(int row) => row < OnForm
             ? (0, row)
             : (1 + (row - OnForm) / OnEachCopy, OnForm - OnEachCopy + (row - OnForm) % OnEachCopy);
-
-        public int CopiesFor(int rows) => rows == 0 ? 0 : Find(rows - 1).Copy;
     }
 
     /// <param name="FilledFrom">Items this one repeats, such as an adult's name at the top of a later page. Nobody is asked for it again.</param>

@@ -2,7 +2,7 @@
   "blankFormSha256": "43A01C1A766DFE56E3E8E65F6CCDBE25AFEAE4E2168D2F3359886EE641ABBC88",
   "blocks": {
     "adult": {"onForm": 3, "onEachCopy": 2, "called": "adult"},
-    "adult-page": {"onForm": 1, "onEachCopy": 1, "called": "set of explanations"},
+    "adult-page": {"onForm": 1, "onEachCopy": 1, "called": "adult", "sharedBy": "adult"},
     "person": {"onForm": 7, "onEachCopy": 6, "called": "household member"},
     "vehicle": {"onForm": 3, "onEachCopy": 3, "called": "vehicle"},
     "relative": {"onForm": 6, "onEachCopy": 6, "called": "relative"},
@@ -136,10 +136,10 @@
       [[475.5, 164.5, 59.5, 13]],
       [[475.5, 182.5, 59.5, 13]],
       [[475.5, 200.5, 59.5, 13]]]},
-    {"id": "income-status.name", "page": 3, "kind": "text", "label": "Name of other adult", "block": "adult", "filledFrom": ["name.first", "name.last"], "places": [
+    {"id": "income-status.name", "page": 3, "kind": "text", "label": "Name of other adult", "block": "adult", "atBottom": true, "filledFrom": ["name.first", "name.last"], "places": [
       null,
-      [[348.5, 253.0, 98.5, 13]],
-      [[492.5, 253.0, 95.5, 13]]]},
+      [[348.5, 248.0, 98.5, 8.75], [348.5, 256.75, 98.5, 9.25]],
+      [[492.5, 248.0, 95.5, 8.75], [492.5, 256.75, 95.5, 9.25]]]},
     {"id": "income-status", "page": 3, "kind": "check", "label": "What is your income status?", "block": "adult", "choices": {
       "Wages Stopped": [[200.3, 279.1, 9, 9], [342.8, 279.1, 9, 9], [488.0, 278.1, 9, 9]],
       "Waiting on Income": [[200.1, 294.6, 9, 9], [342.6, 294.6, 9, 9], [487.9, 293.6, 9, 9]],
@@ -153,10 +153,10 @@
       "Fired": [[201.1, 405.9, 9, 9], [344.6, 406.0, 9, 9], [488.0, 406.0, 9, 9]],
       "On Strike": [[201.1, 451.3, 9, 9], [344.6, 451.4, 9, 9], [488.0, 451.4, 9, 9]],
       "Trying to find work": [[201.1, 466.3, 9, 9], [344.6, 466.4, 9, 9], [488.0, 466.4, 9, 9]]}},
-    {"id": "employment-status.laid-off-date", "page": 3, "kind": "text", "label": "Laid off on (date)", "block": "adult", "places": [
+    {"id": "employment-status.laid-off-date", "page": 3, "kind": "text", "label": "Laid off on (date)", "block": "adult", "format": "date-text", "places": [
       [[263.5, 357.5, 77.5, 12.5]],
       [[407.0, 358.0, 78.0, 12.5]],
-      [[550.5, 357.5, 45.5, 12.5]]]},
+      [[550.0, 357.5, 47.0, 12.5]]]},
     {"id": "employment-status.explanation", "page": 3, "kind": "text", "label": "Explanation if anyone quit or was fired", "block": "adult-page", "places": [
       [[64.0, 478.0, 526.0, 12.0]]]},
     {"id": "life-insurance", "page": 3, "kind": "check", "label": "Do you have life insurance?", "block": "adult", "oneOnly": true, "choices": {
@@ -217,7 +217,7 @@
       [[167.5, 235.0, 408.0, 13]]]},
     {"id": "landlord.phone", "page": 4, "kind": "text", "label": "Phone number of complex or landlord", "places": [
       [[197.0, 251.5, 378.5, 13]]]},
-    {"id": "rent.move-in-date", "page": 4, "kind": "text", "label": "Date you moved into this rental unit", "places": [
+    {"id": "rent.move-in-date", "page": 4, "kind": "text", "label": "Date you moved into this rental unit", "format": "date-text", "places": [
       [[223.0, 267.5, 164.0, 13]]]},
     {"id": "rent.amount", "page": 4, "kind": "text", "label": "Monthly rent amount", "places": [
       [[484.5, 267.0, 90.5, 13]]]},
@@ -239,7 +239,7 @@
       [[147.0, 372.0, 181.0, 13]],
       [[331.0, 372.0, 124.0, 13]],
       [[458.5, 372.0, 116.5, 13]]]},
-    {"id": "recent-job.start-date", "page": 4, "kind": "text", "label": "Most recent employer: date you started work there", "block": "adult", "places": [
+    {"id": "recent-job.start-date", "page": 4, "kind": "text", "label": "Most recent employer: date you started work there", "block": "adult", "format": "date-text", "places": [
       [[151.0, 387.5, 177.0, 13]],
       [[331.0, 387.5, 124.0, 13]],
       [[458.5, 387.5, 116.5, 13]]]},
@@ -255,7 +255,7 @@
       [[143.5, 467.5, 184.5, 13]],
       [[331.0, 467.5, 124.0, 13]],
       [[458.5, 467.5, 116.5, 13]]]},
-    {"id": "second-job.start-date", "page": 4, "kind": "text", "label": "Second most recent employer: date you started work there", "block": "adult", "places": [
+    {"id": "second-job.start-date", "page": 4, "kind": "text", "label": "Second most recent employer: date you started work there", "block": "adult", "format": "date-text", "places": [
       [[151.0, 483.5, 177.0, 13]],
       [[331.0, 483.5, 124.0, 13]],
       [[458.5, 483.5, 116.5, 13]]]},
@@ -453,7 +453,7 @@
       [[376.0, 305.0, 131.0, 13]],
       [[376.0, 323.5, 131.0, 13]],
       [[376.0, 343.0, 131.0, 13]]]},
-    {"id": "payment.date", "page": 6, "kind": "text", "label": "Date paid", "block": "payment", "places": [
+    {"id": "payment.date", "page": 6, "kind": "text", "label": "Date paid", "block": "payment", "format": "date-text", "places": [
       [[233.0, 125.5, 60.5, 13]],
       [[233.0, 144.0, 60.5, 13]],
       [[233.0, 161.0, 60.5, 13]],
