@@ -84,6 +84,32 @@ public class FormProofTests
         Assert.Contains("page 5: original instructions are missing", await Changes(Save(document), []));
     }
 
+    [Fact]
+    public async Task Check06_Trial_AnAnswerSpaceCoveredOverIsCaught()
+    {
+        foreach (var place in new[] { TopNote, Name, YourselfBox, Wages })
+        {
+            var covered = Fill([], (page, pen) =>
+            {
+                if (page == 2) pen.DrawRectangle(XBrushes.Black, place);
+            });
+            Assert.Contains("page 2: an answer space is covered over", await Changes(covered, []));
+        }
+    }
+
+    /// <summary>The allowance is 2 shades in 255: a patch 2 shades off white passes and one 3 off does not.</summary>
+    [Theory]
+    [InlineData(253, false)]
+    [InlineData(252, true)]
+    public async Task Check06_Trial_AFaintMarkOutsideTheAnswerSpacesIsCaughtPastTwoShades(int grey, bool caught)
+    {
+        var faint = Fill([], (page, pen) =>
+        {
+            if (page == 7) pen.DrawRectangle(new XSolidBrush(XColor.FromArgb(grey, grey, grey)), 8, 8, 20, 10);
+        });
+        Assert.Equal(caught ? ["page 7: looks different"] : [], await Changes(faint, []));
+    }
+
     /// <summary>
     /// Writes the pages for the paper trial: the 12 pages, then page 2 copied blank, then page 2 copied after filling.
     /// Runs only on request; README.md has the command.
@@ -172,6 +198,8 @@ public class FormProofTests
             XRect[] answerSpaces = sources[i] == 2 ? [TopNote, Name, YourselfBox, Wages] : [TopNote];
             if (LooksDifferent(blankLooks[sources[i] - 1], filledLooks[i], answerSpaces))
                 changes.Add($"page {i + 1}: looks different");
+            if (answerSpaces.Any(space => IsCoveredOver(blankLooks[sources[i] - 1], filledLooks[i], space)))
+                changes.Add($"page {i + 1}: an answer space is covered over");
         }
         return changes;
     }
@@ -190,6 +218,16 @@ public class FormProofTests
             if (lighter > Noise || (lighter < -Noise && !mayGetDarker.Contains(i / 4))) return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// Writing and marks leave most of a space's paper showing (the trial's own darken under a third of it).
+    /// Something that darkens more than half is hiding what the state printed there. A smaller patch is not caught.
+    /// </summary>
+    static bool IsCoveredOver(Picture blank, Picture filled, XRect space)
+    {
+        var paper = blank.PixelsIn(space).Where(pixel => !blank.IsInk(pixel)).ToList();
+        return paper.Count(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - Noise) > paper.Count / 2;
     }
 
     static IEnumerable<int> NewInk(Picture blank, Picture filled, XRect place) =>

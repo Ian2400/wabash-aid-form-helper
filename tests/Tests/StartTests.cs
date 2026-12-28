@@ -102,6 +102,11 @@ public class StartTests
     [InlineData(null, "http://attacker.example")]
     [InlineData(null, "http://127.0.0.1:1")]
     [InlineData(null, "null")]
+    [InlineData("127.0.0.1.", null)]
+    [InlineData("[::1]", null)]
+    [InlineData("127.1", null)]
+    [InlineData(null, "https://127.0.0.1")]
+    [InlineData(null, "http://localhost")]
     public async Task Check16_LocalOnly_PagesElsewhereAreRefusedEvenWithTheCookie(string? host, string? origin)
     {
         await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
@@ -118,6 +123,21 @@ public class StartTests
 
         Assert.Equal(HttpStatusCode.OK, await Post(null, helper.Address));
         Assert.Equal(HttpStatusCode.Forbidden, await Post(host, origin));
+    }
+
+    [Theory]
+    [InlineData("HEAD")]
+    [InlineData("OPTIONS")]
+    [InlineData("POST")]
+    public async Task Check16_LocalOnly_OnlyAGetUsesTheKey(string method)
+    {
+        await using var helper = await Helper.StartAsync();
+        using var other = NewWindow();
+        using var request = new HttpRequestMessage(new HttpMethod(method), helper.OpeningAddress);
+        Assert.Equal(HttpStatusCode.Forbidden, (await other.SendAsync(request, Stop)).StatusCode);
+
+        using var window = NewWindow();
+        Assert.Equal(HttpStatusCode.OK, await Get(window, helper.OpeningAddress));
     }
 
     [Fact]
@@ -165,6 +185,11 @@ public class StartTests
             var missing = Path.Combine(folder.FullName, "missing");
             Assert.Equal((HttpStatusCode.OK, HttpStatusCode.NotFound), await Visit(missing));
             Assert.False(Directory.Exists(missing));
+
+            var file = Path.Combine(folder.FullName, "material");
+            File.WriteAllText(file, "not a folder");
+            Assert.Equal((HttpStatusCode.OK, HttpStatusCode.NotFound), await Visit(file));
+            File.Delete(file);
 
             // The same Windows account, now only allowed to read the folder, as the residents' account will be.
             var access = folder.GetAccessControl();

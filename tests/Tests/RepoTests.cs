@@ -16,6 +16,10 @@ public class RepoTests
         ("key", new(@"(?i)(api[_-]?key|secret|password|token)[""']?\s*[:=]\s*[""'][^""'\s]{12,}[""']")),
         ("local path", new(@"(?i)(?<![a-z])[a-z]:[\\/]{1,2}Users[\\/]|(?<![\w.])(/[a-z])?/(Users|home)/\w")),
         ("local path", new(@"(?i)(?<![a-z])[a-z]:\\{1,2}[\w .-]{2,}\\")),
+        ("local path", new(@"(?i)(?<![a-z])[a-z]:/[\w .()-]{2,}/")),
+        ("local path", new(@"(?i)(?<![\w.])/(mnt|cygdrive)/[a-z]/\w")),
+        ("key", new(@"(?<![\w-])(sk-(proj-)?[A-Za-z0-9_]{24,}|sk_live_\w{20,}|AIza[\w-]{35}|xox[abposr]-[\w-]{10,}|ASIA[0-9A-Z]{16})")),
+        ("SSN-shaped number", new(@"(?<![\d.-])(?!000)\d{3}\.\d{2}\.\d{4}(?![\d-]|\.\d)")),
         ("email address", new(@"(?i)(?<![\w.%+-])(?!([\w.+-]+@users\.noreply\.github\.com|noreply@(github|anthropic)\.com)(?![\w.-]))[\w.%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}")),
         ("SSN-shaped number", new(@"(?<![\d-])(?!000)\d{3}([- ])\d{2}\1\d{4}(?![\d-])")),
     ];
@@ -45,6 +49,15 @@ public class RepoTests
         { "kept-out file", "docs/decisions/questions.md", "questions" },
         { "kept-out file", "calibration-draft.md", "draft" },
         { "kept-out file", "go-live-record.json", "{}" },
+        { "local path", "notes.txt", "/mn" + "t/c/Us" + "ers/someone/file.txt" },
+        { "local path", "notes.txt", "/cygd" + "rive/d/work/file.txt" },
+        { "local path", "notes.txt", "D:" + "/Work/things/file.txt" },
+        { "key", "notes.txt", "sk-" + "proj-madeupmadeupmadeupmadeup" },
+        { "key", "notes.txt", "sk_" + "live_madeupmadeupmadeupmadeup" },
+        { "key", "notes.txt", "AI" + "za" + new string('m', 35) },
+        { "key", "notes.txt", "xo" + "xb-0000000000-madeup" },
+        { "key", "notes.txt", "AS" + "IAMADEUPMADEUP0000" },
+        { "SSN-shaped number", "notes.txt", "123" + ".45.6789" },
     };
 
     [Theory]
@@ -80,6 +93,58 @@ public class RepoTests
         Assert.Contains(found, item => item.StartsWith("email address: commit "));
     }
 
+    [Theory]
+    [InlineData("file")]
+    [InlineData("branch")]
+    [InlineData("tag")]
+    public void Check16_PublicRepoClean_CatchesAnItemInAName(string where)
+    {
+        var item = "someone" + "@example.org";
+        using var repository = new TemporaryRepository();
+        repository.Write("fine.txt", "fine");
+        repository.Git("add", "-A");
+        repository.Commit("first");
+        if (where == "file")
+        {
+            repository.Write(item + ".txt", "fine");
+            repository.Git("add", "-A");
+            repository.Commit("second");
+            repository.Git("rm", "-q", item + ".txt");
+            repository.Commit("third");
+        }
+        else repository.Git(where, item);
+
+        var found = Search(repository.Folder);
+        Assert.Contains(found, place => place.StartsWith("email address: the name of"));
+        Assert.DoesNotContain(found, place => place.Contains(item));
+    }
+
+    [Fact]
+    public void Check16_PublicRepoClean_CatchesStagedTextLaterEditedAway()
+    {
+        using var repository = new TemporaryRepository();
+        repository.Write("notes.txt", "someone" + "@example.org");
+        repository.Git("add", "-A");
+        repository.Write("notes.txt", "fine");
+        Assert.NotEmpty(Search(repository.Folder));
+    }
+
+    [Fact]
+    public void Check16_PublicRepoClean_RefusesAShallowCopy()
+    {
+        using var repository = new TemporaryRepository();
+        using var copy = new TemporaryRepository();
+        foreach (var message in new[] { "first", "second" })
+        {
+            repository.Write("fine.txt", message);
+            repository.Git("add", "-A");
+            repository.Commit(message);
+        }
+        copy.Git("fetch", "-q", "--depth", "1", new Uri(repository.Folder).AbsoluteUri, "HEAD");
+        copy.Git("checkout", "-q", "FETCH_HEAD");
+        Assert.Contains(Search(copy.Folder), found => found.Contains("only part of the history"));
+    }
+
     /// <summary>Says what kind of item is where, never the item itself, so a test log cannot leak it.</summary>
     static List<string> Search(string repository)
     {
@@ -110,8 +175,18 @@ public class RepoTests
         var everPath = Lines(Git(repository, null, "-c", "core.quotepath=off", "log", "--all", "-m", "--root", "--name-only", "--format="));
         found.AddRange(everPath.Distinct().Where(path => KeptOut.IsMatch(path)).Select(path => $"kept-out file: {path} (in history)"));
 
-        // Every commit, tag and file version ever committed: "id path", or just "id" for a commit.
-        var names = Lines(Git(repository, null, "-c", "core.quotepath=off", "rev-list", "--all", "--objects"))
+        // Names are published too: files past and present, branches and tags.
+        var refs = Lines(Git(repository, null, "for-each-ref", "--format=%(refname:short)"));
+        foreach (var name in tracked.Concat(everPath).Concat(refs))
+        {
+            foreach (var (kind, pattern) in Forbidden)
+            {
+                if (pattern.IsMatch(name)) found.Add($"{kind}: the name of a file, branch or tag");
+            }
+        }
+
+        // Every commit, tag and file version ever committed or staged: "id path", or just "id" for a commit.
+        var names = Lines(Git(repository, null, "-c", "core.quotepath=off", "rev-list", "--all", "--indexed-objects", "--objects"))
             .Select(line => line.Split(' ', 2)).ToDictionary(p => p[0], p => p.Length > 1 ? p[1] : "");
         var all = Git(repository, string.Join('\n', names.Keys) + "\n", "cat-file", "--batch");
         for (var at = 0; at < all.Length;)
