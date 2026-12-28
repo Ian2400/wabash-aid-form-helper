@@ -71,7 +71,7 @@ public sealed class MaterialSet
         Files.FirstOrDefault(file => file.UnchangedSinceApproval && file.Path == $"explanations/{fieldId}.txt")?.Text;
 }
 
-/// <summary>The approval was refused and nothing was written. Reasons are in words staff can act on.</summary>
+/// <summary>The approval was not saved and does not count. Reasons are in words staff can act on.</summary>
 public sealed class ApprovalRefusedException(IReadOnlyList<string> reasons)
     : Exception("The material was not approved. " + string.Join(" ", reasons))
 {

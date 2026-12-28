@@ -92,9 +92,9 @@ public static partial class MaterialStore
     sealed record NewDate(string ApproverName, DateOnly SignedOn, DateOnly ReviewBy);
 
     /// <summary>The folder read once, so what is checked, shown and approved is the same thing.</summary>
-    /// <param name="IsInUse">Something could not be read, so Problems says only that. The rest cannot be judged.</param>
+    /// <param name="IsUnread">Something could not be read, so Problems says only that. The rest cannot be judged.</param>
     sealed record Snapshot(
-        SortedDictionary<string, string> Hashes, string Fingerprint, List<string> Problems, bool IsInUse,
+        SortedDictionary<string, string> Hashes, string Fingerprint, List<string> Problems, bool IsUnread,
         List<MaterialFile> Files, List<ReferTopic> Topics);
 
     /// <param name="practice">Only practice may use a practice approval. Leave it false for real residents.</param>
@@ -126,7 +126,7 @@ public static partial class MaterialStore
     /// files, models and rules, every test passed and every answer that needed reading was read.
     /// </summary>
     /// <param name="practice">Records an approval that works only in practice. A practice report needs this.</param>
-    /// <exception cref="ApprovalRefusedException">Says everything that is wrong. Nothing was written.</exception>
+    /// <exception cref="ApprovalRefusedException">Says everything that is wrong. This approval was not saved and does not count.</exception>
     public static void Approve(string folder, AskSettings settings, TestReport report, string approverName, DateOnly reviewBy,
         bool practice = false) => Approve(folder, settings, report, approverName, reviewBy, practice, Today());
 
@@ -135,7 +135,7 @@ public static partial class MaterialStore
     {
         var waiting = Stopwatch.StartNew();
         var now = Read(folder, settings, waiting);
-        if (now.IsInUse) throw new ApprovalRefusedException(now.Problems);
+        if (now.IsUnread) throw new ApprovalRefusedException(now.Problems);
         var minimum = MinimumAnswersToRead(now, settings, FindApproval(folder, now, practice, waiting, out _));
 
         var reasons = new List<string>(now.Problems);
@@ -204,7 +204,7 @@ public static partial class MaterialStore
     {
         var changes = new List<string>(now.Problems);
         if (trouble is not null) changes.Insert(0, trouble);
-        if (now.IsInUse) return changes;
+        if (now.IsUnread) return changes;
         if (approval is null)
         {
             if (trouble is null) changes.Add("This material has not been approved.");
@@ -244,7 +244,7 @@ public static partial class MaterialStore
     static int MinimumAnswersToRead(Snapshot now, AskSettings settings, Approval? approval)
     {
         const int afterBigChanges = 73, afterSmallEdits = 45;
-        if (now.IsInUse || approval is null || ChangedSettings(settings, approval.Settings).Any()) return afterBigChanges;
+        if (now.IsUnread || approval is null || ChangedSettings(settings, approval.Settings).Any()) return afterBigChanges;
 
         var changed = ChangedFiles(now, approval).ToList();
         return changed.Count > 0 && changed.All(path =>
@@ -275,9 +275,9 @@ public static partial class MaterialStore
         if (!Path.Exists(file)) return null;
         while (true)
         {
-            if (!TryRead(file, waiting, out var content))
+            if (!TryRead(file, waiting, out var content, out var whyNot))
             {
-                trouble = "The record of the last approval could not be read. Another program may be using it. Try again.";
+                trouble = $"The record of the last approval could not be read. {whyNot}";
                 return null;
             }
 
@@ -331,7 +331,9 @@ public static partial class MaterialStore
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
                 if (error is IOException && WaitALittle(waiting)) continue;
-                throw new ApprovalRefusedException(["The approval could not be saved. Close other programs that use the material folder, check that you may change it, and try again."]);
+                throw new ApprovalRefusedException([error is IOException
+                    ? "The approval was not saved and does not count. Close other programs that use the material folder, check that the disk is not full, and try again."
+                    : "The approval was not saved and does not count. This Windows account is not allowed to change the record, or the record is marked read-only."]);
             }
         }
     }
@@ -349,9 +351,10 @@ public static partial class MaterialStore
     /// <summary>Keeps nobody out. A starting helper that could not open a file would take staff for residents.</summary>
     const FileShare SharedWithAll = FileShare.ReadWrite | FileShare.Delete;
 
-    /// <summary>False if the file still cannot be read when the patience for this load has run out.</summary>
-    static bool TryRead(string path, Stopwatch waiting, out byte[] content)
+    /// <summary>False if this account may not read the file, or it still cannot be read when the patience for this load has run out.</summary>
+    static bool TryRead(string path, Stopwatch waiting, out byte[] content, out string whyNot)
     {
+        whyNot = "";
         while (true)
         {
             try
@@ -365,6 +368,9 @@ public static partial class MaterialStore
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
                 if (error is IOException && WaitALittle(waiting)) continue;
+                whyNot = error is IOException
+                    ? "Another program may be using it. Try again."
+                    : "This Windows account is not allowed to read it. Ask the person who looks after this computer.";
                 content = [];
                 return false;
             }
@@ -382,7 +388,7 @@ public static partial class MaterialStore
     {
         var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var texts = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        var (problems, inUse) = (new List<string>(), new List<string>());
+        var (problems, unread) = (new List<string>(), new List<string>());
 
         if (string.IsNullOrWhiteSpace(settings.AnswerModel)) problems.Add("The model that answers is not set.");
         if (string.IsNullOrWhiteSpace(settings.ReviewerModel)) problems.Add("The model that reviews is not set.");
@@ -399,7 +405,7 @@ public static partial class MaterialStore
                 }
                 else if (!NotMaterial.Contains(path, StringComparer.OrdinalIgnoreCase))
                 {
-                    ReadFile(file, path, waiting, hashes, texts, problems, inUse);
+                    ReadFile(file, path, waiting, hashes, texts, problems, unread);
                 }
             }
         }
@@ -418,7 +424,7 @@ public static partial class MaterialStore
             ? ReadDocument(entry.Key, entry.Value, infos, problems)
             : new MaterialFile(entry.Key, entry.Value, SendToClaude: false, UnchangedSinceApproval: false, Info: null)).ToList();
 
-        return new Snapshot(hashes, FingerprintOf(hashes, settings), inUse.Count > 0 ? inUse : problems, inUse.Count > 0, files, topics);
+        return new Snapshot(hashes, FingerprintOf(hashes, settings), unread.Count > 0 ? unread : problems, unread.Count > 0, files, topics);
     }
 
     /// <summary>
@@ -465,12 +471,12 @@ public static partial class MaterialStore
     }
 
     static void ReadFile(string file, string path, Stopwatch waiting,
-        SortedDictionary<string, string> hashes, SortedDictionary<string, string> texts, List<string> problems, List<string> inUse)
+        SortedDictionary<string, string> hashes, SortedDictionary<string, string> texts, List<string> problems, List<string> unread)
     {
-        if (!TryRead(file, waiting, out var content))
+        if (!TryRead(file, waiting, out var content, out var whyNot))
         {
             hashes[path] = "unreadable";
-            inUse.Add($"Could not be read. Another program may be using it. Try again: {path}");
+            unread.Add($"Could not be read: {path}. {whyNot}");
             return;
         }
 

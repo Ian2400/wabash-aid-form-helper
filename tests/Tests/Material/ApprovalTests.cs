@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using AidFormHelper.Material;
 
@@ -260,6 +262,31 @@ public sealed class ApprovalTests : IDisposable
         Assert.IsType<MaterialState.Approved>(Load().State);
     }
 
+    [Theory]
+    [InlineData("documents/rules.txt")]
+    [InlineData(MaterialStore.ApprovalFile)]
+    public void Check19_AFileThisAccountMayNotReadSaysSo(string path)
+    {
+        Approve();
+        var file = new FileInfo(At(path));
+        var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ReadData, AccessControlType.Deny);
+        var rights = file.GetAccessControl();
+        rights.AddAccessRule(rule);
+        file.SetAccessControl(rights);
+        try
+        {
+            var reason = Assert.Single(Changes(Load()));
+            Assert.Contains("not allowed to read", reason);
+            Assert.DoesNotContain("ry again", reason);
+        }
+        finally
+        {
+            rights.RemoveAccessRule(rule);
+            file.SetAccessControl(rights);
+        }
+        Assert.IsType<MaterialState.Approved>(Load().State);
+    }
+
     [Fact]
     public void Check19_AFileInUseForAMomentIsWaitedFor()
     {
@@ -277,8 +304,8 @@ public sealed class ApprovalTests : IDisposable
         var before = File.ReadAllText(record);
         File.SetAttributes(record, FileAttributes.ReadOnly);
 
-        Assert.Contains("could not be saved", Assert.Throws<ApprovalRefusedException>(() => Approve(approver: "Someone Else")).Message);
-        Assert.Contains("could not be saved", Assert.Throws<ApprovalRefusedException>(
+        Assert.Contains("not saved and does not count", Assert.Throws<ApprovalRefusedException>(() => Approve(approver: "Someone Else")).Message);
+        Assert.Contains("not saved and does not count", Assert.Throws<ApprovalRefusedException>(
             () => MaterialStore.Redate(folder, Settings, "Someone Else", ReviewBy, practice: false, Today)).Message);
 
         Assert.Equal(before, File.ReadAllText(record));
