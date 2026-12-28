@@ -213,6 +213,27 @@ public class StartTests
         }
     }
 
+    [Fact]
+    public async Task Start_APageFailureIsLoggedByTypeOnly()
+    {
+        var before = Console.Error;
+        using var log = new StringWriter();
+        Console.SetError(TextWriter.Synchronized(log));
+        try
+        {
+            await using var helper = await Helper.StartAsync(null, typeof(StartTests).Assembly);
+            using var window = NewWindow();
+            await Get(window, helper.OpeningAddress);
+            await Get(window, helper.Address + "/fails");
+        }
+        finally
+        {
+            Console.SetError(before);
+        }
+        Assert.Contains("A page failed: InvalidOperationException", log.ToString());
+        Assert.DoesNotContain("McSample", log.ToString());
+    }
+
     static async Task<(int Result, string Shown, int Waits)> Run(
         string[] args, Func<Task<Helper>> start, Action<string>? openWindow = null)
     {
