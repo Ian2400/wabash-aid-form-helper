@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Secrets never belong here
+*.key
+.env
+secrets.json
+
+# Planning papers: legal questions and pre-decision Board material, kept private for now
+specs/
+docs/decisions/
+calibration-draft.md
