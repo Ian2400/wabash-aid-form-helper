@@ -13,8 +13,12 @@ sealed class Phrase
 
     readonly Part[] parts;
 
+    /// <summary>The line as written in the list.</summary>
+    public string Pattern { get; }
+
     public Phrase(string pattern, IReadOnlyDictionary<string, string> groups)
     {
+        Pattern = pattern;
         parts = [.. pattern.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(part =>
         {
             if (part == "_") return new Part(null, true);
@@ -32,20 +36,24 @@ sealed class Phrase
     public IEnumerable<string> AllWords => parts.SelectMany(part => part.Words ?? []);
 
     /// <summary>Where the phrase ends if it starts here, or -1.</summary>
-    public int EndIfAt(List<string> words, int start) => End(words, start, 0);
+    /// <param name="starts">Where sentences start. "_" never skips words from another sentence.</param>
+    public int EndIfAt(List<string> words, int start, HashSet<int>? starts = null) => End(words, start, 0, starts);
 
-    int End(List<string> words, int at, int part)
+    int End(List<string> words, int at, int part, HashSet<int>? starts)
     {
         if (part == parts.Length) return at;
         var (choices, optional) = parts[part];
         if (choices is null)
         {
             for (var skipped = 0; skipped <= LongestGap && at + skipped <= words.Count; skipped++)
-                if (End(words, at + skipped, part + 1) is var found and >= 0) return found;
+            {
+                if (skipped > 0 && starts is not null && (starts.Contains(at) || starts.Contains(at + skipped))) return -1;
+                if (End(words, at + skipped, part + 1, starts) is var found and >= 0) return found;
+            }
             return -1;
         }
-        if (at < words.Count && choices.Contains(words[at]) && End(words, at + 1, part + 1) is var end and >= 0) return end;
-        return optional ? End(words, at, part + 1) : -1;
+        if (at < words.Count && choices.Contains(words[at]) && End(words, at + 1, part + 1, starts) is var end and >= 0) return end;
+        return optional ? End(words, at, part + 1, starts) : -1;
     }
 }
 
@@ -60,6 +68,7 @@ sealed class PhraseList
         {
             if (line.StartsWith('#')) continue;
             var phrase = new Phrase(line, groups);
+            Phrases.Add(phrase);
             Words.UnionWith(phrase.AllWords);
             foreach (var first in phrase.FirstWords.Distinct())
             {
@@ -71,13 +80,15 @@ sealed class PhraseList
 
     public HashSet<string> Words { get; } = [];
 
-    public IEnumerable<(int Start, int End)> FindIn(List<string> words)
+    public List<Phrase> Phrases { get; } = [];
+
+    public IEnumerable<(int Start, int End, Phrase Phrase)> FindIn(List<string> words, HashSet<int>? starts = null)
     {
         for (var start = 0; start < words.Count; start++)
         {
             if (!byFirstWord.TryGetValue(words[start], out var phrases)) continue;
             foreach (var phrase in phrases)
-                if (phrase.EndIfAt(words, start) is var end and >= 0) yield return (start, end);
+                if (phrase.EndIfAt(words, start, starts) is var end and >= 0) yield return (start, end, phrase);
         }
     }
 
@@ -85,7 +96,7 @@ sealed class PhraseList
     public List<string> BlankOutIn(List<string> words)
     {
         var rest = new List<string>(words);
-        foreach (var (start, end) in FindIn(words))
+        foreach (var (start, end, _) in FindIn(words))
             for (var at = start; at < end; at++) rest[at] = "";
         return rest;
     }

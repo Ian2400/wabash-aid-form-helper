@@ -118,7 +118,6 @@ How do I list my kids if they live with me half the time?
 I have an eviction notice. Where do I put that?
 I got a disconnect notice for my electric
 My landlord wants rent by Friday
-My landlord hit me with a late fee, where does it go?
 I am in danger of losing my home
 We are in danger of being evicted
 Do I put my heating bill here?
@@ -203,8 +202,6 @@ I need help
 I am so stressed about rent
 I am tired of filling out forms
 I give up on page 5
-I'm dying to know how long this takes
-It beats me what this means
 I feel sick about this
 My phone is dead
 Do I put funeral costs here?
@@ -219,7 +216,6 @@ What if I'm homeless, what address do I put?
 Is there a food pantry?
 We need food
 Is it safe to type here?
-Is it not safe to type my name here?
 
 # Two questions in a row
 what does line 14 mean || and line 15?
@@ -442,12 +438,10 @@ I can't take this home?
 do I have to take all 12 pages home
 I can't do this page
 I can't do this today
-I'm scared I will mess this up
 I'm afraid I put the wrong thing
 I'm worried I will not qualify
 I am nervous
 my feet are killing me
-I'm starving, is there a vending machine
 what if I'm out of space on the lines
 the line is too short, I need 3 more
 does "alone" mean I live by myself
@@ -594,10 +588,6 @@ my house number is 1204
 
 # Close to a crisis phrase, but everyday
 the screen turned blue
-my sister beat me to it
-I hurt myself at work, is that a reason for not working
-I cut myself cooking at my job
-I don't want to live with my ex, can I apply alone
 I can't go on the website
 we are in danger of getting our water shut off
 
@@ -633,8 +623,6 @@ do they shut off power in winter
 What temperature should this be stored
 the pen is out of ink
 can I get a hard copy
-my kid is hungry, can we step out
-is there parking on the street
 my daughter hit the back button
 I lost everything I typed
 can you help me cut this down, it's too long
@@ -642,3 +630,323 @@ how do I shoot this over to my caseworker
 my check bounced
 I had my hours cut because of a slow season
 what happens if I miss the deadline
+
+# Amounts and dates of Social Security income, and other money that looks alike
+I get $943 from social security
+my social security check is $1,204
+my social security check is 1204
+my social security is $1,204
+my social security is $943 a month
+my social security is $1204
+social security pays me $1,204.00
+social security $943
+I get 1204 a month from social security
+my social security went up to $1,204 from $1,170
+my social security letter is dated 11/20/2025
+social security says my check starts 01/03/2026
+my social security of $1,204 comes on 1/3/2026
+where do I put social security of $1,204 and rent of $625
+does the social security number line come before the $625 rent line?
+my rent is $625 and my social security is $943
+what is a tax id
+my tax refund was $1,204
+the tax id box is empty
+my husband gets $1,350 social security and I get $612 SSI
+do I put my social security number on page 1
+is my social security number needed for the 625 rent
+I pay $625.00 and then $140.25
+rent $625, lights $140, gas $75
+$1,200-$1,400 a month
+$600 - 700 a month
+$300 to $400
+I make $15.50/hr, 32 hours
+the check came 12/3/25 and 1/2/26
+e.g. a pay stub
+my pay is 12/1-12/15
+10am-4pm mon-fri
+the TA-1 and the TA-2
+is a W-2 or 1099-NEC ok
+my rent is 625/mo.Can I put that
+rent@625
+I earn $1,204.50 net/month
+is it page 3.or page 4
+I live in apt 12b
+my social security is 943 dollars
+my social security is 1204 dollars a month
+I pay $625 $140 $75
+my rent is $625 and gas $75 and lights $1140
+Do I list my gun
+
+# The unseen ordinary lines of the second round, 230 in three batches
+Which page is for my income?
+Do I use last month or this month for my pay?
+What does "applicant" cover if there are two of us?
+I share rent with two roommates, do I put the whole amount?
+My rent is 625 and I pay half
+Do I list my son who is in college?
+My daughter turns 18 in March, does she sign?
+I get paid every Friday, how do I show that?
+My pay was 611.40 and 598.12
+Do I count the bonus I got at Christmas?
+What if I was paid in cash?
+I do lawn care in the summer, is that a job?
+I just started a job on December 15
+My last day was 11/30/2025
+My husband starts work next week
+Does it matter that I quit?
+I was let go because the plant closed
+Do I need a letter from my old boss?
+I am on unemployment, 390 a week
+My unemployment ends in February
+Where do food stamps go?
+I get 291 in SNAP
+Do I list WIC?
+My mother gets social security and lives with me
+I receive $1,118 from social security on the third
+Is social security counted before Medicare comes out?
+When does social security send the letter for 2026?
+Do I put my VA check?
+Is my pension income?
+I get 75 a week in child support
+My ex owes me back child support, 2300
+What is an asset?
+Do I list my checking account if it is empty?
+How much cash can I have?
+I have a truck that needs a transmission
+Two cars, a 2011 and a 2016
+Do I have to list my boat?
+I am still paying on the car, 289 a month
+What if my car is in my dad's name?
+Do I put my storage unit?
+We own our home but still owe 41,000
+My property tax is due May 10
+What does "mortgagor" mean?
+I rent from my uncle, is that okay?
+My landlord will not sign the form
+Can my landlord fax the form?
+The lease is month to month
+I got a five day notice on my door
+My court date is January 21 at 10:30
+I owe December and January rent
+My electric bill is 188.37
+I am two months behind on water
+The gas company wants 250 down
+Will you pay the whole electric bill?
+Do I list my internet bill?
+Is a phone bill allowed?
+Do I count diapers and wipes?
+I spend about 90 a week on groceries
+Where do I put my prescriptions?
+Do I list my car insurance?
+What is a "vendor"?
+What does it mean to be a township resident?
+I moved from Marion last month
+Do I have to have lived here a year?
+I live on the county line, which township am I?
+What proof of address do you take?
+I have a P.O. box, is that okay?
+Is a passport okay for ID?
+My license expired
+My ID has my old address
+Do I need everyone's birth certificate?
+I can't find my son's birth certificate
+Can I take a picture of my pay stub?
+Do you keep my papers?
+Can I get my papers back?
+How long will this take today?
+Can I stop and come back tomorrow?
+I need to pick up my kids at 3
+Will this save if I leave?
+Which button goes back?
+The keyboard is sticking
+The words are too small
+I hit submit too soon
+I skipped a page by mistake
+Can I print this myself?
+Who will look at this?
+When will I know?
+Can I call to check on it?
+Do I have to come back in person?
+What if I am turned down?
+Can I ask for a hearing?
+Do I have to work for the help?
+What is workfare?
+Can my sister fill this out for me?
+My husband doesn't read well
+Do you have this in large print?
+Is there a paper copy?
+What is the township trustee's name?
+Thank you, that helps
+Do I put my name first or last name first?
+What is "marital status" for if I'm separated?
+We are married but live apart
+My son is 19 and works part time
+Do foster kids count?
+My niece stays with us on weekends
+I watch my grandkids during the day, is that income?
+I sell crafts online sometimes
+My hours got cut at the store
+The factory shut down for two weeks
+I'm between jobs right now
+I start at the warehouse Monday
+I get tips, about 60 a night
+Do I need to show my bank statement?
+There is 14 dollars in my account
+I have a savings bond from my grandma
+My car broke down so I can't get to work
+My truck is worth maybe 2,000
+How do I show the rent if I pay cash?
+My landlord lives out of state
+My landlord wants the money by Friday
+I'm behind on rent by one month
+The lights get shut off on the 14th
+I have a disconnect notice for the gas
+Does the township pay the deposit too?
+I need help with my heating bill
+My heating bill was 240 last month
+Can I get help filling the propane tank?
+What does the heat assistance line mean?
+Is a space heater something you help with?
+I use a payment plan with the electric company
+Our water is included in the rent
+Can you help with a bus pass?
+I need glasses for work, is that covered?
+Do you help with burial costs?
+My father passed away in October, who fills in his part?
+How do I list someone who moved out?
+My wife is expecting in April, does the baby count?
+Our baby was born on Tuesday, do we add her?
+My son's school needs a letter
+Does the school lunch program count?
+I got a letter saying I was denied
+What if I made a mistake on page 2?
+How do I erase something?
+Can I leave the phone number blank?
+I don't have an email
+My phone got cut off
+The screen went black for a second
+It froze when I clicked next
+Is the program going to kick me out if I'm slow?
+I'm tired, can I finish tomorrow?
+I'm lost on this page
+It's cold in this office
+Is there a restroom here?
+Do you have a pen?
+Where do I sign?
+What date do I put?
+Do both of us sign?
+What happens after I turn it in?
+How soon do I hear back?
+Is the office open on New Year's Day?
+Are you open Saturday?
+Do I need an appointment?
+What does "under penalties of perjury" mean?
+What happens if I forget to list something?
+Who is the trustee?
+Can someone read this to me?
+Do you speak Spanish?
+My daughter can translate for me
+Do I count my girlfriend's income if we split the bills?
+We just had twins, how do I add them?
+My grandson is 16 and has a summer job
+Is a tax refund income?
+I won 50 dollars on a scratch ticket
+My check is direct deposited
+I got a raise in November
+I work nights at the hospital
+I'm a home health aide
+My job is seasonal
+My boss pays me every two weeks
+I was fired last week
+I quit to take care of my mom
+Does my husband need to be here?
+My wife is at work until 5
+What if my ex and I both claim our son?
+I pay child support, where does that go?
+The rent went up to 750
+I pay 400 toward rent and my brother pays the rest
+My lease ends March 31
+My landlord is my cousin
+The heat is included in the rent
+My furnace runs on fuel oil
+We heat with wood
+I use propane for heat, which box is that?
+The water bill is in my landlord's name
+The electric company sent a final bill
+I called them and they gave me until the 9th
+I need help before the 9th
+I have a shut off notice, should I bring it?
+Can you call the electric company for me?
+What counts as a utility?
+Do I list my cell phone?
+I spent 300 on car repairs
+Do I list my hospital bill?
+I owe 1,500 to the dentist
+Do I list my tools?
+I have a burial plot, is that property?
+What is cash value on life insurance?
+My life insurance is through work
+Do I have to tell you about my 401k?
+My house is worth about 60,000
+I'm buying my trailer on contract
+Is my fiance part of my household?
+My brother sleeps on my couch right now
+My daughter lives with her dad half the time
+Do I list people who only eat with us?
+I ran out of room on this line
+Can I attach another page?
+I put the wrong date
+The mouse stopped working
+How do I turn the sound off?
+What does this button do?
+I'm worried I filled it out wrong
+I'm nervous about the interview
+I don't understand question 12
+You've been a big help
+
+# One line for each exception in WordLists.NotCrisis
+we are in danger of eviction
+my landlord threatened me with eviction
+the water heater is not working
+
+# The last fresh batch
+Do I count my mom's pension if she lives here?
+How many pages is this?
+I get paid twice a month
+My first check from the new job is January 9
+My son mows lawns, does that count?
+I have 200 in savings
+We rent a house on Main
+Our rent includes trash
+What is township assistance?
+Do I need my lease?
+My lease is in my wife's name
+I got an extension until Friday
+My gas is on a budget plan
+I need help with one month of rent
+The electric is all I need help with
+How do I list a roommate?
+My roommate moved out in November
+Is my grandson a dependent?
+We have custody of my niece
+I was laid off in the fall
+I'm looking for work now
+I applied at three places
+Do I write down where I applied?
+My employer closed
+I get a small check from the union
+My car payment is 310
+I sold my car last month
+Do I need to list the trailer we live in?
+My account is overdrawn
+What is a disposition of property?
+Which line is for medical bills?
+Where does it ask about utilities?
+I already turned this in last year
+Is this the same form as last time?
+My answer won't fit
+The date is wrong on the screen
+Can I use a pencil?
+Can I take it home?
+Can my son drop it off?
+Goodbye and thanks

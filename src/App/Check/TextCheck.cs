@@ -40,6 +40,9 @@ public static class TextCheck
     /// <summary>Far longer than any real question. Beyond this the answer is "could not check".</summary>
     internal const int LongestText = 20_000;
 
+    /// <summary>No real box has a longer id than this.</summary>
+    internal const int LongestFieldId = 200;
+
     /// <summary>Crisis words are looked for even in text that is too long, up to this many characters, so nothing can hang the check.</summary>
     internal const int LongestCrisisSearch = 200_000;
 
@@ -70,8 +73,8 @@ public static class TextCheck
         // Crisis comes first, whatever else is in the text.
         var clean = PlainText.From(text.Length > LongestCrisisSearch ? text[..LongestCrisisSearch] : text);
         var words = PlainText.Words(clean);
-        if (WordLists.IsCrisis(words)) return new CheckResult.Crisis();
-        if (text.Length > LongestText || previousText?.Length > LongestText)
+        if (WordLists.IsCrisis(words) || PlainText.HasEmergencyNumber(clean)) return new CheckResult.Crisis();
+        if (text.Length > LongestText || previousText?.Length > LongestText || fieldId?.Length > LongestFieldId)
             return new CheckResult.Stop(StopReason.CouldNotCheck);
 
         var before = previousText is null ? null : PlainText.From(previousText);
@@ -95,6 +98,7 @@ public static class TextCheck
         }
 
         if (numbers.HasPrivateNumber()) return new CheckResult.Stop(StopReason.Number);
+        if (Contacts.IsIn(clean)) return new CheckResult.Stop(StopReason.PrivateDetail);
         if (before is not null && NumberFinder.IsSplitOver(new NumberFinder(before), numbers))
             return new CheckResult.Stop(StopReason.Number);
         return OkIf(!WordLists.IsPrivateDetail(words), StopReason.PrivateDetail);

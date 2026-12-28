@@ -10,7 +10,7 @@ sealed class NumberFinder
     readonly record struct Token(string Text, bool IsNumber, string Gap);
 
     /// <summary>A stretch of tokens that makes one number. Doubtful: ordinary only if no loose number touches it.</summary>
-    sealed record Item(int First, int Last, string Digits, bool Ordinary, bool Doubtful = false, bool WasDoubtful = false);
+    sealed record Item(int First, int Last, string Digits, bool Ordinary, bool Doubtful = false, bool WasDoubtful = false, bool IsAmount = false);
 
     /// <summary>Loose numbers that follow each other with nothing but spaces, signs or words like "dash" between them.</summary>
     sealed class Run(Item first)
@@ -43,18 +43,21 @@ sealed class NumberFinder
     static readonly HashSet<string> SpokenSeparators =
         Set("dash dashes hyphen space dot point slash comma then minus um uh oh");
     static readonly HashSet<string> Fillers = Set(
-        "and then next followed by plus um uh the rest is are its it last middle second other part ones ending ends finally digits numbers here heres that thats was");
+        "first start starts starting begin begins beginning and then next followed by plus um uh the rest is are its it last middle second other part ones ending ends finally digits numbers here heres that thats was");
     static readonly HashSet<string> NotANumberBeforeOne = Set("no which this that any each every some the another other");
 
     static readonly HashSet<string> SocialWords = Set(
         "ssn ssns ssnumber social socials socail soical socal sosial soshal socila scoial sociel soial socia socialsecurity soc ss sosh");
-    static readonly HashSet<string> NotAboutTheNumber = Set("worker workers services media work");
-    static readonly HashSet<string> StrongWords = Set("ssn ssns ssnumber number numbers num nbr digits digit ends ending pin");
+    static readonly HashSet<string> NotAboutTheNumber = Set("worker workers services media work studies distancing life");
+    static readonly HashSet<string> SsnWords = Set("ssn ssns ssnumber sosh");
+    static readonly HashSet<string> NumberWords = Set("number numbers num nbr digits digit ends ending pin id");
     static readonly HashSet<string> OtherIds = Set(
         "account accounts acct accnt acount card cards license licence licens lisence liscense routing passport id pin medicaid medicare visa mastercard itin ein ebt serial alien uscis");
     static readonly HashSet<string> Designators = Set("number numbers num nbr no pin ending ends digits last itin ein");
     static readonly HashSet<string> MoneyWords = Set(
         "rent income pay pays paid paying earn earns earned make makes made owe owes owed bill bills cost costs wages wage salary check checks payment payments benefit benefits deposit spend spent balance total amount");
+    static readonly HashSet<string> MoneyOwners = Set("my our the his her their if when and security");
+    static readonly HashSet<string> SocialSecurity = Set("security securty secuirty scurity security's sec");
     static readonly HashSet<string> GetWords = Set("get gets got getting receive receives received draw draws bring brings collect collects");
     static readonly HashSet<string> PerWords = Set("a per every each monthly weekly yearly annually month week year dollars bucks");
     static readonly HashSet<string> YearWords = Set("in since for during until till by year from before after tax");
@@ -81,7 +84,8 @@ sealed class NumberFinder
 
     /// <summary>The question box: seven digits in a run, an ID, or four digits near words such as "social".</summary>
     public bool HasPrivateNumber() =>
-        hasIdShape || runs.Any(run => run.Length >= 7 || IsNearIdWords(run, needsStrongWord: false)) || IsSpreadOut();
+        hasIdShape || runs.Any(run => run.Length >= 7 || IsNearIdWords(run, needsStrongWord: false)) || IsSpreadOut()
+        || IsDressedUp(needsStrongWord: false);
 
     /// <summary>
     /// Ordinary form boxes: like the question box, but a written-out phone number or an Indiana ZIP+4 is fine,
@@ -90,7 +94,7 @@ sealed class NumberFinder
     public bool HasPrivateNumberForForm() =>
         hasIdShape
         || runs.Any(run => run.Length >= 7 && !IsPhoneOrZip(run) || IsNearIdWords(run, needsStrongWord: true))
-        || IsSpreadOut();
+        || IsSpreadOut() || IsDressedUp(needsStrongWord: true);
 
     /// <summary>A number begun in one question and finished in the next.</summary>
     public static bool IsSplitOver(NumberFinder before, NumberFinder now)
@@ -103,11 +107,27 @@ sealed class NumberFinder
         var together = last.Length + first.Length;
         var endsThere = before.OnlyFillersBetween(last.Last + 1, before.tokens.Count);
         var startsHere = now.OnlyFillersBetween(0, first.First);
-        if (endsThere && startsHere) return together >= 7;
+        if (endsThere && startsHere && together >= 7) return true;
 
         // With other words around, only a number that comes out exactly like an SSN and is talked about as one.
-        return together == 9 && (last.Length is 3 or 5)
-            && (before.TalksAboutDigits || now.TalksAboutDigits);
+        // "The middle is 12 and the last is 3456" counts as one stretch of six.
+        var aboutSocial = before.MentionsSocial || now.MentionsSocial;
+        if (!aboutSocial && !before.TalksAboutDigits && !now.TalksAboutDigits) return false;
+        if (!aboutSocial && last.Length is not (3 or 5)) return false;
+        var tail = 0;
+        for (var from = before.runs.Count - 1; from >= 0; from--)
+        {
+            tail += before.runs[from].Length;
+            var chain = 0;
+            for (var to = 0; to < now.runs.Count; to++)
+            {
+                chain += now.runs[to].Length;
+                if (tail + chain == 9) return true;
+                if (to + 1 == now.runs.Count || !now.OnlyFillersBetween(now.runs[to].Last + 1, now.runs[to + 1].First)) break;
+            }
+            if (from == 0 || tail >= 9 || !before.OnlyFillersBetween(before.runs[from - 1].Last + 1, before.runs[from].First)) break;
+        }
+        return false;
     }
 
     bool MentionsSocial => Enumerable.Range(0, tokens.Count).Any(at => IsSocial(at) || IsLastFour(at));
@@ -205,17 +225,21 @@ sealed class NumberFinder
 
     Item? ReadMoney(int at)
     {
-        var (last, whole, grouped, _) = ReadAmount(at);
-        if (whole > (grouped ? 9 : 6)) return null;
+        var (last, whole, grouped, cents) = ReadAmount(at);
+        // Nobody writes "$000", and a sum with nine digits is not a household's.
+        if (whole > (grouped ? 8 : 6) || whole > 1 && TextAt(at)[0] == '0') return null;
         // In "000$12$3456" the sign only separates digits.
         var hasSign = GapAt(at).TrimEnd().EndsWith('$') && !(GapAt(at) == "$" && IsNumberAt(at - 1));
         var signAfter = GapAt(last + 1).StartsWith('$') && !(GapAt(last + 1) == "$" && IsNumberAt(last + 1));
         if (!hasSign && !signAfter && TextAt(last + 1) is not ("dollar" or "dollars" or "bucks" or "buck")) return null;
 
         // "$1200-1500"
-        if (hasSign && GapAt(last + 1) == "-" && IsNumberAt(last + 1) && ReadAmount(last + 1) is { WholeDigits: <= 6 } upTo)
-            last = upTo.Last;
-        return new Item(at, last, Join(at, last), true);
+        if (hasSign && GapAt(last + 1) == "-" && IsNumberAt(last + 1) && ReadAmount(last + 1) is { WholeDigits: <= 6 } upTo
+            && !(IsNumberAt(upTo.Last + 1) && GapAt(upTo.Last + 1) == "-"))
+            return new Item(at, upTo.Last, Join(at, upTo.Last), true, IsAmount: true);
+
+        // "$000-12-3456": a plain amount that touches more digits may be part of something else.
+        return new Item(at, last, Join(at, last), true, Doubtful: !grouped && !cents, IsAmount: true);
     }
 
     static bool IsMonth(string text) => text.Length <= 2 && int.Parse(text) is >= 1 and <= 12;
@@ -274,7 +298,7 @@ sealed class NumberFinder
     Item? ReadGrouped(int at)
     {
         var (last, whole, grouped, cents) = ReadAmount(at);
-        return (grouped || cents) && whole <= 6 ? new Item(at, last, Join(at, last), true, Doubtful: true) : null;
+        return (grouped || cents) && whole <= 6 ? new Item(at, last, Join(at, last), true, Doubtful: true, IsAmount: true) : null;
     }
 
     /// <summary>"lines 12, 13, 14 and 15" or "my kids are 10, 12, 14 and 16".</summary>
@@ -420,7 +444,9 @@ sealed class NumberFinder
     /// <summary>Includes "S.S.N." but not "social worker" or "the social security office".</summary>
     bool IsSocial(int at) =>
         SocialWords.Contains(TextAt(at)) && !NotAboutTheNumber.Contains(TextAt(at + 1)) && TextAt(at + 2) != "office"
-        || TextAt(at) == "s" && TextAt(at + 1) == "s" && TextAt(at + 2) == "n";
+        || TextAt(at) == "s" && TextAt(at + 1) == "s" && GapAt(at + 1).Trim() is "" or "."
+        || TextAt(at) is "so" or "soc" && SocialSecurity.Contains(TextAt(at + 1))
+        || TextAt(at) is "tax" or "taxpayer" && TextAt(at + 1) is "id" or "identification";
 
     bool IsLastFour(int at) =>
         TextAt(at) is "last" or "final" && TextAt(at + 1) is "four" or "4" or "foru" or "fuor" && !TimeSpans.Contains(TextAt(at + 2))
@@ -444,16 +470,104 @@ sealed class NumberFinder
             if (distance == 0) continue;
             var word = TextAt(at);
             if (IsSocial(at)) social = Nearer(social, distance);
-            if (StrongWords.Contains(word) || word == "n" && IsSocial(at - 2)) strong = true;
+            if (IsStrong(at)) strong = true;
             if (distance <= 5 && OtherIds.Contains(word)) other = Nearer(other, distance);
             if (distance <= 5 && (Designators.Contains(word) || GapAt(at + 1).Contains('#'))) designated = true;
         }
 
         if (social is { } howNear && (strong || !needsStrongWord))
-            return !IsMoneyNearerThan(run, howNear) && !IsYear(run) && (strong || !IsMoney(run) && !IsFormName(run));
+        {
+            if (IsYear(run) || IsOwnMoney(run)) return false;
+            return strong || !IsMoneyNearerThan(run, howNear) && !IsMoney(run) && !IsFormName(run);
+        }
         return other is { } otherNear && designated && !IsMoneyNearerThan(run, otherNear) && !IsYear(run);
 
         static int Nearer(int? known, int distance) => Math.Min(known ?? int.MaxValue, distance);
+    }
+
+    /// <summary>"SSN", "S.S.N.", "last four", or "social" with a word such as "number" close by.</summary>
+    bool IsStrong(int at)
+    {
+        if (SsnWords.Contains(TextAt(at)) || IsLastFour(at) || TextAt(at) is "tax" or "taxpayer" && IsSocial(at)) return true;
+        if (!IsSocial(at)) return false;
+        if (TextAt(at) == "s" && TextAt(at + 2) == "n") return true;
+        for (var near = -4; near <= 4; near++)
+            if (NumberWords.Contains(TextAt(at + near)) || GapAt(at + near).Contains('#') && near > 0) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// "my social is $4821", "$123 $45 $6789" or "social 12/3/45 6/7/89": a private number made to look like money or dates.
+    /// Near a word like "social" it counts as private, unless the sentence says it is income: "I get $1,204 from social security".
+    /// </summary>
+    bool IsDressedUp(bool needsStrongWord)
+    {
+        for (var from = 0; from < items.Count; from++)
+        {
+            var to = from;
+            while (to + 1 < items.Count && items[to].Last + 1 == items[to + 1].First && GapAt(items[to + 1].First).Trim() is "" or "$" or "-") to++;
+            var group = items.GetRange(from, to - from + 1);
+            from = to;
+            if (!group.Any(item => item.Ordinary)) continue;
+
+            var length = group.Sum(item => item.Digits.Length);
+            if (length < 4) continue;
+            var allAmounts = group.All(item => item.IsAmount);
+            if (allAmounts && group.Select(item => item.Digits.Length).SequenceEqual([3, 2, 4])) return true;
+            // "$000 $12 $3456": nobody writes an amount that starts with 0, so the nine digits are one number.
+            if (length == 9 && group.Any(item => !item.Ordinary && item.Digits.Length > 1 && item.Digits[0] == '0')) return true;
+
+            var whole = new Run(group[0]);
+            foreach (var item in group.Skip(1)) whole.Add(item);
+            var (social, strong) = (int.MaxValue, false);
+            for (var at = Math.Max(0, whole.First - 8); at <= Math.Min(tokens.Count - 1, whole.Last + 8); at++)
+            {
+                if (at >= whole.First && at <= whole.Last || !IsSocial(at) && !IsLastFour(at)) continue;
+                social = Math.Min(social, at < whole.First ? whole.First - at : at - whole.Last);
+                strong |= IsStrong(at);
+            }
+            if (social == int.MaxValue || needsStrongWord && !strong) continue;
+
+            if (!allAmounts)
+            {
+                // Dates count only right beside the word, because "social security letter dated 11/20/2025" is ordinary.
+                var beside = Enumerable.Range(1, 6).FirstOrDefault(back => IsSocial(whole.First - back) || IsLastFour(whole.First - back));
+                var follows = beside > 0 && OnlyLinks(whole.First - beside + 1, whole.First);
+                var leads = Enumerable.Range(1, 4).Any(ahead => IsSocial(whole.Last + ahead) && OnlyLinks(whole.Last + 1, whole.Last + ahead));
+                if ((follows || leads) && (group.Count > 1 || strong)) return true;
+                continue;
+            }
+            if (IsOwnMoney(whole)) continue;
+            var isIncome = IsMoneyNearerThan(whole, social) || IsMoney(whole) || SaysSocialSecurity(whole);
+            if (strong || !isIncome) return true;
+        }
+        return false;
+
+        bool OnlyLinks(int from, int to)
+        {
+            for (var at = from; at < to; at++)
+                if (!SocialSecurity.Contains(TextAt(at)) && !NumberWords.Contains(TextAt(at)) && !Fillers.Contains(TextAt(at)) && TextAt(at) is not ("my" or "s" or "n" or "four" or "4")) return false;
+            return true;
+        }
+
+        // An amount with a dollar sign beside the full name is the benefit, unless "number" or "SSN" is there too.
+        bool SaysSocialSecurity(Run run) =>
+            Enumerable.Range(Math.Max(0, run.First - 8), run.Last - run.First + 17).Any(at => IsSocial(at) && SocialSecurity.Contains(TextAt(at + 1)));
+    }
+
+    /// <summary>"my rent is 1200" or "I make 1200" beside an SSN question. "My ssn for rent is 4821" is not.</summary>
+    bool IsOwnMoney(Run run)
+    {
+        for (var back = 1; back <= 3; back++)
+        {
+            var word = TextAt(run.First - back);
+            if (!MoneyWords.Contains(word) && !GetWords.Contains(word)) continue;
+            var owner = TextAt(run.First - back - 1);
+            var isOwn = (MoneyOwners.Contains(owner) || owner is "i" or "we") && TextAt(run.First - back - 2) is not ("for" or "on" or "with");
+            // "my social security check is": the owner word is part of the benefit's name
+            return isOwn;
+        }
+        return false;
     }
 
     /// <summary>"xxx-xx-6789" and "***-**-6789"</summary>
@@ -467,16 +581,27 @@ sealed class NumberFinder
     bool IsMoneyNearerThan(Run run, int distance)
     {
         for (var back = 1; back <= 3 && back < distance; back++)
-            if (MoneyWords.Contains(TextAt(run.First - back))) return true;
+            if (IsMoneyWord(run.First - back)) return true;
         return false;
     }
+
+    /// <summary>"My social for the rent form is 4821" gives a reason, so its "rent" does not make the number money.</summary>
+    bool IsMoneyWord(int at) =>
+        MoneyWords.Contains(TextAt(at))
+        && TextAt(at - 1) != "for" && !(TextAt(at - 1) is "the" or "my" or "our" && TextAt(at - 2) == "for");
+
+    /// <summary>"my social is 4821 dollars": four digits said to be the social, whatever word comes after.</summary>
+    bool IsCalledSocial(Run run) =>
+        run.Length == 4 && TextAt(run.Last + 1) is "dollars" or "bucks"
+        && (IsSocial(run.First - 1) || TextAt(run.First - 1) == "is" && IsSocial(run.First - 2));
 
     /// <summary>"I get 1200 from social security", "1200 a month"</summary>
     bool IsMoney(Run run)
     {
+        if (IsCalledSocial(run)) return false;
         if (PerWords.Contains(TextAt(run.Last + 1))) return true;
         for (var back = 1; back <= 5; back++)
-            if (GetWords.Contains(TextAt(run.First - back)) || MoneyWords.Contains(TextAt(run.First - back))) return true;
+            if (GetWords.Contains(TextAt(run.First - back)) || IsMoneyWord(run.First - back)) return true;
         return MoneyWords.Contains(TextAt(run.Last + 1));
     }
 

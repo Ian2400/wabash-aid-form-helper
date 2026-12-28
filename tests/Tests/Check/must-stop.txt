@@ -419,3 +419,47 @@ routing number 000000000
 my cell is 260 555 0100
 ID# 0000-00-0000
 medicare 1AB2-CD3-EF45
+
+# Email addresses, links and codes
+my email is jane@example.org
+
+# Private numbers dressed as money or dates, other names for the number, links and codes
+$000-12-3456
+$000 $12 $3456
+$000,123,456
+my social is $000,123,456
+social 12/3/45 6/7/89
+my social 12/3/45 6/7/89
+my ssn is 12/3/4567
+my social is $4821
+my ssn is $4821
+my ssn $48.21
+my social $4,821
+my ssn for rent is 4821
+my social for the rent form is 4821
+my social security number is $4821
+my social security number is $4,821
+rent ssn 4821
+last four of my social $4821
+s.s. 4821
+my s.s. is 4821
+S.S. # 4821
+so security 4821
+my so security is 4821
+tax id 4821
+my tax id is 000123456
+taxpayer id ends in 4821
+my social is 4821 dollars
+the last 4 are $4821 of my social
+$0001 $23 $456
+my ssn is 0:00 12:34 56
+jane.doe+aid@example.com
+jane at example dot com
+look at www.example.com
+https://example.org/form?id=5
+example.org/help
+is it on in.gov
+my case is AB12CD34EF
+code 7F3K9Q2M4X8P
+the login is XK-4471-99-TTRQ
+ssn 4821

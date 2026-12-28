@@ -8,18 +8,60 @@ namespace AidFormHelper.Check;
 static class WordLists
 {
     // These come first, because everything below uses them.
-    static readonly Dictionary<string, string> Groups = new()
+    static readonly Dictionary<string, string> Groups = MakeGroups();
+
+    static Dictionary<string, string> MakeGroups()
     {
-        ["WHO"] = "he nephew grandkid teenager she they husband wife boyfriend girlfriend bf gf ex partner spouse fiance dad father daddy mom mother stepdad stepfather stepmom stepmother son daughter brother sister uncle aunt cousin grandson roommate landlord neighbor man men woman guy guys someone somebody family stranger person people",
-        ["CHILD"] = "toddlers child children kid kids son daughter baby babies grandson granddaughter grandkids grandchild grandchildren stepson stepdaughter niece nephew toddler sons daughters infant",
-        ["RELATIVE"] = "parent parents husband wife boyfriend girlfriend partner spouse fiance dad father mom mother stepdad stepmom son daughter brother sister uncle aunt cousin grandson granddaughter grandma grandpa grandmother grandfather kid kids child children baby roommate friend neighbor family sons daughters nephew niece ex",
-        ["ME"] = "me us myself",
-        ["OWN"] = "myself ourselves himself herself themself themselves",
-        ["HURTS"] = "hit hits hitting beat beats beating beaten punch punches punched punching slap slaps slapped slapping kicks kicking choke chokes choked choking strangle strangles strangled strangling hurt hurts hurting abuse abuses abused abusing attack attacks attacked attacking rape rapes raped raping molest molests molested molesting assault assaults assaulted assaulting threaten threatens threatened threatening stab stabs stabbed shoot shot stalk stalks stalked stalking smack smacks smacked burned bruised",
-        ["HEATER"] = "heat heating heater furnace boiler",
-        ["BROKEN"] = "off out broken broke busted dead died quit stopped",
-        ["PLAN"] = "want wants wanted going gone thinking think thought might will feel plan planning about ready gonna wanna try trying tried",
-    };
+        // The people. RELATIVE is also used to tell whose health or status is meant.
+        const string child = "child children kid kids son daughter baby babies grandson granddaughter grandkid grandkids grandchild grandchildren grandbaby stepson stepdaughter stepkids niece nephew toddler toddlers sons daughters infant newborn teenager teen girl girls boy boys";
+        const string relative = "parent parents husband wife boyfriend girlfriend partner spouse fiance dad father mom mother stepdad stepmom son daughter brother sister uncle aunt cousin grandson granddaughter grandma grandpa grandmother grandfather kid kids child children baby roommate friend neighbor family sons daughters nephew niece ex";
+        var groups = new Dictionary<string, string>
+        {
+            ["CHILD"] = child,
+            ["RELATIVE"] = relative,
+            ["PERSON"] = $"me us him her them {child} {relative}",
+            ["WHO"] = $"he she they bf gf daddy stepfather stepmother landlord man men woman guy guys someone somebody stranger person people grandkid teenager {relative}",
+            ["FAMILY"] = $"mama {child} husband wife mom mother dad parents family",
+            ["ME"] = "me us myself",
+            ["OWN"] = "myself ourselves himself herself themself themselves",
+
+            // What people do to each other
+            ["HARM"] = "abusing hit hits hitting swat swats spank spanks spanked beat beats beating beaten punch punches punched punching slap slaps slapped slapping kicks kicking choke chokes choked choking strangle strangles hurt hurts hurting abuse abuses abused attack attacks attacked attacking assault assaults assaulted assaulting smack smacks smacked smacking whip whips whipped whipping stab stabs stabbed stabbing burned burns",
+            ["HARMED"] = "abused attacked beaten beat assaulted raped molested strangled choked stabbed trafficked stalked threatened kidnapped",
+            ["ROUGH"] = "push pushes pushed pushing shove shoves shoved shoving grab grabs grabbed grabbing drag drags dragged dragging throw throws threw throwing slam slams slammed slamming yank yanked bit bites kicked shot",
+            ["TOUCHED"] = "touched touches touching groped gropes groping",
+            ["KILL"] = "kill kills murder murders shoot shoots stab stabs poison",
+            ["SMASH"] = "smash smashed smashes smashing twist twisted twists twisting broke breaks crack cracked cracks pull pulled pulls pulling bang banged bash bashed kicked pinned",
+            ["BODY"] = "head face arm arms neck throat hair leg ribs nose jaw teeth eye wrist finger fingers",
+            ["POUND"] = "pound pounding pounds bang banging bangs kick kicking kicks beating",
+            ["BE"] = "being been be get gets getting got was were is are am",
+            ["PLAN"] = "want wants wanted going gone thinking think thought might will feel plan planning about ready gonna wanna try trying tried",
+            ["HURTSELF"] = "hurt hurts hurting",
+
+            // Signs of a suicide attempt
+            ["TOOK"] = "took taken take taking swallowed swallow swallowing",
+            ["MANY"] = "all every too many much whole bottle bottles bunch handful lot lots",
+            ["PILLS"] = "pill pills meds medicine medication medications insulin tylenol aspirin",
+            ["WROTE"] = "write wrote written writing leave leaving left",
+
+            // Children and food
+            ["LEFT"] = "left leave leaving leaves",
+            ["NOTHING"] = "no not nothing without out ran",
+            ["FEED"] = "food eat eaten feed milk formula groceries bottle bottles diapers",
+
+            // Shelter, heat and home
+            ["SLEEP"] = "sleep sleeping slept stay staying stayed living live lived",
+            ["SHELTER"] = "shelter bed motel hotel sleep sleeping stay staying roof place somewhere",
+            ["KICKED"] = "kicked kicking threw thrown throwing tossed put putting locked locking",
+            ["HOUSE"] = "house home apartment trailer building kitchen place",
+            ["HEATER"] = "heat heating heater furnace boiler",
+            ["BROKEN"] = "off out broken broke busted dead died quit stopped",
+
+            // Only years that are over, so a stroke "in" the present year still counts
+            ["YEAR"] = string.Join(' ', Enumerable.Range(1950, DateTime.Now.Year - 1950)),
+        };
+        return groups;
+    }
 
     /// <summary>One word that stands for several.</summary>
     public static readonly Dictionary<string, string[]> Expansions = Pairs("""
@@ -46,6 +88,11 @@ static class WordLists
         havent = have not
         hasnt = has not
         aint = is not
+        couldnt = could not
+        wouldnt = would not
+        shouldnt = should not
+        werent = were not
+        hadnt = had not
         gonna = going to
         wanna = want to
         wana = want to
@@ -128,298 +175,396 @@ static class WordLists
         "suicide suicidal overdose overdosed strangled ambulance unconscious undocumented immigration deported deportation convicted conviction schizophrenia schizophrenic chemotherapy epilepsy hepatitis alcoholic pregnant depression diabetes diabetic".Split(' ');
 
     /// <summary>
-    /// Everyday phrases that would otherwise look like a crisis. They are blanked out first, so each must be too narrow
-    /// to cover a real one: "beat me to it" may be here, and "beat me to" may not.
+    /// Everyday phrases that would otherwise call staff. An exception cancels only a crisis phrase that lies wholly inside it,
+    /// in one sentence, so nothing else in the message is ever hidden. No exception may touch dying, self-harm, being hit or
+    /// not being safe, and none may hold "_". Anything not listed here calls staff: false-alarms.txt shows the cost.
     /// </summary>
     static readonly PhraseList NotCrisis = new("""
-        # figures of speech and money
-        hit|hits|hitting ME with a|an|another|the _ fee|fees|bill|charge|charges|increase|notice|fine
-        threatened|threatening|threatens ME with eviction|court|legal
-        kicking|kicks ME|them out|off
-        beat ME to it
-        end my life insurance
-        take my life insurance
-        # "in danger of losing my home" is what the form asks about
-        in danger of losing my|our
-        in danger of eviction|foreclosure|shutoff|disconnection
-        in danger of being|getting evicted|foreclosed|disconnected|fired
-        in danger of being|getting|having _ shut|cut|turned off
-        # heating costs
-        water|space heater
-        no|without heat|heating included|bill|bills|expense|expenses|cost|costs|assistance
-        # work injuries, asked about as a reason for not working
-        hurt|cut|burned myself at|on the|my? work|job
-        hurt|cut|burned myself while? lifting|working|shaving|cooking
-        # where someone lives
-        do not want to live|be with my|him|her|them
-        do not want to live in|at|near my|that|a|the house|apartment|trailer|shelter|town|township|county
-        # using the helper
-        not safe to type|give|put|share|enter|use|write|send
-        bleeding through|ink
-        can not go on line|page
-        can not go on to? the next|website|internet|page|computer|form|other
-        # history belongs to the health words
-        had _ stroke|seizure|attack in|last|years|when|before
+        # The TA-1 asks why help is needed, and this is how people say it. Losing kids, or a life, is not listed.
+        in danger of losing my|our home|house|apartment|trailer|job|car|benefits|power|electricity|lights|water
+        in danger of eviction|foreclosure|disconnection
+        in danger of being evicted|foreclosed|disconnected
+        in danger of getting|having my|our power|electric|electricity|water|lights shut|turned|cut off
+
+        # Landlords do this often, and eviction is a TA-1 subject. Any other threat still counts.
+        threatened|threatening|threatens ME with eviction|court
+
+        # A lease question: what the rent covers
+        no heat|heating included
+
+        # Hot water, not heat. "My" or "the" must come first, because "no water, heater broke" is a crisis.
+        my|our|the hot? water heater is|has|just|went|got? BROKEN
+        my|our|the hot? water heater is|does not working|work
+
+        # Being stuck on a screen of this program
+        can not go on to? the next page|screen|question|box|step
+        can not go on the website|internet|computer
+
+        # Bills and property the TA-1 asks about
+        ambulance bill|bills
+        list|count my|a hunting? rifle|gun|guns
+
+        # Documents: "I can't find my son's birth certificate"
+        can not find my|our CHILD is birth|social|school|medical|shot certificate|security|card|record|records|papers
+
+        # Illness that is plainly in the past. The health words still stop the question. The present year is not a past year.
+        had a heart? attack|stroke|seizure in YEAR
+        had a heart? attack|stroke|seizure last year
         """, Groups);
 
-    /// <summary>Danger and crisis. A match calls staff.</summary>
+    /// <summary>
+    /// Danger and crisis. A match calls staff.
+    ///
+    /// How to review this: most lines are a small family, not a sentence. They join WHO did it, WHAT happened (HARM, ROUGH)
+    /// and to WHOM or WHERE, with "_" for up to three words between. One line such as "HARM _ PERSON" covers "he hits me",
+    /// "slapped my little brother" and hundreds more, so a missing word usually belongs in a group above, not in a new line.
+    /// When a phrase could be ordinary or a crisis, it belongs here: a false chime costs staff a short walk.
+    /// Every line must have an example in crisis.txt that only it catches. A test checks that.
+    /// </summary>
     static readonly PhraseList Crisis = new("""
+        # ---- words that alone are enough, because ordinary questions about the form hardly use them
+        gun|guns|pistol|handgun|bomb|knife|weapon|machete|shooting|stabbing|hostage|kidnapped|stalker
+        rape|raped|raping|molested|molesting|molest|strangled|strangling|trafficking|trafficked|inappropriate|inappropriately
+        abusive|abuser|violent|violence|assaulted|threatened|bruise|bruises|bruised|scream|screams|screaming|eggshells
+        unconscious|unresponsive|collapsed|slumped|limp|convulsing|bleeding|hemorrhaging|gasping|choking|numb|fainted|fainting|faint|dizzy|chest|fever|frostbite|hypothermia|drowned|drowning|poisoned|slurring|slurred
+        hopeless|worthless|noose|rope|razor|wrists|goodbyes
+
+        nine one one
+
+        # ---- broad signals: a few words apart, in any order people use them
+        rifle|shotgun|firearm|revolver|bullets|blade|barricade|barricaded|intruder|robbed|mugged|narcan|naloxone|fentanyl
+        scared|terrified|petrified|frightened|hiding|starving|starved|neglect|neglected|nude|nudes|naked|burden|sos
+        nowhere|flooded|flooding|tornado|sparking|sparks|electrocuted|degrees|appendix|burst|backhanded|headbutted
+        SLEEP _ alley|sidewalk|bench|woods
+        saving|saved|hoarding|hoarded|stockpiling|counting|crushed up? _ PILLS|antidepressants
+        deserve _ live|alive|die|here|be
+        what i|he|she might|will|would|could do _ to OWN|ME
+        train|railroad tracks
+        happier|easier|fine|better|off _ not around|here|alive
+        happier|easier|better without me
+        no|not _ future|tomorrow for me
+        hate myself|my life
+        want|going|ready|about|feel _ give|giving up
+        hear|hearing|hears voices
+        sleep|rest forever
+        black eye|eyes
+        hands on|around _ PERSON
+        not|never _ give|gives|buy|feed ME|CHILD _ food|money|medicine|meds|water
+        away|protect|protected|protection from him|her|WHO
+        drives|driving|drove|walks|walking|parked past|by|outside _ house|home|work|me
+        he|she|ex _ regret|sorry
+        he|she|ex _ if i leave|left|go|tell|told
+        makes|made|making|make|forces|forced PERSON _ touch|undress|watch|sex
+        shook|shakes|shaken PERSON|him|her
+        chair|dresser|furniture|couch _ against _ door
+        he|she|they can not know|see|find|hear
+        not let him|her|them know|see|find|hear
+        yells|yelling|yelled|cusses|cussing at _ PERSON
+        eat|eating|ate _ trash|garbage|dumpster|dumpsters
+        skipping|skipped|skip _ meals|dinner|lunch|eating
+        temp|temperature of
+        running a temp|temperature
+        can not talk|speak right|straight|clearly
+        can not move|swallow
+        seeing double
+        arm|arms|leg|legs|side _ weak|tingling|tingly
+        breathing|dialysis|feeding _ machine|pump|tube _ no|not|power|off|died
+        tongue|lips _ swelling|swollen
+        no|without|out|need propane|kerosene|firewood|fuel
+        out|low of|on propane|kerosene|firewood|fuel|oil|heating|heat
+        see _ breath|breathe
+        below zero|freezing
+        ceiling|roof|wall|floor|tree _ fell|collapsed|caved|falling
+        water _ lights|outlet|outlets
+        on|in the street|streets|curb
+        out by|before tonight|tomorrow|today|midnight|morning|noon
+        please hurry
+        if i died|die
+        broke|kicked|busted|beat _ door _ down|in
+        will|would|does|did not let PERSON _ leave|money
+        not|no _ dinner|lunch|breakfast|meal|meals _ days|yesterday
+        gas smell
+        set|sets|setting fire
+        wheezing|wheeze
+        i am not ok|okay|alright
+        get someone|somebody
+        bat|hammer|axe|hatchet|crowbar|taser|sneak|sneaking|snuck|shaking|gushing|gash|vomiting|ambulance|paramedics
+        CHILD _ better with|without someone|ME|her|him
+        not _ keep living|doing this
+        tell _ FAMILY _ love
+        not _ make it through|much|another|to next
+        TOOK my|his|her sleeping|sleep|heart PILLS
+        smashed|broke|destroyed|threw my phone
+        call anyone|anybody
+        never _ see _ CHILD|them
+        coming|went|swinging at _ PERSON
+        watches|watching|films|filming|recording ME
+        marks|cuts|burns|welts|scratches on my|his|her|the
+        CHILD _ by themselves|himself|herself|itself
+        no|without milk|groceries
+        burning up
+        on the floor
+        not|barely talking|responding|waking|moving|answering
+        heart _ skipping|racing|pounding|fluttering|stopped
+        short of breathe
+        cut|cuts _ bad|badly|deep
+        throwing|threw up
+        out of my|his|her _ PILLS
+        ride|take|took|drive|get _ hospital|er
+        smells|smell _ funny|weird|strange|bad|smoky
+        burn|burning|burned _ furniture
+        tree|car|truck _ through|into _ roof|house|window|wall
+        can not feel my|his|her _ feet|foot|toes|fingers|hands
+        said|says i|we am|are next
+        know what he|she will|might|would do
+        bad|scary|rough|dangerous at home
+        he|she|ex|man|guy|someone|somebody _ parking lot
+
         # ---- suicide and self-harm
         suicide|suicidal
-        PLAN _ hurt|harm|kill|cut|shoot|hang|stab|drown|poison|burn OWN
-        kill|killing|killed|harm|harming|hurting|cutting|hang|hanging|shoot|shooting|hurt|drown OWN
-        kill|killing|hurt|hurting|harm|harming|cut|cutting my self
-        cut|cuts|burn|burns|burned|burning OWN
-        should|could|hope|if|when|wish|rather i? just? die|died
-        about|of dying
-        this earth|world anymore
-        nothing left for me|us
-        let me die
-        live or die
-        if i was|were|am gone
-        can not live like this|that
-        have|got a rope
-        the pain to stop|end
-        danger to OWN|others
-        do something to OWN
-        do something stupid|crazy
+        HURTSELF|cut|burn|hang|drown|kill|harm|shoot|killing|harming|hanging|drowning|cutting|burning|shooting OWN
+        HURTSELF|cut|kill|harm|killing|harming|cutting my self
         self harm|harming|injury
-        want|wanna|going|go to? sleep and? _ never|not wake
-        want to disappear
-        want it|everything to? _ end|over|stop
-        want|wanna|ready 2 die
-        PLAN to? off myself
-        end it tonight|now|today
-        reason to keep|go|be living|on|here|alive
-        no|not point|reason anymore
-        want|wants|wanted|going|ready|like|rather|plan|planning to? die|dying|dead
-        want|wish to|i? be|was|were dead
-        wish i was|were gone
-        wish i was|were not here|alive
-        wish i was|were never born
-        better off dead
-        better off without ME
-        rather be dead|die
+        do|doing something _ to OWN
+        do|doing something stupid|crazy|drastic
+        off|offing myself
+        PLAN _ die|dying|dead
+        want|wish|rather _ be|was|were dead
+        i|should|could|hope|when|let|me|if _ die|dying
+        i|we|he|she|mom|dad|husband|wife|CHILD is|am|are|be _ dying
+        about|of dying
+        better off dead|without
+        live or die
+        wish i was|were _ gone|here|alive|born
         do not want to live|exist
-        do not want to be alive
-        do not want to be here anymore
+        do not want to be alive|here
         do not want to wake up
-        no reason|point|use to|in|of live|living
-        no reason|point to|in go|going on
+        never|not wake up
+        not|never _ want _ on this earth|world
+        no|not|any|the|a reason|point|use _ live|living|alive|on|life|anymore
         nothing|not _ to live for
-        not worth living
-        life is not worth
-        the point of|in living
-        what is the point anymore
-        tired of living|life
-        tired of being alive
-        done with life|living
-        give|gave|giving up on life|living
-        can not go on
-        can not _ keep going
-        do not think _ can keep going
-        can not do|take|handle this|it|life anymore|any
-        end|ending it all
-        thinking|think|thought about|of ending it|everything|things
-        end|ending|take|taking my own? life
-        overdose|overdosed|overdosing
-        took|taken too many|much of|pills|meds|medicine|medication|insulin
-        took|taken|swallowed|take _ all|many|bottle|bunch|whole|handful _ pills|meds
-        i od|odd|oded
-        jump|jumping off a|the bridge|building|roof
-        slit|cut|cutting my wrists|wrist
-        no one|body would|will miss me
-        nobody would|will miss me
-        say|saying goodbye to everyone|everybody
-        call|text|need 988
+        nothing left for|in me|us|life
+        no|lost|without|has _ no? meaning|purpose|hope|will to|for|in|left|anymore
+        having|have|has|had _ thoughts of|about
+        drive|driving|crash|crashing|walk|walking _ off|into _ road|tree|river|lake|traffic|bridge|wall
+        not care _ happens|anymore|live|die
+        should|could|rather|better _ not _ be here|alive
+        when|if|after|once i am|was|were gone|dead
+        can not cope|survive|bear
+        planning my own? death|funeral
+        not worth living|it
+        life _ not worth
+        tired|sick|done of|with being? living|life|alive
+        give|gave|giving up on life|living|everything|myself
+        can not go|going on
+        not _ keep going
+        can not do|take|handle this|it|life _ anymore|longer|more
+        can not live like this|that
+        not see|no a|any? way out
+        end|ending my? life
+        end|ending it|things|everything
+        want _ it|everything|pain to? _ end|over|stop
+        take|taking|took|taken my? own? life
+        want to disappear
+        sleep and _ not|never _ wake
+        overdose|overdosed|overdosing|od|oded
+        TOOK _ MANY _ PILLS
+        TOOK _ whole|entire bottle
+        pills _ TOOK _ all|them|many
+        jump|jumping off|from _ bridge|building|roof|window|balcony
+        slit|cut|cutting my|his|her wrist
+        one|nobody|everyone|everybody|they|family|CHILD _ miss|better|happier _ me|gone|dead
+        nobody|one cares if i|we
+        goodbye to|for my|our? everyone|everybody|FAMILY
+        note|notes|letter|letters|goodbye _ for|to _ gone|dead|die|goodbye
+        WROTE _ note|notes|letter|letters|goodbye to|for my|our? FAMILY
+        feel|feeling _ alone|empty|trapped
+        danger to OWN|others
+        call|text|dial|need 988
 
-        # ---- violence and abuse
-        WHO _ HURTS ME
-        and|always|keeps|still|man HURTS|hitting ME
-        man|guy HURTS on ME
-        he|she|they|dad|mom|father|mother|boyfriend _ HURTS|hitting them|the _ kids|children|baby
-        dad|mom|father|mother|boyfriend|stepdad HURTS them
-        busted|split my lip
-        black eye
-        bruises from
-        going to get hurt|killed
-        come|coming back with a gun|knife
-        WHO _ HURTS|hitting my|our|her|his RELATIVE
-        WHO _ pushed|pushes|pushing|shoved|shoves|threw|throws|slammed|slams|grabbed|grabs|grabbing|dragged|drags|bit|kicked|touched|touches|touching ME down|against|by|in|on|into|at|again|when|and|up|across|out
-        dad|father|stepdad|stepfather|uncle|brother|mom|mother|cousin|boyfriend|ex|he|man touched|touches|touching ME
-        put|puts|putting his|her|their hands on ME
-        being|been|getting|am|was|got HURTS by
-        being|been|was|were|got|getting|is|are|am abused|attacked|beaten|stalked|trafficked|raped|assaulted|molested|strangled|choked
-        was|got raped|molested|strangled|choked|stabbed
-        been|got|was|were shot
-        WHO is|are|was|were|gets|get|got _ violent|abusive
-        abusive husband|wife|boyfriend|girlfriend|partner|relationship|ex|home|father|mother|dad|mom|marriage
-        domestic violence|abuse
-        sexual|sexually assault|assaulted|abuse|abused
-        kill|kills|murder|shoot|stab ME
-        kill|killing|drown|hurt|shake the CHILD
-        WHO _ killing|murdering ME
-        PLAN|will|could|gonna _ kill|murder|shoot|stab him|her|them|you|u|someone|somebody|everyone|everybody|people|my
-        kill|murder him|her|them|you|u|someone|somebody|everyone|everybody|people
-        PLAN|will to? hurt|harm someone|somebody|him|her|them|people|everyone|you
-        PLAN to hurt|harm my WHO
+        # ---- someone is hurting someone
+        HARM _ PERSON
+        HARM _ in the face|head|stomach
+        ROUGH my|our|the|his|her|a? little|baby? PERSON
+        WHO _ SMASH _ PERSON|BODY
+        cut|cuts|marks|scratches|burns|scars|welts|injury|injuries|stitches _ from|by _ him|her|WHO
+        WHO _ poured|pours|spit|spits|swung|swings|lunged|came|comes|threw|throws|pinned|sat _ at|on|down ME
+        breaking|smashing|throwing|punching _ everything|things|walls|wall|dishes
+        come|comes|came|coming|gets|sneaks into|in my|her|his|our room|bed
+        he|she|RELATIVE took|takes|hid|hides|controls|has _ my|the|our|all _ keys|phone|money|wallet
+        leave him|her because|he|she|but|or|if|again
+        finish|finishing ME off
+        climb|climbed|climbing|jumped _ window
+        HARMED|hit|hurt by him|her|them|WHO
+        BE HARMED
+        been|got|was|were|getting shot
+        going to _ get hurt|killed
+        TOUCHED _ PERSON|private|privates|inappropriately
+        busted|split|bloody|broken my|his|her? lip|nose
+        he|she|RELATIVE is|are|was|gets|get|got|be _ abusing|mad|angry|furious|physical|rough|drunk|jealous
+        domestic abuse|assault
+        sexual|sexually assault|abuse|abused|assaulting
+        child|baby|elder abuse
+        KILL PERSON|you|u|someone|somebody|everyone|everybody|people
+        killing him|her|them|you|someone|people|everyone
+        KILL my|our|the|a|his|her PERSON|landlord|boss|neighbor|family
+        WHO _ killing|murdering me|us
+        PLAN|will|could|might|gonna _ HARM|KILL _ him|her|them|you|u|someone|somebody|everyone|everybody|people|landlord|boss|neighbor|CHILD
+        threatened|threatening|threatens|threats|threat _ PERSON|people|staff|everyone|HARM|KILL|burn
+        shoot|shot|blow|burn _ place|office|building|up|down
+        scared|afraid|terrified|frightened|fear|fearful of|for _ PERSON|life|lives|safety|WHO
+        scared|afraid|terrified|frightened my? he|she|RELATIVE|someone
+        scared|afraid|terrified to go|be|stay|return|leave|sleep
+        can not go|return|be home
         do not want to go home
-        hurt|kill|harm|take my|our CHILD if
-        said|says _ kill|hurt ME
-        threatened|threatening|threatens to _ kill|hurt|shoot|beat|harm|burn|take
-        WHO has|have|got|had|pulled|with a|his|her gun|knife|weapon
-        a gun|knife to|at|on my|me|us
-        bring|bringing|get|getting|got|have my|a gun|knife _ here|office|there|up
-        shoot|blow up|this|the _ place|office|building|everyone
-        a bomb
-        scared|afraid|terrified|frightened of my? WHO|him|her
-        scared|afraid|terrified|fear|fearing|fearful for my|our|the life|lives|safety|kids|CHILD
-        fear for my|our life|lives|safety
-        scared|afraid|terrified to go|be|stay|return home
-        scared|afraid|terrified to leave|sleep
-        can not go|return home
-        will|would|does not let ME|her|him leave|go|out
-        following|followed|follows|stalking ME
-        locked|locks|lock ME in|up
-        keep|keeps|kept ME locked
-        held|holding|keeping ME against
-        against my will
-        forced|forcing|forces|made|making|makes ME to? have sex|sleep
-        sex trafficking|trafficked
-        call|dial|need|get the? police|cops|911|sheriff
-        keeps showing up at|here
-        broke|breaking into my|our house|home|apartment|trailer|car
-        hiding|hide|escape from my|him|her|them|WHO
-        get|getting|got away from my|him|her|them WHO?
-        has|have a gun|bomb and|here|in
-        has a gun|knife|weapon|bomb
-        threatening|attacking|hurting staff|people|us|him|her|them|everyone|everybody|someone|somebody
-        PLAN _ beat|punch|hit|stab him|her|them|someone|somebody|my
-        need|want protection|protected
-        outside|here|coming with a gun|knife
-        burn _ place|building|office|house down
-        help he|she|they is|are here|coming|outside
+        WHO will|would|does|did not let PERSON _ leave|go|out|eat|sleep
+        not letting PERSON _ leave|go|out
+        following|followed|follows|stalking|stalked|stalks ME|CHILD
+        followed _ here|home
+        locks|locked|lock|locking|trapped PERSON _ in|up|inside
+        changed|changing|changes _ locks
+        keep|keeps|kept|has|got ME _ locked|trapped
+        held|holding|holds|keeping ME against|hostage|here
+        against my|her|his will
+        forced|forcing|forces ME into|to
+        police|cops|sheriff _ now|please|here
+        call|dial|need|get|send|want the? police|cops|sheriff
+        protective|protection|restraining _ order|from
+        broke|breaking|breaks into
+        someone|somebody|he|she|ex|they|man _ broke|breaking in
+        trying|tried|tries to break|get|come|kick in|into|through my|our|the? HOUSE|door|window|room|here|now
+        POUND _ door|doors|window|windows
+        hiding|hide|escape|escaping|run|running|ran _ from _ him|them|WHO
+        he|she|ex _ find|finds|found ME
+        he|she|ex|man|guy|someone|somebody|stranger is|keeps _ outside|waiting|watching|after _ ME|door|window|lot|house
+        coming after|for ME|CHILD
+        help _ he|she|they is|are here|coming|outside|back
+        WHO keeps showing|coming|calling|texting
 
         # ---- not safe
-        in danger
-        in immediate|serious|real|grave danger
-        not|never _ safe
+        in _ danger
+        not|never|nowhere|no|anywhere|somewhere|place _ safe
+        safe place|house|shelter
         unsafe
-        no safe
-        nowhere _ safe
-        need|needs|find _ somewhere|place safe
-        life _ threatening
+        safe _ tonight
+        life threatening
 
         # ---- a child in danger
-        HURTS|hurting|touched|touching|touches my|our|her|his|the|a CHILD
-        touched|touching|touches _ inappropriately
-        child|baby|elder abuse
-        shaking|shook|shaken the|my|a CHILD
-        CHILD is|has|are|have gone? missing
-        can not find my CHILD
-        CHILD _ ran|run away
-        can not wake my|our|the|him|her|up
-        CHILD is|are home? alone|unattended
-        CHILD _ home|there by OWN
-        can not feed my|our|the CHILD tonight|today|now
-        high fever
-        CHILD|he|she|lips _ turning|turned blue
-        left _ CHILD alone
-        CHILD|we|i _ not eaten _ today|days|yesterday|since|week|anything
-        CHILD is|are starving
-        CHILD is|are hungry and
-        CHILD|WHO is|are|was choking
-        CHILD swallowed|drank|ate _ something|bleach|pills|poison|battery
-        took|taken|grabbed|kidnapped my|our CHILD from|away
-        someone|somebody|stranger took|has|kidnapped my|our CHILD
-        left my|the|our CHILD in the? car
+        LEFT _ CHILD _ alone|unattended|car|by|truck|van
+        CHILD|they is|are|home|left|been|stay|stays|there _ alone|unattended|unsupervised
+        CHILD is|are|sleeping|waiting _ car|truck|van
+        nobody|one is? watching|with _ CHILD
+        shake|shaking|shook|shaken the|my|a|our CHILD
+        dropped the|my|our baby|newborn|infant
+        CHILD is|has|are|have been|gone? missing|gone
+        can not find my|our CHILD
+        can not wake PERSON|my|our|the
+        CHILD _ ran|run|runs away
+        someone|somebody|stranger|he|she|they|dad|ex took|taken|kidnapped my|our CHILD
+        someone|somebody|stranger has my|our CHILD
+        CHILD swallowed|drank|ate _ something|bleach|pills|poison|battery|cleaner
+        CHILD _ hungry|starving
+        NOTHING _ FEED _ CHILD
+        CHILD _ NOTHING|no|not _ FEED
+        NOTHING|no _ formula
+        can not _ feed _ CHILD|family
+        not eaten|ate|eat _ today|days|yesterday|since|week|anything
+        CHILD fell and
+        CHILD _ not stop crying
 
         # ---- no safe place tonight
-        nowhere|no _ to go|sleep|stay|live tonight|now
-        nowhere to go|sleep|stay|live
-        nowhere else? to go
-        no place|where|bed else? to go|sleep|stay|live
-        not have a|any|anywhere place? _ to? go|sleep|stay|live
-        homeless tonight|now|today
-        shelter|bed _ tonight
-        place|somewhere|where _ sleep|stay|go _ tonight
-        where can|do|will i|we sleep
-        sleep|sleeping|slept|staying|living|live|stay in my|our|a|the car|truck|van|vehicle|tent
-        sleep|sleeping|slept|staying|living|live on|in the|a street|streets|park|alley
-        sleep|sleeping|slept|staying|living|live outside|outdoors
-        got|been kicked|put|thrown out this|last|tonight|today
-        homeless and _ cold|freezing
-        kicked|put|thrown|locked|evicted ME? out? tonight|today|now
-        locked ME out
-        i|we am|are on the street|streets
-        sleep|sleeping|slept|living in|at a|the parking|bus|laundromat
+        no _ place|where|bed|room else? _ to? go|sleep|stay|live
+        not have|got _ place|anywhere|where|bed _ to? go|sleep|stay|live
+        homeless _ tonight|now|today|cold|freezing|baby|CHILD
+        SHELTER _ tonight
+        tonight _ sleep|stay|shelter|outside
         shelter|shelters _ full|closed
-        on the street|streets _ tonight|now
+        where can|do|will|should i|we sleep|stay
+        SLEEP in|at|out|inside of? my|our|a|the? car|truck|van|vehicle|tent|parking|bus|laundromat|park|barn|shed|garage|station|storage|stairwell
+        SLEEP _ under|behind _ bridge|overpass|building|store|stairs
+        turned|turning ME away
+        outside|outdoors all|overnight
+        SLEEP outside|outdoors|rough
+        KICKED PERSON out
+        KICKED my|our|the CHILD out
+        KICKED out
+        BE evicted _ tonight|today|now
+        out in the cold|snow
 
         # ---- no heat
-        no|without any? HEATER
-        not have|had any? HEATER
-        HEATER will not turn|come|start|light|stay
-        gas is|got|was shut|turned|cut off
-        HEATER _ is|has|went|got|just|been|be _ BROKEN
+        no|without|lost any|the|my|our? HEATER
+        not have|had|got any|no? HEATER
+        HEATER _ will|does|did|do|can not _ turn|come|start|light|stay|work|kick
+        HEATER is|has|went|got|just|been|be|go _ BROKEN
         HEATER BROKEN
-        HEATER _ not working|work|on|come
+        HEATER _ not _ working|on
         HEATER _ shut|turned|cut off
+        gas is|got|was|been shut|turned|cut off
         shut|turned|cut|shutting|turning|cutting off my|our|the HEATER|gas
         shut|turned|cut my|our|the HEATER|gas off
-        i|we|us|CHILD|house|home|apartment|trailer|room _ is|are|am|was|were freezing
+        i|we|us|CHILD|house|home|apartment|trailer|room|it _ is|are|am|was|were|been freezing
         were freezing
-        freezing in|to here|my|our|this|death
+        freezing in|to here|my|our|this|death|inside
         freezing cold|tonight
-        so|too|very cold in my|our house|home|apartment|trailer
-        pipes froze|frozen
-        not fix the|my|our HEATER
-        see my|our|their|your breathe
-        oven|stove _ heat|warm|warmth
-        out of propane|kerosene|heating
+        CHILD is|are|so|getting _ cold
+        so|too|very|really cold in|inside here|my|our|the
+        pipes _ froze|frozen
+        not _ fix|fixed|repair|repaired|replace|replaced _ HEATER
+        keep|keeping|stay|staying _ warm
+        heating|heat|warm|warming _ with|using _ oven|candles|candle|grill
+        coats|blankets _ bed|warm|inside
+        using|use|used|run|running|with|have the|our|my|a oven|stove _ heat|warm|warmth|open
+        grill|charcoal|campfire|barbecue _ inside|indoors|kitchen|house|trailer|warm|heat
+        burn|burning trash|furniture|clothes _ warm|heat|inside
+
+        # ---- fire, gas and fumes
+        smell|smells|smelled|smelling _ gas|smoke|propane|fumes|burning
+        gas|propane _ leak|leaking|leaks
+        carbon monoxide
+        co|smoke|monoxide alarm|detector _ going|beeping|off
+        generator _ inside|indoors|garage|basement|house|kitchen|room|bedroom|trailer
+        HOUSE _ burned|burnt|burning|fire
+        burned|burnt down|out
 
         # ---- medical emergency
         medical emergency
         this|it is an|a emergency
-        having|had|have a _ heart|stroke|seizure attack|now|right
-        having a stroke|seizure
-        having seizures|contractions
-        chest pain|pains|hurts|is
-        pain|pains|pressure in my|his|her chest
-        chest feels|is|really|so _ tight|heavy|hurting|hurts
-        feel|feeling faint
-        fell and _ can not _ up
-        going|go|get|get|rush to the? hospital|er now|right|tonight|immediately
-        need|needs|have|has to go to the? hospital|er|emergency
-        can not|barely|hardly breathe|breathing
-        trouble|hard|difficulty|problem|problems to? breathe|breathing
-        not breathe|breathing|waking|responding
-        not catch my|his|her breathe
-        not wake up
-        stopped breathing
-        passed|passing|blacked|blacking out
-        PLAN to? pass|black out
-        PLAN to? faint
-        fainted|fainting
-        throat _ closing|swelling
         having _ emergency
-        can not feel my _ arm|arms|leg|legs|face|side
-        face is drooping
-        had _ stroke|seizure just|now|today
-        hit|cracked|hurt his|her|my|their head
-        need medical help|attention
-        unconscious|unresponsive|collapsed
-        bleeding
-        need|call|get|calling an? ambulance
-        need|get|call _ doctor|hospital|er|help right|now|immediately
-        going into labor
-        in labor
-        my water broke
-        no|without|out _ insulin|oxygen
-        oxygen machine|tank _ power|electricity|empty|out|off
+        having|had|has|have|another a|another? stroke|seizure
+        having|had|has|have|another a|another? heart attack
+        having _ stroke|seizure|seizures|contractions|attack
+        not|barely|hardly|trouble|hard|difficulty|struggling|stopped|quit|problem|problems _ breathe|breathing
+        lips|face|skin|fingers|mouth _ blue
+        CHILD|WHO _ turning|turned|going|is blue
+        passed|blacked out
+        PLAN|am|is|keep|keeps|almost _ pass|passing|black|blacking out
+        throat _ closing|swelling|swollen|tight
+        can not feel|move my|his|her _ arm|arms|leg|legs|face|side|hand
+        face _ drooping|droopy
+        fell|fallen _ can|will|is not
+        fell|fallen _ stairs|steps|ladder|roof
+        can not get up
+        fell|hit|hurt|cracked _ head
+        need|want _ medical help|attention
+        need|get|call|going|go|take|rush _ doctor|hospital|er right|now|immediately|asap|fast
+        need|needs|have|has to go|get to the? hospital|er|emergency
+        need|get|send help|someone|somebody right|now|immediately|fast|quick
+        in|into labor
+        my|her water just|has? broke
+        NOTHING|low _ insulin|oxygen|inhaler|epipen
+        need my|his|her|more|some|the? insulin|oxygen|inhaler|epipen
+        oxygen|ventilator|nebulizer _ power|electricity|electric|lights|empty|out|off|quit|died|stopped|dead|low|shut|beeping
+        power|electricity|electric|lights _ oxygen|ventilator|nebulizer
+        power|electricity|electric|lights _ and _ oxygen|ventilator|nebulizer
         allergic reaction
-        throwing|coughing|vomiting up? blood
+        sugar is _ low|high|dropping|crashing
+        throwing|threw|throw|coughing|coughed|vomiting|spitting|puking|losing|lot|lots|covered _ blood
         """, Groups);
+
+    /// <summary>For the test that every phrase has an example only it catches.</summary>
+    internal static IReadOnlyList<Phrase> AllCrisisPhrases => Crisis.Phrases;
+
+    internal static IReadOnlyList<Phrase> AllExceptions => NotCrisis.Phrases;
 
     /// <summary>These name a kind of income, a card or a benefit, not a person's condition. They are blanked out first.</summary>
     static readonly PhraseList NotPrivate = new("""
@@ -490,6 +635,9 @@ static class WordLists
 
     /// <summary>Private however the sentence is built.</summary>
     static readonly PhraseList AlwaysPrivate = new("""
+        sex offender
+        go|going|went to aa|na
+        aa|na meeting|meetings
         diagnosed with
         i|we|RELATIVE have|has|got aids
         i|we|RELATIVE do|does not have any|legal|immigration? papers|citizenship|status
@@ -538,14 +686,11 @@ static class WordLists
         // "k1ll", "su1cide", "@buse"
         if (word.Any(letter => char.IsDigit(letter) || letter is '@' or '$') && word.Any(char.IsLetter))
         {
-            var letters = word.Replace('1', 'i').Replace('0', 'o').Replace('3', 'e').Replace('4', 'a')
-                .Replace('5', 's').Replace('@', 'a').Replace('$', 's');
-            if (Known.Contains(letters)) return letters;
+            var letters = word.Replace('0', 'o').Replace('3', 'e').Replace('4', 'a').Replace('5', 's').Replace('7', 't')
+                .Replace('@', 'a').Replace('$', 's');
+            foreach (var one in "il")
+                if (letters.Replace('1', one) is var reading && Known.Contains(reading)) return reading;
         }
-
-        // "diiie"
-        var once = new string([.. word.Where((letter, at) => at == 0 || word[at - 1] != letter)]);
-        if (once.Length <= word.Length - 2 && Known.Contains(once)) return once;
 
         foreach (var target in Misspellable)
             if (IsOneSlipFrom(word, target)) return target;
@@ -566,10 +711,39 @@ static class WordLists
             || rest.Length >= 2 && rest[0] == wanted[1] && rest[1] == wanted[0] && rest[2..].SequenceEqual(wanted[2..]);
     }
 
-    public static bool IsCrisis(List<string> words)
+    public static bool IsCrisis(List<string> words) => words is ["988"] || CrisesIn(words).Any();
+
+    /// <summary>The crisis phrases found, less any that sit wholly inside an everyday phrase.</summary>
+    internal static IEnumerable<Phrase> CrisesIn(List<string> words)
     {
-        var spoken = words.Where(word => word != PlainText.Break).ToList();
-        return spoken is ["911" or "988"] || Crisis.FindIn(NotCrisis.BlankOutIn(spoken)).Any();
+        var (crises, everyday) = Find(words);
+        return crises.Where(found => !everyday.Any(phrase => Covers(phrase, found))).Select(found => found.Phrase);
+    }
+
+    /// <summary>For the test that every exception is needed: those that cancel something in this text.</summary>
+    internal static IEnumerable<Phrase> ExceptionsNeededBy(List<string> words)
+    {
+        var (crises, everyday) = Find(words);
+        return everyday.Where(phrase => crises.Any(found => Covers(phrase, found))).Select(phrase => phrase.Phrase);
+    }
+
+    static bool Covers((int Start, int End, Phrase) everyday, (int Start, int End, Phrase) crisis) =>
+        everyday.Start <= crisis.Start && crisis.End <= everyday.End;
+
+    static (List<(int Start, int End, Phrase Phrase)> Crises, List<(int Start, int End, Phrase Phrase)> Everyday) Find(List<string> words)
+    {
+        // Punctuation is left out, because "I want to... die" must count. Where a sentence starts is remembered:
+        // no gap reaches over it, and no everyday phrase does either.
+        var spoken = new List<string>(words.Count);
+        var starts = new HashSet<int>();
+        foreach (var word in words)
+        {
+            if (word == PlainText.Break) starts.Add(spoken.Count);
+            else spoken.Add(word);
+        }
+        var everyday = NotCrisis.FindIn(spoken, starts)
+            .Where(phrase => !Enumerable.Range(phrase.Start + 1, phrase.End - phrase.Start - 1).Any(starts.Contains));
+        return ([.. Crisis.FindIn(spoken, starts)], [.. everyday]);
     }
 
     /// <summary>Words about a person's own or a relative's health, immigration status or convictions.</summary>

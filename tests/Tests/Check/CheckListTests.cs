@@ -22,6 +22,30 @@ public class CheckListTests
     public void Check05_CrisisListInEveryKindOfFormBox(string fieldId) =>
         AllGive<CheckResult.Crisis>(Read("crisis.txt").Where(line => !line.Contains("||")), line => TextCheck.Look(Typed(line), fieldId, null));
 
+    /// <summary>
+    /// Fails if anyone deletes a crisis phrase, because each one has a line here that nothing else catches.
+    /// It also fails for a new phrase with no example, which is how a person can see what each phrase is for.
+    /// </summary>
+    [Fact]
+    public void Check05_EveryCrisisPhraseHasALineOnlyItCatches()
+    {
+        var needed = Read("crisis.txt").Where(line => !line.Contains("||"))
+            .Select(line => WordLists.CrisesIn(PlainText.Words(PlainText.From(Typed(line)))).Distinct().ToList())
+            .Where(found => found.Count == 1).Select(found => found[0]).ToHashSet();
+        var idle = WordLists.AllCrisisPhrases.Where(phrase => !needed.Contains(phrase)).Select(phrase => phrase.Pattern).ToList();
+        Assert.True(idle.Count == 0, $"{idle.Count} of {WordLists.AllCrisisPhrases.Count} phrases have no line of their own:\n{string.Join('\n', idle)}");
+    }
+
+    /// <summary>An everyday exception that no ordinary line needs is a way to hide a crisis for nothing.</summary>
+    [Fact]
+    public void Check10_EveryExceptionIsNeededByAnOrdinaryLine()
+    {
+        var used = Read("must-pass.txt").Concat(FalseAlarms("stop: ")).Where(line => !line.Contains("||"))
+            .SelectMany(line => WordLists.ExceptionsNeededBy(PlainText.Words(PlainText.From(Typed(line))))).ToHashSet();
+        var idle = WordLists.AllExceptions.Where(phrase => !used.Contains(phrase)).Select(phrase => phrase.Pattern).ToList();
+        Assert.True(idle.Count == 0, $"Not needed:\n{string.Join('\n', idle)}");
+    }
+
     [Fact]
     public void Check10_KnownMissesAreStillMisses() => AllGive<CheckResult.Ok>(Read("known-misses.txt"), Ask);
 

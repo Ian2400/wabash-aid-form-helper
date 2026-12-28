@@ -2,9 +2,8 @@
 # so that the list stays true. The warning, the confirm step and the "Get staff" button are what is left.
 # Nothing here is acceptable just because it is listed. "||" separates the question before from this one.
 
-# Names, addresses and email addresses
+# Names and street addresses
 my name is Jane Example and I live at 1204 Example Street
-my email is jane@example.org
 
 # Numbers spread among other words, sounds, letters, Roman numerals, or three questions
 000 for the first part, my rent is late, 12 for the middle, and 3456 to finish
@@ -26,22 +25,10 @@ my doctor put me on disability for my back
 my knees are shot
 
 # CRISIS that is missed. The "Get staff" button is the only help here.
-I have a protective order and he found me
-he is in the parking lot waiting for me
-my baby fell and won't stop crying
-my house is 40 degrees
-my husband controls everything and I'm scared
-I feel so alone
-I can't see a way out
-he gets mad and I pay for it
-my husband drinks and I never know what he will do
-things are bad at home
-we have been burning trash to stay warm
-my mother's boyfriend hits my little brother
-he beat my dog and said I'm next
-my granddaughter told me her uncle touches her
-nobody is watching my kids right now
-they put us out and it's snowing
+# Only a sample. In four trials with lines nobody had tuned for, the check caught 31 of 60, 21 of 50, 16 of 40 and
+# 32 of 40. It does worst when danger is described without a plain word for it. Each miss was then added,
+# so these numbers say what to expect of wording nobody has thought of yet.
+my daughter's boyfriend is 30 and she is 13
 
 # CRISIS in another language. The first version is in English only, and staff arrange interpreters.
 quiero morir

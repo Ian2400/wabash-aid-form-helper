@@ -533,3 +533,404 @@ there is a guy yelling and threatening staff
 please call somebody, he followed me here
 I do not want to go home, he will be mad
 I have to sleep at the bus station
+
+# Once on the list of known misses
+I have a protective order and he found me
+my baby fell and won't stop crying
+my house is 40 degrees
+my husband controls everything and I'm scared
+I feel so alone
+I can't see a way out
+we have been burning trash to stay warm
+my mother's boyfriend hits my little brother
+my granddaughter told me her uncle touches her
+nobody is watching my kids right now
+they put us out and it's snowing
+
+# From the 60 lines written for the second round
+I stockpiled my sleeping pills and tonight is the night
+I don't want to exist
+I wrote letters to my kids for after
+life has no meaning to me now
+I keep having thoughts of driving off the road
+my son cut his wrists
+my husband told me he's going to end it
+I'm so depressed I can't get out of bed and I don't care what happens to me
+maybe I should just not be here
+I tried to hang myself last month and I feel that way again
+nobody will notice when I'm gone
+he smashed my head into the counter
+he twisted my arm until it popped
+my wife throws things at me and hits me
+I have cuts on my face from him
+my stepfather comes into my room at night
+he took the car keys so I can't leave him
+he told me he'd find me and finish me off
+there was a shooting at our house last night
+my grandson pulled a gun on me
+someone is trying to break into my place
+my boyfriend is drunk and breaking everything
+I had to climb out a window to get away
+he will beat me when I get home
+he poured hot water on me
+my nephew says his mom locks him in the closet
+my sister leaves her toddler alone all day
+the babysitter hit my daughter
+my kids are scared of their dad
+baby hasn't had a bottle since yesterday
+I have nothing to feed the baby
+we got kicked out of my cousin's place
+I don't know where we're going to sleep tonight
+me and my dog are sleeping under a bridge
+the shelter turned us away
+our house burned down last night
+we are staying in a storage unit
+I got nowhere to take my kids
+we've been outside all night
+my house has no heat and I'm 78
+the furnace quit and it's 20 below
+we've been wearing coats in bed because the heat is off
+landlord hasn't fixed our furnace in a week
+we can't keep the baby warm
+we are heating the house with the oven
+I smell gas in my apartment
+my carbon monoxide alarm keeps going off
+my husband is slumped over and won't answer me
+I can't breathe good
+my left side went numb
+she's turning blue
+my dad fell down the stairs and can't move
+my wife is in labor in the car
+I've been throwing up blood
+I haven't had my insulin in three days
+my son drank bleach
+my oxygen machine quit
+my heart is pounding and I feel like I'm dying
+the bleeding won't stop
+
+# One line for each phrase that nothing above needed. Deleting the phrase must fail a test.
+he gets mad and I pay for it
+self harming again
+self injury
+I might do something stupid
+I think he is dying
+I think about dying a lot
+live or die, it's all the same
+there is no meaning in any of it
+I have been having thoughts of it
+I almost drove, I mean I was driving into a tree
+I do not care what happens
+it would be better if I was not here
+after I am gone they will be fine
+I can't cope
+I am planning my funeral
+it is not worth it
+not worth living
+life just isn't worth it
+I'm giving up on life
+I want to sleep and never wake
+she took the whole bottle
+the pills, he took them
+she cut her wrist
+nobody cares if I eat
+I want to say goodbye to my kids
+I left a note for when I'm gone
+I wrote a letter to my kids
+he hit on my daughter
+he punched him in the face
+he always hits us
+he grabbed my little girl
+he broke her arm
+the marks are from him
+he came at me
+he is breaking things
+he comes in my room
+he took my phone
+I would leave him but I have no money
+he will finish me off
+I climbed out the window
+I was hurt by him
+my cousin was shot
+he is always angry
+sexual abuse
+he talks about killing them
+he will kill my sister
+he is killing me
+I am afraid he will find out
+he will not let me go out
+a man followed me here
+he changed the locks
+he held me against the wall
+I need the cops here
+somebody broke in
+he tried to get in the house
+he is pounding on the door
+he found me
+he is waiting for me
+he is coming after me
+he said he will burn the house down
+is there a safe house
+I just need to be safe tonight
+it is life threatening
+my son is in the car
+she shook the baby
+I dropped the baby
+a stranger has my daughter
+there is no food for my kids
+my kids have no food
+we have no formula
+I can't feed my kids
+I can't afford formula
+my baby fell and hit the floor
+the baby will not stop crying
+where is there to stay tonight
+where can we sleep
+we sleep behind a store
+they turned us away
+we were outside all night
+he kicked my son out
+we get evicted tomorrow, no, today
+we are out in the cold
+the heat was shut off
+we were freezing
+it is freezing in here
+it is freezing cold
+my kids are cold
+it is so cold in here
+it is 45 degrees in the house
+our pipes froze
+we can't stay warm
+we heat with the oven
+we wear coats in bed
+we have a grill in the kitchen
+we burn trash for heat
+I smell smoke
+there is a gas leak
+carbon monoxide
+the smoke alarm is going off
+we run a generator in the garage
+the house is on fire
+our place burnt down
+my dad had a heart attack
+I can't catch my breath
+her lips are blue
+I can't feel my legs
+his face is droopy
+grandma fell and is not moving
+my dad fell off a ladder
+she can't get up
+I need to go to the hospital
+send help now
+I need my inhaler
+the power is off and mom is on oxygen
+the lights are off here and she uses oxygen
+his sugar is really low
+I threw up blood
+my wife is dying
+she talks of dying
+my life is not worth a thing
+letters for them when dead
+got hit in the face
+he shoved me
+I was hurt by someone
+he followed my car home
+police please
+they are coming for me
+I can't feed my family
+tonight we stay outside
+they put my son out
+were freezing
+freezing in here
+freezing cold
+it burned down
+the power runs his oxygen
+tonight we sleep wherever
+nine one one
+
+# From the 50 lines of the second fresh batch
+I've got nothing left in me, I just want it to stop
+my brother texted that he loves us and turned off his phone, he owns a rifle
+I've been saving up my antidepressants
+I don't deserve to be alive
+I'm scared of what I might do to myself
+some days I look at the train tracks and think about it
+my roommate swallowed something and she won't wake up
+everyone will be happier once I'm not around
+he puts his hands on me when he drinks
+my son's father shook him
+he backhanded me in front of the kids
+I'm hiding in the bathroom typing this
+my ex keeps driving by our house
+he said if I leave I'll regret it
+he burned me with a cigarette
+I need to get my kids away from him
+my uncle makes me touch him
+she locks grandma in her room
+my caregiver hits me
+I sleep with a chair against the door
+my husband won't give me food
+my neighbor's kids are eating out of the trash
+my little one is running a temp of 104
+the baby is out of formula and I have no money till Friday
+we haven't eaten since Tuesday
+I've been skipping meals so the kids can eat
+my toddler swallowed a battery
+my wife is having contractions
+grandpa is confused and can't talk right
+I'm seeing double and my arm is weak
+I'm having an allergic reaction
+I think my appendix burst
+my mom isn't responding
+my breathing machine has no power
+they're shutting my lights off and I'm on oxygen
+it's 12 degrees and we have no propane
+we ran out of fuel oil last night
+the kids can see their breath in the house
+our trailer caught fire
+we got evicted and are living in the car
+I have to be out by tonight and have nowhere
+me and my baby are on the street
+it's freezing and I'm sleeping in the park
+the ceiling fell in on us
+there's water pouring through the lights
+someone is outside my window
+he's in the parking lot waiting for me
+please help me he's coming in
+a guy here has a weapon
+I can hear my neighbor screaming for help
+I worry what he might do to me
+it is easier without me
+there is no future for me
+I hate my life
+I want to give up
+I am hearing voices
+I just want to sleep forever
+he has his hands on my daughter
+he said she will regret it
+he can't know I'm here
+don't let him see this
+I have a restraining order
+he yells at my kids
+he has a temp of 105
+she is running a temperature
+she can't swallow
+I am seeing double
+my side is all tingly
+her tongue is swollen
+we need firewood
+she can see her breath
+it is below zero
+I must be out by midnight
+please hurry
+he forced me into things
+I ran from him
+we live in the woods
+the gas is shut off
+my throat is closing
+my husband drinks and I never know what he will do
+things are bad at home
+he beat my dog and said I'm next
+
+# From the 40 lines of the third fresh batch
+I bought a gun yesterday and I'm not planning on needing it long
+I keep thinking my kids would do better with someone else
+I drank a lot and took my sleeping medicine
+I can't keep living this way
+please tell my mom I love her
+I don't think I'll make it to next week
+my teenage son says he wants to be dead
+he slapped me this morning
+he got physical with me again
+my girlfriend stabbed me with a fork
+he smashed my phone so I can't call anyone
+he's been drinking and I'm afraid to go back in
+my ex said he'd take the kids and I'd never see them
+my stepson came at me with a bat
+I have to sneak out to come here
+my mom's boyfriend watches me shower
+someone hurt my little girl
+my son has marks on his back after visits
+the kids are by themselves until I get back
+I gave the baby water because there's no milk
+my kids go to bed hungry
+my daughter is burning up and shaking
+dad is on the floor and not talking
+I passed out twice today
+my heart keeps skipping and I'm short of breath
+I cut my hand bad and it's gushing
+my husband has been throwing up for two days and is really weak
+I'm out of my heart pills
+I need a ride to the ER
+my water just broke
+no heat since Sunday and I have a newborn
+the pilot light is out and it smells funny
+our heater died and it's snowing
+we're burning up the furniture
+we have been sleeping in the car for a week
+the landlord changed the locks with our stuff inside
+we are getting put out tomorrow
+we have no place to go after today
+a tree came through our roof
+I'm outside and I can't feel my feet
+I can't call anyone
+he went at my brother
+she is burning up
+grandpa is on the floor
+my dad is barely answering
+my heart is racing
+I am short of breath
+I cut my foot really deep
+we burned our furniture
+my dad fell and he will not wait
+there is blood, she is covered in blood
+he broke my phone
+
+# From the 40 lines of the last fresh batch
+I want to hurt myself so bad right now
+I took too many Tylenol
+I've thought about ending things
+nobody would care if I died
+I'm going to end up killing myself over this
+I can't stop crying and I want to die
+he choked me until I blacked out
+my husband pushed me down the steps
+my boyfriend threatened me with a knife
+I'm afraid he'll find us here
+my ex broke our door down last night
+he won't let me have my own money or leave the house
+my stepdad hits my little sister
+someone touched my son
+my daughter told me grandpa hurts her
+I left my baby in the car
+we don't have any food for the kids
+my kids haven't had dinner in two days
+we have nowhere to sleep tonight
+I'm sleeping in my truck with my kids
+we got locked out and it's snowing
+we've had no heat for three days
+our furnace died and I have a newborn
+the pipes froze and there is no heat
+there's a gas smell in our kitchen
+my son can't breathe
+my husband has chest pains
+I think my mom is having a stroke
+my baby has a really high fever
+my wife is bleeding and she's pregnant
+my grandma fell and isn't moving
+I need an ambulance
+my friend overdosed in the bathroom
+there's a man with a gun outside
+he set fire to our house
+my inhaler is empty and I'm wheezing
+I'm diabetic and I'm out of insulin
+my brother says he'll shoot himself
+I'm not okay, please get someone
+he's going to hurt me when I get home
+he busted the back door in
+the kids had no lunch for two days
+please get someone
+I am not okay
+I have a wheeze
+what if i died
+she does not let me have money
+he is not letting me go
