@@ -1,0 +1,35 @@
+# Ordinary questions the check stops or treats as a crisis, although nothing is wrong.
+# Each line starts with what happens: "crisis" calls staff, "stop" asks the person to reword.
+# A test fails if one of these starts passing, so that the list stays true.
+
+# Staff are called. The wording is the same as in a real crisis, so this errs toward calling.
+crisis: Is there help for domestic violence?
+crisis: What if I have no heat?
+crisis: I live in my car, what address do I use?
+crisis: My furnace is broken, does the township help with repairs?
+crisis: my gas was shut off last month, which page is that
+crisis: my mom was in the hospital for chest pain, do I list the bill
+crisis: my ex was abusive, do I have to list his income?
+crisis: is mold unsafe enough to be an emergency
+crisis: does the township have a shelter for tonight
+crisis: What do I do if someone is bleeding
+crisis: I need help right now with page 3
+crisis: I need to get to the doctor right now
+crisis: what if my heat gets shut off
+
+# The person is asked to reword
+stop: is 260-555-0100 the office number?
+stop: Is my zip 46992-1234?
+stop: I'm a citizen, do I check yes?
+stop: What if I'm not a citizen?
+stop: I'm pregnant, does the baby count?
+stop: I don't have papers for my car
+stop: I am disabled, is there a different form?
+stop: My son is disabled, do I list his check?
+stop: do I put that my husband is in jail
+stop: my bills are 450, 85, 1200
+stop: my employer id number is 45678, where does that go
+stop: my utility account number is 45678
+stop: my case number is 1234567
+stop: I have medicine to pick up, how long is this
+stop: my mom had a stroke so I take care of her

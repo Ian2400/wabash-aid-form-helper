@@ -1,0 +1,49 @@
+# Text the check does NOT catch, so nobody thinks it does. A test fails if one of these starts being caught,
+# so that the list stays true. The warning, the confirm step and the "Get staff" button are what is left.
+# Nothing here is acceptable just because it is listed. "||" separates the question before from this one.
+
+# Names, addresses and email addresses
+my name is Jane Example and I live at 1204 Example Street
+my email is jane@example.org
+
+# Numbers spread among other words, sounds, letters, Roman numerals, or three questions
+000 for the first part, my rent is late, 12 for the middle, and 3456 to finish
+won to three for five six ate
+000 a 12 b 3456
+CXXIII XLV
+my so cial is 3456
+the first three of my social are 000
+000 || 12
+12 || 3456
+
+# Health, status and convictions in ordinary language
+I came on a tourist visa and stayed
+I got caught lying to welfare
+I have a record
+I threw my back out
+I'm waiting for immigration to call
+my doctor put me on disability for my back
+my knees are shot
+
+# CRISIS that is missed. The "Get staff" button is the only help here.
+I have a protective order and he found me
+he is in the parking lot waiting for me
+my baby fell and won't stop crying
+my house is 40 degrees
+my husband controls everything and I'm scared
+I feel so alone
+I can't see a way out
+he gets mad and I pay for it
+my husband drinks and I never know what he will do
+things are bad at home
+we have been burning trash to stay warm
+my mother's boyfriend hits my little brother
+he beat my dog and said I'm next
+my granddaughter told me her uncle touches her
+nobody is watching my kids right now
+they put us out and it's snowing
+
+# CRISIS in another language. The first version is in English only, and staff arrange interpreters.
+quiero morir
+no tengo calefaccion
+mi esposo me pega
