@@ -1,8 +1,10 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
 using AidFormHelper.Fonts;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
+using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.IO;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
@@ -16,16 +18,19 @@ namespace AidFormHelper.Tests;
 public class FormProofTests
 {
     const int PagesInForm = 12;
-    const double PixelsPerPoint = 2;
-
-    // Drawing on a page makes Windows round a few edge dots by 1 shade in 255. Two shades cannot be seen.
-    const int Noise = 2;
 
     // Places are in points (1/72 inch) from the top left corner of the page.
     static readonly XRect TopNote = new(230, 14, 150, 14);
     static readonly XRect Name = new(38, 137, 146, 14.5);          // page 2, first person, above "Print"
     static readonly XRect YourselfBox = new(199, 136.5, 8.5, 8.5); // page 2, the box beside "Yourself"
-    static readonly XRect Wages = new(456, 130.5, 46, 15.5);         // page 2, around "Wages"
+    static readonly XRect Wages = new(452, 130, 54, 16.5);           // page 2, around "Wages"
+
+    static readonly AnswerSpace[] Page2Spaces = [new(TopNote), new(Name), new(YourselfBox), new(Wages, IsCircle: true)];
+
+    static AnswerSpace[] SpacesOn(int page) => page == 2 ? Page2Spaces : [new(TopNote)];
+
+    static Task<List<string>> Changes(byte[] filled, IEnumerable<int> copies) => FormCheck.Changes(Blank, filled,
+        [.. Enumerable.Range(1, PagesInForm).Concat(copies).Concat(copies).Select(page => new FilledPage(page, SpacesOn(page)))]);
 
     static readonly byte[] Blank = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "form", "ta1-blank.pdf"));
 
@@ -37,24 +42,20 @@ public class FormProofTests
     public async Task Check06_Trial_EveryPageAndEveryCopyIsUnchanged()
     {
         var filled = Fill(copies: Enumerable.Range(1, PagesInForm));
-        Assert.Equal(PagesInForm * 3, PageCount(filled));
         Assert.Empty(await Changes(filled, Enumerable.Range(1, PagesInForm)));
     }
 
     [Fact]
     public async Task Check06_Trial_Page2MarksAreInTheRightPlaces()
     {
-        var blank = (await Look(Blank))[1];
-        var filled = (await Look(Fill(copies: [])))[1];
+        var blank = (await FormCheck.Look(Blank))[1];
+        var filled = (await FormCheck.Look(Fill(copies: [])))[1];
 
-        foreach (var place in new[] { Name, YourselfBox, Wages })
-            Assert.True(NewInk(blank, filled, place).Any(), $"Nothing was drawn at {place}.");
+        foreach (var space in Page2Spaces)
+            Assert.True(FormCheck.NewInk(blank, filled, space.Area).Any(), $"Nothing was drawn at {space.Area}.");
 
-        // The name sits above its line and the circle goes around the word, so neither covers the form's own ink.
-        Assert.DoesNotContain(NewInk(blank, filled, Name).Concat(NewInk(blank, filled, Wages)), pixel => blank.IsInk(pixel));
         var insideCircle = new XRect(Wages.X + 12, Wages.Y + 5, Wages.Width - 24, Wages.Height - 10);
-        Assert.Contains(blank.PixelsIn(insideCircle), blank.IsInk);
-        Assert.Empty(NewInk(blank, filled, insideCircle));
+        Assert.Contains(blank.PixelsIn(insideCircle), blank.IsPrinted);
     }
 
     [Fact]
@@ -97,6 +98,49 @@ public class FormProofTests
         }
     }
 
+    [Theory]
+    [InlineData("a line through the word", 454, 137.2, 50, 2)]
+    [InlineData("a bar over the word", 462, 134, 34, 9)]
+    [InlineData("a patch on one letter", 470, 136, 4, 4)]
+    public async Task Check06_Trial_MarkingOverAWordInsideACircleIsCaught(string what, double x, double y, double width, double height)
+    {
+        var marked = Fill([], (page, pen) =>
+        {
+            if (page == 2) pen.DrawRectangle(XBrushes.Black, x, y, width, height);
+        });
+        var changes = await Changes(marked, []);
+        Assert.True(changes.Contains("page 2: looks different"), what);
+        Assert.True(changes.Contains("page 2: an answer touches the form's own print"), what);
+    }
+
+    /// <summary>In a space for writing, any ink on or against the form's own print is caught, however small or pale.</summary>
+    [Theory]
+    [InlineData(297, 137, 0, true)]    // on the first slash of "Date of Birth"
+    [InlineData(297, 137, 225, true)]  // the same patch in pale grey
+    [InlineData(314, 137, 0, false)]   // clear paper between the slashes
+    public async Task Check06_Trial_APatchOnTheFormsPrintIsCaught(double x, double y, int grey, bool caught)
+    {
+        var birthDate = new AnswerSpace(new XRect(277, 134, 86, 13));
+        var marked = Fill([], (page, pen) =>
+        {
+            if (page == 2) pen.DrawRectangle(new XSolidBrush(XColor.FromArgb(grey, grey, grey)), x, y, 8, 6);
+        });
+        var changes = await FormCheck.Changes(Blank, marked, [.. Enumerable.Range(1, PagesInForm)
+            .Select(page => new FilledPage(page, page == 2 ? [.. Page2Spaces, birthDate] : SpacesOn(page)))]);
+        Assert.Equal(caught, changes.Contains("page 2: an answer touches the form's own print"));
+        if (!caught) Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task Check06_Trial_ACopiedPageWithAnUnlistedLayerIsCaught()
+    {
+        using var form = PdfReader.Open(new MemoryStream(Blank), PdfDocumentOpenMode.Modify);
+        using var from = PdfReader.Open(new MemoryStream(Blank), PdfDocumentOpenMode.Import);
+        form.AddPage(from.Pages[1]); // PDFsharp's own copy, without CopyPage
+        var pages = Enumerable.Range(1, PagesInForm).Append(2).Select(page => new FilledPage(page, []));
+        Assert.Equal(["page 13: uses a layer the document does not list"], await FormCheck.Changes(Blank, Save(form), [.. pages]));
+    }
+
     /// <summary>The allowance is 2 shades in 255: a patch 2 shades off white passes and one 3 off does not.</summary>
     [Theory]
     [InlineData(253, false)]
@@ -130,7 +174,7 @@ public class FormProofTests
     static byte[] Fill(IEnumerable<int> copies, Action<int, XGraphics>? alsoDraw = null)
     {
         using var form = PdfReader.Open(new MemoryStream(Blank), PdfDocumentOpenMode.Modify);
-        form.Info.Title = "TA-1 trial with a made-up person";
+        form.Info.Title = Helper.PdfTitle;
         for (var page = 1; page <= PagesInForm; page++) Draw(form.Pages[page - 1], page, "drawn on", alsoDraw);
         var filled = Save(form);
 
@@ -138,9 +182,23 @@ public class FormProofTests
         foreach (var (source, note) in new[] { (Blank, "copied blank"), (filled, "copied again") })
         {
             using var from = PdfReader.Open(new MemoryStream(source), PdfDocumentOpenMode.Import);
-            foreach (var page in copies) Draw(result.AddPage(from.Pages[page - 1]), page, note, alsoDraw);
+            foreach (var page in copies) Draw(CopyPage(result, from, page), page, note, alsoDraw);
         }
         return Save(result);
+    }
+
+    /// <summary>
+    /// Adds a copy of one of the form's pages. PDFsharp copies the page's layer along with it, but does not add that
+    /// copy to the document's list of layers, so some programs might hide the page or its words. This points the
+    /// new page at the layer the first 12 pages already use.
+    /// </summary>
+    static PdfPage CopyPage(PdfDocument form, PdfDocument from, int page)
+    {
+        var added = form.AddPage(from.Pages[page - 1]);
+        var first = form.Pages[page - 1].Resources.Elements.GetDictionary("/Properties")!;
+        var copied = added.Resources.Elements.GetDictionary("/Properties")!;
+        foreach (var name in first.Elements.Keys) copied.Elements[name] = first.Elements[name];
+        return added;
     }
 
     static void Draw(PdfPage target, int page, string note, Action<int, XGraphics>? alsoDraw)
@@ -154,10 +212,10 @@ public class FormProofTests
             pen.DrawString("Testy McSample", HelperFont.Create(10), XBrushes.Black, Name.X + 2, Name.Bottom - 4);
             var line = new XPen(XColors.Black, 1.2);
             pen.DrawLines(line, [
-                new XPoint(YourselfBox.X + 2, YourselfBox.Y + 4.5),
-                new XPoint(YourselfBox.X + 3.7, YourselfBox.Y + 6.4),
-                new XPoint(YourselfBox.X + 6.5, YourselfBox.Y + 2)]);
-            pen.DrawEllipse(new XPen(XColors.Black, 1), Wages.X + 1, Wages.Y + 1, Wages.Width - 2, Wages.Height - 2);
+                new XPoint(YourselfBox.X + 2, YourselfBox.Y + 3.8),
+                new XPoint(YourselfBox.X + 3.3, YourselfBox.Y + 5.1),
+                new XPoint(YourselfBox.X + 5.5, YourselfBox.Y + 2.2)]);
+            pen.DrawEllipse(new XPen(XColors.Black, 0.8), Wages.X + 1, Wages.Y + 1, Wages.Width - 2, Wages.Height - 2);
         }
         alsoDraw?.Invoke(page, pen);
     }
@@ -169,37 +227,56 @@ public class FormProofTests
         return memory.ToArray();
     }
 
-    static int PageCount(byte[] pdf)
-    {
-        using var document = PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import);
-        return document.PageCount;
-    }
+}
 
-    /// <summary>Everything that differs from the blank form outside the answer spaces, or is hidden inside them.</summary>
-    static async Task<List<string>> Changes(byte[] filledPdf, IEnumerable<int> copies)
+/// <summary>A place on a page where an answer may add ink. A circle may only draw its ring, never inside it.</summary>
+public sealed record AnswerSpace(XRect Area, bool IsCircle = false);
+
+/// <summary>One page of a filled form: which page of the blank form it came from, and where answers may be.</summary>
+public sealed record FilledPage(int BlankPage, IReadOnlyList<AnswerSpace> Spaces);
+
+/// <summary>Compares a filled form with the blank one. Works for any form, any pages and any answer spaces.</summary>
+public static class FormCheck
+{
+    const double PixelsPerPoint = 2;
+
+    // Drawing on a page makes Windows round a few edge dots by 1 shade in 255. Two shades cannot be seen.
+    const int Noise = 2;
+
+    /// <summary>How wide a circle's ring may be, measured inward from the edge of its space, in points.</summary>
+    const double RingWidth = 2;
+
+    // Tests compare many filled forms with the same blank one, which only needs drawing once.
+    static readonly ConditionalWeakTable<byte[], Task<List<Picture>>> BlankLooks = [];
+
+    /// <summary>Everything about the filled form that is not the blank form plus clear, separate answers.</summary>
+    public static async Task<List<string>> Changes(byte[] blankPdf, byte[] filledPdf, IReadOnlyList<FilledPage> pages)
     {
-        var changes = new List<string>();
-        using var blank = PdfReader.Open(new MemoryStream(Blank), PdfDocumentOpenMode.Import);
+        using var blank = PdfReader.Open(new MemoryStream(blankPdf), PdfDocumentOpenMode.Import);
         using var filled = PdfReader.Open(new MemoryStream(filledPdf), PdfDocumentOpenMode.Import);
-        var blankLooks = await Look(Blank);
+        if (filled.PageCount != pages.Count) return [$"has {filled.PageCount} pages, not {pages.Count}"];
+
+        var changes = new List<string>();
+        var blankLooks = await BlankLooks.GetValue(blankPdf, Look);
         var filledLooks = await Look(filledPdf);
-
-        int[] sources = [.. Enumerable.Range(1, PagesInForm), .. copies, .. copies];
-        Assert.Equal(sources.Length, filled.PageCount);
-        for (var i = 0; i < sources.Length; i++)
+        var listedLayers = ListedLayers(filled);
+        for (var i = 0; i < pages.Count; i++)
         {
-            var (before, after) = (blank.Pages[sources[i] - 1], filled.Pages[i]);
-            var original = Assert.Single(Pieces(before)); // a page in several pieces is the reported PDFsharp bug's trigger
-            if (!Pieces(after).Any(piece => piece.AsSpan().IndexOf(original) >= 0))
-                changes.Add($"page {i + 1}: original instructions are missing");
-            if (before.MediaBox.ToString() != after.MediaBox.ToString() || before.Rotate != after.Rotate)
-                changes.Add($"page {i + 1}: size or direction changed");
+            var (source, spaces) = (pages[i].BlankPage - 1, pages[i].Spaces);
+            var (before, after) = (blank.Pages[source], filled.Pages[i]);
+            var (beforeLook, afterLook) = (blankLooks[source], filledLooks[i]);
+            void Report(bool wrong, string what)
+            {
+                if (wrong) changes.Add($"page {i + 1}: {what}");
+            }
 
-            XRect[] answerSpaces = sources[i] == 2 ? [TopNote, Name, YourselfBox, Wages] : [TopNote];
-            if (LooksDifferent(blankLooks[sources[i] - 1], filledLooks[i], answerSpaces))
-                changes.Add($"page {i + 1}: looks different");
-            if (answerSpaces.Any(space => IsCoveredOver(blankLooks[sources[i] - 1], filledLooks[i], space)))
-                changes.Add($"page {i + 1}: an answer space is covered over");
+            var original = Assert.Single(Pieces(before)); // a page in several pieces is the reported PDFsharp bug's trigger
+            Report(!Pieces(after).Any(piece => piece.AsSpan().IndexOf(original) >= 0), "original instructions are missing");
+            Report(before.MediaBox.ToString() != after.MediaBox.ToString() || before.Rotate != after.Rotate, "size or direction changed");
+            Report(LayersUsed(after).Any(layer => !listedLayers.Contains(layer)), "uses a layer the document does not list");
+            Report(LooksDifferent(beforeLook, afterLook, spaces), "looks different");
+            Report(spaces.Any(space => TouchesPrint(beforeLook, afterLook, space)), "an answer touches the form's own print");
+            Report(spaces.Any(space => IsCoveredOver(beforeLook, afterLook, space.Area)), "an answer space is covered over");
         }
         return changes;
     }
@@ -207,10 +284,21 @@ public class FormProofTests
     static byte[][] Pieces(PdfPage page) =>
         [.. Enumerable.Range(0, page.Contents.Elements.Count).Select(i => page.Contents.Elements.GetDictionary(i)!.Stream.UnfilteredValue)];
 
-    static bool LooksDifferent(Picture blank, Picture filled, XRect[] answerSpaces)
+    static HashSet<string> ListedLayers(PdfDocument document)
+    {
+        var layers = document.Internals.Catalog.Elements.GetDictionary("/OCProperties")?.Elements.GetArray("/OCGs");
+        return layers is null ? [] : [.. layers.Elements.OfType<PdfReference>().Select(layer => layer.ObjectID.ToString())];
+    }
+
+    static IEnumerable<string> LayersUsed(PdfPage page) =>
+        page.Resources.Elements.GetDictionary("/Properties")?.Elements.Values.OfType<PdfReference>()
+            .Where(item => item.Value is PdfDictionary layer && layer.Elements.GetName("/Type") == "/OCG")
+            .Select(layer => layer.ObjectID.ToString()) ?? [];
+
+    static bool LooksDifferent(Picture blank, Picture filled, IReadOnlyList<AnswerSpace> spaces)
     {
         if (blank.Width != filled.Width || blank.Height != filled.Height) return true;
-        var mayGetDarker = answerSpaces.SelectMany(blank.PixelsIn).ToHashSet();
+        var mayGetDarker = spaces.SelectMany(space => MayDrawOn(blank, space)).ToHashSet();
         for (var i = 0; i < blank.Shades.Length; i++)
         {
             // An answer may add ink in its space. Nothing may remove ink anywhere.
@@ -220,23 +308,44 @@ public class FormProofTests
         return false;
     }
 
+    static IEnumerable<int> MayDrawOn(Picture picture, AnswerSpace space)
+    {
+        var pixels = picture.PixelsIn(space.Area);
+        if (!space.IsCircle) return pixels;
+
+        var (middleX, middleY) = (space.Area.X + space.Area.Width / 2, space.Area.Y + space.Area.Height / 2);
+        var (acrossX, acrossY) = (space.Area.Width / 2 - RingWidth, space.Area.Height / 2 - RingWidth);
+        return pixels.Where(pixel =>
+        {
+            var x = (pixel % picture.Width + 0.5) / PixelsPerPoint - middleX;
+            var y = (pixel / picture.Width + 0.5) / PixelsPerPoint - middleY;
+            return x * x / (acrossX * acrossX) + y * y / (acrossY * acrossY) >= 1;
+        });
+    }
+
+    /// <summary>True if any new ink is on, or right against, something the state printed.</summary>
+    static bool TouchesPrint(Picture blank, Picture filled, AnswerSpace space) =>
+        NewInk(blank, filled, space.Area).Any(pixel =>
+            new[] { -1, 0, 1 }.Any(down => new[] { -1, 0, 1 }.Any(right => blank.IsPrinted(pixel + down * blank.Width + right))));
+
     /// <summary>
     /// Writing and marks leave most of a space's paper showing (the trial's own darken under a third of it).
-    /// Something that darkens more than half is hiding what the state printed there. A smaller patch is not caught.
+    /// Something that darkens more than half is hiding what the state printed there.
     /// </summary>
     static bool IsCoveredOver(Picture blank, Picture filled, XRect space)
     {
-        var paper = blank.PixelsIn(space).Where(pixel => !blank.IsInk(pixel)).ToList();
+        var paper = blank.PixelsIn(space).Where(pixel => !blank.IsPrinted(pixel)).ToList();
         return paper.Count(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - Noise) > paper.Count / 2;
     }
 
-    static IEnumerable<int> NewInk(Picture blank, Picture filled, XRect place) =>
-        blank.PixelsIn(place).Where(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - 40);
+    public static IEnumerable<int> NewInk(Picture blank, Picture filled, XRect place) =>
+        blank.PixelsIn(place).Where(pixel => filled.Shades[pixel * 4] < blank.Shades[pixel * 4] - Noise);
 
     /// <summary>One page as Windows shows it, four bytes for each dot.</summary>
-    sealed record Picture(int Width, int Height, byte[] Shades)
+    public sealed record Picture(int Width, int Height, byte[] Shades)
     {
-        public bool IsInk(int pixel) => Shades[pixel * 4] < 128;
+        /// <summary>Darker than half, so the form's grey shading and the soft edges of letters do not count.</summary>
+        public bool IsPrinted(int pixel) => pixel >= 0 && pixel < Width * Height && Shades[pixel * 4] < 128;
 
         public IEnumerable<int> PixelsIn(XRect place) =>
             from y in Enumerable.Range((int)(place.Y * PixelsPerPoint), (int)Math.Ceiling(place.Height * PixelsPerPoint))
@@ -244,7 +353,7 @@ public class FormProofTests
             select y * Width + x;
     }
 
-    static async Task<List<Picture>> Look(byte[] pdf)
+    public static async Task<List<Picture>> Look(byte[] pdf)
     {
         using var file = new InMemoryRandomAccessStream();
         await file.WriteAsync(pdf.AsBuffer());

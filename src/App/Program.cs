@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Extensions.Hosting;
+using Microsoft.Win32.SafeHandles;
 
 namespace AidFormHelper;
 
@@ -21,29 +22,66 @@ public interface IHelperPart
 
 public static class Program
 {
-    public static async Task Main(string[] args)
+    public static Task<int> Main(string[] args) =>
+        RunAsync(args, () => Helper.StartAsync(), Helper.OpenEdge, Console.Out, WaitForEnter);
+
+    /// <summary>Everything Main does. Tests pass their own ways to start, open a window, write and wait.</summary>
+    internal static async Task<int> RunAsync(
+        string[] args, Func<Task<Helper>> start, Action<string> openWindow, TextWriter console, Action waitForEnter)
     {
-        var openWindow = !args.Contains("--no-browser");
-        await using var helper = await Helper.StartAsync();
-
-        if (openWindow)
+        var useBrowser = !args.Contains("--no-browser");
+        var problem = "The form helper could not start";
+        try
         {
-            Helper.OpenEdge(helper.OpeningAddress);
-            Console.WriteLine("The form helper is open in Microsoft Edge.");
-        }
-        else
-        {
-            Console.WriteLine($"Open this address. It works once: {helper.OpeningAddress}");
-        }
+            await using var helper = await start();
+            if (useBrowser)
+            {
+                problem = "The form helper could not open Microsoft Edge";
+                openWindow(helper.OpeningAddress);
+                console.WriteLine("The form helper asked Microsoft Edge to open a window.");
+            }
+            else
+            {
+                console.WriteLine($"Open this address. It works once: {helper.OpeningAddress}");
+            }
 
-        Console.WriteLine("To stop the helper, close this window.");
-        await helper.WaitForStopAsync();
+            problem = "The form helper stopped because of a problem";
+            console.WriteLine("To stop the helper, close this window.");
+            await helper.WaitForStopAsync();
+            return 0;
+        }
+        catch (Exception error)
+        {
+            // The type only: an error's message could repeat something a person typed.
+            console.WriteLine($"{problem}, so please use the paper form and tell the person who looks after this program ({error.GetType().Name}).");
+            if (useBrowser) waitForEnter();
+            return 1;
+        }
     }
+
+    /// <summary>Keeps the message readable when the program was started by double-click.</summary>
+    static void WaitForEnter()
+    {
+        // Started by double-click, the program is alone in its console, which closes as soon as it ends.
+        // Started from a command line or a test, someone else is there too and nothing should wait.
+        if (Console.IsInputRedirected || GetConsoleProcessList(new uint[2], 2) != 1) return;
+        Console.WriteLine("Press Enter to close this window.");
+        Console.ReadLine();
+    }
+
+    [DllImport("kernel32.dll")]
+    static extern uint GetConsoleProcessList(uint[] processes, uint count);
 }
 
 /// <summary>The running helper: pages for this computer's own browser window and nobody else.</summary>
 public sealed class Helper : IAsyncDisposable
 {
+    /// <summary>
+    /// The title of every PDF the helper makes. Browsers keep PDF titles and page addresses in their history,
+    /// so neither may ever hold a name or anything else about a person.
+    /// </summary>
+    public const string PdfTitle = "Township Form TA-1";
+
     readonly WebApplication app;
 
     Helper(WebApplication app, string address, string openingAddress)
@@ -80,7 +118,9 @@ public sealed class Helper : IAsyncDisposable
 
         var app = builder.Build();
         var door = new Door();
+        app.Use(Pages.Protect);
         app.Use(door.Check);
+        app.UseStaticFiles(); // files in wwwroot, for whoever the door lets in
         app.UseRouting();
 
         // Staff keep the approved material up to date. The Windows account residents use cannot change it,
@@ -93,7 +133,10 @@ public sealed class Helper : IAsyncDisposable
         }
 
         // A fallback, so the part that brings the real first page can simply claim "/".
-        app.MapFallback("/", () => Results.Content(PlaceholderPage, "text/html; charset=utf-8"));
+        app.MapFallback("/", context => Pages.Show(context, StatusCodes.Status200OK,
+            "Township aid-form helper: not in use", "Township aid-form helper",
+            "This program is still being built. Do not use it for a real application.",
+            "Please ask township staff for the paper form."));
 
         await app.StartAsync();
         door.Address = app.Urls.Single();
@@ -101,28 +144,57 @@ public sealed class Helper : IAsyncDisposable
     }
 
     /// <summary>
-    /// Opens the finished address in Microsoft Edge, wherever Windows says Edge is installed. The window is private
-    /// because an ordinary one keeps page addresses and PDF titles in its history, and Edge can sign itself in
-    /// and copy that history to Microsoft.
+    /// Asks Microsoft Edge for a private window. An ordinary one keeps page addresses and PDF titles in its history,
+    /// and Edge can sign itself in and copy that history to Microsoft. This is only a request: the computer's own
+    /// settings can turn private windows off, and this launch has not been tried yet. The office computer's settings
+    /// have to be checked before the helper is used.
     /// </summary>
     public static void OpenEdge(string address) =>
         Process.Start(new ProcessStartInfo("msedge.exe", $"--inprivate --new-window \"{address}\"") { UseShellExecute = true });
 
-    /// <summary>Finds out by trying: makes a file that Windows removes as soon as it is closed.</summary>
+    /// <summary>
+    /// True if this Windows account can add files to the folder and also change and delete the files already there.
+    /// It finds out by trying, and changes nothing. A new file alone proves little, because whoever makes a file
+    /// can usually change it. A folder that is missing or empty, or any problem at all, means no.
+    /// </summary>
     static bool CanChange(string folder)
     {
         try
         {
-            using var trial = new FileStream(
-                Path.Combine(folder, $".access-check-{Guid.NewGuid():N}"),
-                FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, bufferSize: 1, FileOptions.DeleteOnClose);
-            return true;
+            var everything = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = 0 };
+            var files = Directory.GetFiles(folder, "*", everything);
+            return files.Length > 0
+                && files.All(CanChangeAndDelete)
+                && Directory.GetDirectories(folder, "*", everything).Append(folder).All(CanAddTo);
         }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        catch (Exception)
         {
-            return false; // includes a folder that does not exist
+            return false;
         }
     }
+
+    static bool CanAddTo(string folder)
+    {
+        // Windows removes this file as soon as it is closed, even if the program is stopped.
+        using var trial = new FileStream(
+            Path.Combine(folder, $".access-check-{Guid.NewGuid():N}"),
+            FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, bufferSize: 1, FileOptions.DeleteOnClose);
+        return true;
+    }
+
+    static bool CanChangeAndDelete(string file)
+    {
+        // .NET cannot ask for permission to delete without deleting, so this asks Windows directly.
+        const uint writeAndDelete = 0x40000000 | 0x00010000;
+        const uint openExisting = 3;
+        using var opened = CreateFileW(file, writeAndDelete,
+            FileShare.ReadWrite | FileShare.Delete, 0, openExisting, 0, 0);
+        return !opened.IsInvalid;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    static extern SafeFileHandle CreateFileW(
+        string name, uint access, FileShare share, nint security, uint creation, uint flags, nint template);
 
     static IEnumerable<IHelperPart> FindParts(IEnumerable<Assembly> assemblies) =>
         assemblies
@@ -130,25 +202,71 @@ public sealed class Helper : IAsyncDisposable
             .Where(type => type is { IsClass: true, IsAbstract: false } && type.IsAssignableTo(typeof(IHelperPart)))
             .OrderBy(type => type.FullName, StringComparer.Ordinal)
             .Select(type => (IHelperPart)Activator.CreateInstance(type, nonPublic: true)!);
+}
 
-    const string PlaceholderPage = """
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>Township aid-form helper: not in use</title>
-          <style>body { font: 1.25rem/1.5 sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; background: #fff; }</style>
-        </head>
-        <body>
-          <main>
-            <h1>Township aid-form helper</h1>
-            <p>This program is still being built. Do not use it for a real application.</p>
-            <p>Please ask township staff for the paper form.</p>
-          </main>
-        </body>
-        </html>
-        """;
+/// <summary>What every reply has in common, and the few fixed pages the helper itself shows.</summary>
+static class Pages
+{
+    /// <summary>Runs before everything else, so refusals and failures are protected too.</summary>
+    public static async Task Protect(HttpContext context, RequestDelegate next)
+    {
+        var response = context.Response;
+
+        // Set as the reply leaves, so no page can loosen them by accident.
+        response.OnStarting(() =>
+        {
+            response.Headers.CacheControl = "no-store";
+            response.Headers.XContentTypeOptions = "nosniff";
+            response.Headers["Referrer-Policy"] = "same-origin";
+            // Added beside any rules a page sets for itself. Browsers then follow both.
+            response.Headers.Append("Content-Security-Policy", "frame-ancestors 'self'");
+            return Task.CompletedTask;
+        });
+
+        try
+        {
+            await next(context);
+        }
+        catch (Exception error)
+        {
+            // The type only: the message could hold an answer.
+            Console.Error.WriteLine($"A page failed: {error.GetType().Name}");
+            if (response.HasStarted)
+            {
+                context.Abort(); // half a page is out already, so end it rather than let it look finished
+                return;
+            }
+            response.Clear();
+            await Show(context, StatusCodes.Status500InternalServerError,
+                "Something went wrong: township aid-form helper", "Something went wrong",
+                "This page did not work. It is not your fault.",
+                "Please ask a staff member for help.");
+        }
+    }
+
+    /// <summary>Shows a page of fixed words. Never pass in anything a person typed.</summary>
+    public static Task Show(HttpContext context, int status, string title, string heading, params string[] paragraphs)
+    {
+        context.Response.StatusCode = status;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        return context.Response.WriteAsync($$"""
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>{{title}}</title>
+              <style>body { font: 1.25rem/1.5 sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; background: #fff; }</style>
+            </head>
+            <body>
+              <main>
+                <h1>{{heading}}</h1>
+                {{string.Concat(paragraphs.Select(paragraph => $"<p>{paragraph}</p>"))}}
+              </main>
+            </body>
+            </html>
+            """);
+    }
 }
 
 /// <summary>Lets in one browser window on this computer and turns everyone else away.</summary>
@@ -167,15 +285,6 @@ sealed class Door
     public async Task Check(HttpContext context, RequestDelegate next)
     {
         var (request, response) = (context.Request, context.Response);
-
-        // Set as the reply leaves, so no page can loosen them by accident.
-        response.OnStarting(() =>
-        {
-            response.Headers.CacheControl = "no-store";
-            response.Headers.XContentTypeOptions = "nosniff";
-            response.Headers["Referrer-Policy"] = "same-origin";
-            return Task.CompletedTask;
-        });
 
         // A web page elsewhere can point its own name at this computer, but its name shows up here.
         // Origin is sent with posted forms and scripts, and shows which page they came from.
@@ -201,9 +310,10 @@ sealed class Door
 
         if (!ours || !Same(request.Cookies[cookieName], pass))
         {
-            response.StatusCode = StatusCodes.Status403Forbidden;
-            response.ContentType = "text/plain; charset=utf-8";
-            await response.WriteAsync("This page only works in the window the form helper opened. Please ask staff for help.");
+            await Pages.Show(context, StatusCodes.Status403Forbidden,
+                "Page not available: township aid-form helper", "This page is not available here",
+                "It only works in the window the form helper opened.",
+                "Please ask a staff member for help.");
             return;
         }
 

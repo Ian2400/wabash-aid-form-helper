@@ -12,10 +12,10 @@ trial.pdf
 .env
 secrets.json
 
-# Planning papers: legal questions and pre-decision Board material, kept private for now
+# Local working files, not published
 specs/
 docs/decisions/
 calibration-draft.md
 
-# Will hold contacts and approvals
+# Made on the office computer, not published
 go-live-record.json

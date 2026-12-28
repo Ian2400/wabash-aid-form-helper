@@ -9,6 +9,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- A vulnerability notice published later should warn, not stop an office rebuild. -->
     <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <!-- Off, so files in wwwroot are plain files copied the same way by build, run, test and publish. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
 
   <!-- "dotnet publish src/App" makes one Windows program that needs no separate .NET install. -->
@@ -25,12 +27,16 @@
     <!-- Exactly 6.2.4: from 6.5.0 on, PDFsharp has a different license. -->
     <PackageReference Include="PDFsharp" Version="[6.2.4]" />
     <!-- Replaces 8.0.1, which PDFsharp asks for and which has known flaws. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" GeneratePathProperty="true" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Tests" />
     <EmbeddedResource Include="Fonts/LiberationSans-Regular.ttf" LogicalName="LiberationSans-Regular.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Folders kept beside the finished program. One that does not exist yet is skipped. -->
@@ -41,5 +47,16 @@
     <!-- Both licenses ask to travel with every copy. README.md carries PDFsharp's. -->
     <Content Include="Fonts/LiberationSans-LICENSE.txt;../../README.md" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- The published program contains .NET itself, so .NET's own license files go with it, straight from its packages. -->
+  <Target Name="AddLicensesOfWhatIsBuiltIn" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolveFrameworkReferences">
+    <ItemGroup>
+      <BuiltIn Include="@(ResolvedRuntimePack)" Folder="%(ResolvedRuntimePack.PackageDirectory)" />
+      <BuiltIn Include="System.Security.Cryptography.Pkcs" Folder="$(PkgSystem_Security_Cryptography_Pkcs)" />
+      <LicenseFile Include="%(BuiltIn.Folder)/LICENSE.TXT;%(BuiltIn.Folder)/THIRD-PARTY-NOTICES.TXT" From="%(BuiltIn.Identity)" />
+      <LicenseFile Remove="@(LicenseFile)" Condition="!Exists('%(FullPath)')" />
+      <ResolvedFileToPublish Include="@(LicenseFile)" RelativePath="licenses/%(LicenseFile.From)-%(Filename).txt" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

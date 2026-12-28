@@ -1,0 +1,2 @@
+Files in this folder, such as styles and scripts, are served to the window the form helper opened.
+Residents can open every file here, so never put staff-only or personal information in this folder.

@@ -1,0 +1,5 @@
+# Exact items that may appear in this public repository. RepoTests.cs reads this file.
+# To allow another one, add a line: kind | the exact item | why it is already public
+# Add public office addresses only, never one person's own address.
+email address | ta@wabashtownship79.in.gov | township assistance office, printed on the township's January 2025 checklist
+email address | trustee@wabashtownship79.in.gov | the trustee's office, printed on the township's January 2025 checklist

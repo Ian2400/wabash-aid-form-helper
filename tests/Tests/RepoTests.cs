@@ -6,7 +6,7 @@ namespace AidFormHelper.Tests;
 
 /// <summary>
 /// The code is public, and a mistake may be impossible to take back. These tests look through every
-/// tracked file and everything ever committed. They cannot see inside compressed files such as PDFs.
+/// tracked file and everything ever committed. README.md lists what they cannot catch.
 /// </summary>
 public class RepoTests
 {
@@ -20,18 +20,49 @@ public class RepoTests
         ("local path", new(@"(?i)(?<![\w.])/(mnt|cygdrive)/[a-z]/\w")),
         ("key", new(@"(?<![\w-])(sk-(proj-)?[A-Za-z0-9_]{24,}|sk_live_\w{20,}|AIza[\w-]{35}|xox[abposr]-[\w-]{10,}|ASIA[0-9A-Z]{16})")),
         ("SSN-shaped number", new(@"(?<![\d.-])(?!000)\d{3}\.\d{2}\.\d{4}(?![\d-]|\.\d)")),
-        ("email address", new(@"(?i)(?<![\w.%+-])(?!([\w.+-]+@users\.noreply\.github\.com|noreply@(github|anthropic)\.com)(?![\w.-]))[\w.%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}")),
+        ("email address", new(@"(?i)(?<![\w.%+-])[\w.%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}")),
         ("SSN-shaped number", new(@"(?<![\d-])(?!000)\d{3}([- ])\d{2}\1\d{4}(?![\d-])")),
     ];
 
     static readonly Regex KeptOut = new(
         @"(?i)^specs/|^docs/decisions/|(^|/)(calibration-draft\.md|go-live-record\.json|secrets\.json|\.env|[^/]+\.key)$");
 
-    /// <summary>Exact files that may hold an email address, because their authors put one there.</summary>
-    static readonly HashSet<string> MayHoldAuthorEmail = [];
+    /// <summary>
+    /// Matches that name no person and hold no secret. "Item" must fit the whole match, and "Before" the text ahead of it.
+    /// One more exact item, such as an office address, goes in public-items.txt instead.
+    /// </summary>
+    static readonly (string Kind, Regex Item, Regex Before)[] Harmless =
+    [
+        // Addresses that belong to no one: made for hiding real ones, or reserved for examples (RFC 2606).
+        ("email address", new(@"(?i)^([\w.+-]+@users\.noreply\.github\.com|noreply@(github|anthropic)\.com)$"), new("")),
+        ("email address", new(@"(?i)@([a-z0-9-]+\.)*(example\.(com|net|org)|[a-z0-9-]+\.(example|test|invalid))$"), new("")),
+        // Folders that are the same on every Windows computer.
+        ("local path", new(@"(?i)^[a-z]:[\\/]{1,2}(Windows|Program Files( \(x86\))?)[\\/]$"), new("")),
+        // A page called "home" in a web address or a link.
+        ("local path", new(@"(?i)^/home/\w$"), new(@"(?i)(https?://[^\s""'<>]*|\b(href|src|action)=\\?[""']?|\]\()$")),
+        // The name of an environment variable, which only says where a key is kept.
+        ("key", new(@"^.*[:=]\s*[""'][A-Z]+(_[A-Z]+)+[""']$"), new("")),
+    ];
+
+    static readonly HashSet<string> PublicItems = File.ReadLines(Path.Combine(FindRepository(), "tests", "Tests", "public-items.txt"))
+        .Where(line => line.Contains('|') && !line.StartsWith('#'))
+        .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
+        .Select(entry => $"{entry[0]}|{entry[1]}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    static IEnumerable<string> KindsIn(string text) =>
+        from rule in Forbidden
+        from match in rule.Pattern.Matches(text)
+        where !PublicItems.Contains($"{rule.Kind}|{match.Value}")
+        where !Harmless.Any(harmless => harmless.Kind == rule.Kind && harmless.Item.IsMatch(match.Value)
+            && harmless.Before.IsMatch(text[Math.Max(0, match.Index - 300)..match.Index]))
+        group match by rule.Kind into kind
+        select kind.Key;
 
     [Fact]
     public void Check16_PublicRepoClean() => Assert.Empty(Search(FindRepository()));
+
+    /// <summary>At the township's own address, but not one of its listed office addresses.</summary>
+    static readonly string Unlisted = "someone" + "@wabashtownship79.in.gov";
 
     public static TheoryData<string, string, string> Planted => new()
     {
@@ -43,7 +74,7 @@ public class RepoTests
         { "local path", "notes.txt", "\"C:" + @"\\Users\\someone\\file.txt""" },
         { "local path", "notes.txt", "/c/Us" + "ers/someone/file.txt" },
         { "local path", "notes.txt", "D:" + @"\Work\file.txt" },
-        { "email address", "notes.txt", "someone" + "@example.org" },
+        { "email address", "notes.txt", Unlisted },
         { "SSN-shaped number", "notes.txt", "123" + "-45-6789" },
         { "kept-out file", "specs/plan.md", "plan" },
         { "kept-out file", "docs/decisions/questions.md", "questions" },
@@ -58,6 +89,15 @@ public class RepoTests
         { "key", "notes.txt", "xo" + "xb-0000000000-madeup" },
         { "key", "notes.txt", "AS" + "IAMADEUPMADEUP0000" },
         { "SSN-shaped number", "notes.txt", "123" + ".45.6789" },
+        // Look-alikes of the harmless items that must still be caught.
+        { "email address", "notes.txt", "xta" + "@wabashtownship79.in.gov" },
+        { "email address", "notes.txt", "ta@wabashtownship79.in.gov, " + Unlisted },
+        { "email address", "notes.txt", "someone" + "@example.org.madeup.com" },
+        { "email address", "notes.txt", "noreply" + "@anthropic.com.madeup.com" },
+        { "local path", "notes.txt", "C:" + @"\Windows Backup\someone\file.txt" },
+        { "local path", "notes.txt", "see /ho" + "me/someone/file.txt" },
+        { "key", "notes.txt", "api_key = " + "\"MADEUP9KEY_MADEUP8\"" },
+        { "key", "notes.txt", "token = \"SOME_TOKEN\"; password = " + "\"madeupmadeup\"" },
     };
 
     [Theory]
@@ -80,13 +120,31 @@ public class RepoTests
         Assert.Contains(Search(repository.Folder), found => found.StartsWith($"{kind}: {file} (in history")); // after deletion
     }
 
+    [Theory]
+    [InlineData("Write to ta@wabashtownship79.in.gov or trustee@wabashtownship79.in.gov.")]
+    [InlineData("someone@example.org, someone@office.example.com, someone@township.test")]
+    [InlineData(@"C:\Windows\System32\spool\PRINTERS and ""C:\\Windows\\System32""")]
+    [InlineData(@"C:\Program Files\dotnet\dotnet.exe and C:\Program Files (x86)\Microsoft\Edge")]
+    [InlineData("C:/Program Files/dotnet/ and C:/Program Files (x86)/Microsoft/")]
+    [InlineData("var apiKey = \"ANTHROPIC_API_KEY\"; token: 'HELPER_ACCESS_TOKEN'")]
+    [InlineData("https://township.example/en//home/page <a href=\"/home/help\">Help</a> [Help](/home/help)")]
+    [InlineData("000-12-3456, 765-555-0100, 01-20-2026")]
+    public void Check16_PublicRepoClean_LetsOrdinaryTextPass(string text)
+    {
+        using var repository = new TemporaryRepository();
+        repository.Write("notes.txt", text);
+        repository.Git("add", "-A");
+        repository.Commit("first");
+        Assert.Empty(Search(repository.Folder));
+    }
+
     [Fact]
     public void Check16_PublicRepoClean_CatchesWindowsTextAndCommitDetails()
     {
         using var repository = new TemporaryRepository();
-        repository.Write("wide.txt", "someone" + "@example.org", Encoding.Unicode);
+        repository.Write("wide.txt", Unlisted, Encoding.Unicode);
         repository.Git("add", "-A");
-        repository.Commit("Reported by someone" + "@example.net");
+        repository.Commit("Reported by " + Unlisted);
 
         var found = Search(repository.Folder);
         Assert.Contains("email address: wide.txt", found);
@@ -99,7 +157,7 @@ public class RepoTests
     [InlineData("tag")]
     public void Check16_PublicRepoClean_CatchesAnItemInAName(string where)
     {
-        var item = "someone" + "@example.org";
+        var item = Unlisted;
         using var repository = new TemporaryRepository();
         repository.Write("fine.txt", "fine");
         repository.Git("add", "-A");
@@ -123,7 +181,7 @@ public class RepoTests
     public void Check16_PublicRepoClean_CatchesStagedTextLaterEditedAway()
     {
         using var repository = new TemporaryRepository();
-        repository.Write("notes.txt", "someone" + "@example.org");
+        repository.Write("notes.txt", Unlisted);
         repository.Git("add", "-A");
         repository.Write("notes.txt", "fine");
         Assert.NotEmpty(Search(repository.Folder));
@@ -150,15 +208,11 @@ public class RepoTests
     {
         var found = new List<string>();
 
-        void Look(byte[] content, string path, string place)
+        void Look(byte[] content, string place)
         {
             // Dropping zero bytes makes Windows' two-byte text readable as well.
             var text = Encoding.Latin1.GetString(content).Replace("\0", "");
-            foreach (var (kind, pattern) in Forbidden)
-            {
-                if (pattern.IsMatch(text) && !(kind == "email address" && MayHoldAuthorEmail.Contains(path)))
-                    found.Add($"{kind}: {place}");
-            }
+            found.AddRange(KindsIn(text).Select(kind => $"{kind}: {place}"));
         }
 
         if (Lines(Git(repository, null, "rev-parse", "--is-shallow-repository"))[0] != "false")
@@ -169,7 +223,7 @@ public class RepoTests
         {
             if (KeptOut.IsMatch(path)) found.Add($"kept-out file: {path}");
             var file = Path.Combine(repository, path);
-            if (File.Exists(file)) Look(File.ReadAllBytes(file), path, path);
+            if (File.Exists(file)) Look(File.ReadAllBytes(file), path);
         }
 
         var everPath = Lines(Git(repository, null, "-c", "core.quotepath=off", "log", "--all", "-m", "--root", "--name-only", "--format="));
@@ -178,12 +232,7 @@ public class RepoTests
         // Names are published too: files past and present, branches and tags.
         var refs = Lines(Git(repository, null, "for-each-ref", "--format=%(refname:short)"));
         foreach (var name in tracked.Concat(everPath).Concat(refs))
-        {
-            foreach (var (kind, pattern) in Forbidden)
-            {
-                if (pattern.IsMatch(name)) found.Add($"{kind}: the name of a file, branch or tag");
-            }
-        }
+            found.AddRange(KindsIn(name).Select(kind => $"{kind}: the name of a file, branch or tag"));
 
         // Every commit, tag and file version ever committed or staged: "id path", or just "id" for a commit.
         var names = Lines(Git(repository, null, "-c", "core.quotepath=off", "rev-list", "--all", "--indexed-objects", "--objects"))
@@ -195,8 +244,8 @@ public class RepoTests
             var header = Encoding.ASCII.GetString(all, at, endOfHeader - at).Split(' '); // id, type, size
             var content = all.AsSpan(endOfHeader + 1, int.Parse(header[2])).ToArray();
             at = endOfHeader + 1 + content.Length + 1;
-            if (header[1] == "blob") Look(content, names[header[0]], $"{names[header[0]]} (in history, {header[0][..8]})");
-            else if (header[1] != "tree") Look(content, "", $"{header[1]} {header[0][..8]}");
+            if (header[1] == "blob") Look(content, $"{names[header[0]]} (in history, {header[0][..8]})");
+            else if (header[1] != "tree") Look(content, $"{header[1]} {header[0][..8]}");
         }
         return found;
     }
