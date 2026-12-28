@@ -48,14 +48,14 @@ public class TownshipMaterialTests
     /// </summary>
     static readonly (string Page, string Words, string[] Passages)[] MayBeSent =
     [
-        ("checklist-2025-01", "F0F41B50C78F0BBB", []),
+        ("checklist-2025-01", "7AC1AD01DC1A2614", []),
         ("request-for-earnings-information", "EF90CB8CAD1176B7", []),
         ("shelter-verification-form", "90C9EFEFC0294DE9", []),
         ("standards-2026-1-definitions", "A58EE9AA23DF05C1",
             ["CHAPTER I", "SECTION I-1", "SECTION I-2", "I-2 APPLICATION PROCESS", "I-2 EQUITABLY", "I-2 INTERIM PERIOD", "I-2 NON-MONETARY",
              "I-2 TANF", "I-2 TEMPORARY", "I-2 VENDOR", "I-2 VERIFY", "I-2 VOUCHER", "I-2 WORKFARE"]),
-        ("standards-2026-2-office", "C0DCD87FE4DD73C0",
-            ["CHAPTER II", "SECTION II-1", "SECTION II-2", "SECTION II-3", "SECTION II-4", "SECTION II-5", "SECTION II-6", "SECTION II-7",
+        ("standards-2026-2-office", "97DC954406186C86",
+            ["CHAPTER II", "SECTION II-1", "SECTION II-2", "SECTION II-4", "SECTION II-5", "SECTION II-6", "SECTION II-7",
              "SECTION II-8", "SECTION II-9"]),
         ("standards-2026-3-applying", "1E368A488D5F5BF0",
             ["CHAPTER III", "SECTION III-1", "SECTION III-3", "SECTION III-5", "SECTION III-7", "SECTION III-11", "SECTION III-12"]),
@@ -97,6 +97,8 @@ public class TownshipMaterialTests
             Assert.Equal(lines, entry.Keys);
             Assert.All(lines[..8], line => Assert.NotEqual("", entry[line]));
             Assert.All(Material.PagesForClaude, page => Assert.DoesNotContain(entry["Starts with"], Words(page.Text)));
+            // Roles, never names, because the file is public.
+            Assert.Matches("^(The volunteer who builds the helper|The builder, to be careful|Trustee)", entry["Decided by"]);
         });
 
         var held = HeldPassages();
@@ -160,8 +162,13 @@ public class TownshipMaterialTests
             "Office hours", "Holidays", "Social Security numbers", "Accepted ID", "Work rules and who is excused", "Lump sums",
             "Late fees and past-due rent or mortgage", "Renting from a relative", "Fraud penalties", "How long a decision takes",
             "Heating and energy help", "Paying help back", "Emergency SNAP food help", "Filling in the form by hand",
-            "Who or what to list", "Emergencies", "When documents are collected",
+            "Who or what to list", "Emergencies", "When documents are collected", "Kinds of help there are", "Immigration",
         ], Material.ReferToStaff.Select(topic => topic.Topic));
+
+        // Asking why the form has a question is fine. Only a question about the person's own case goes to staff.
+        string[] ordinary = ["Why does it ask about citizenship?", "Is everyone in the household a U.S. citizen?", "Can you help with this question?"];
+        Assert.All(Material.ReferToStaff.SelectMany(topic => topic.Words), words => Assert.All(ordinary,
+            question => Assert.DoesNotContain(words, question, StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>
