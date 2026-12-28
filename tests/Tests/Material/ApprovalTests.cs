@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text;
 using AidFormHelper.Material;
 
@@ -146,7 +147,7 @@ public sealed class ApprovalTests : IDisposable
         Assert.IsType<MaterialState.Approved>(Load(today: ReviewBy).State);
         Assert.Equal(new MaterialState.PastReviewDate(ReviewBy), Load(today: ReviewBy.AddDays(1)).State);
         Assert.NotNull(Load(today: ReviewBy.AddDays(1)).ExplanationFor("name")); // unchanged ones still work
-        // Turning the clock back does not bring an approval back.
+        // A clock set back to before the approval is noticed. One set back to a day after it is not: that is a known limit.
         Assert.NotEmpty(Changes(Load(today: Today.AddDays(-1))));
 
         // Changed as well as late: the change is what has to be dealt with first.
@@ -165,6 +166,7 @@ public sealed class ApprovalTests : IDisposable
         { "no reader", "person who read" },
         { "practice", "practice" },
         { "no approver", "person approving" },
+        { "a date 13 months and a day ahead", "at most 13 months" },
         { "a date of today", "review-by" },
     };
 
@@ -186,7 +188,7 @@ public sealed class ApprovalTests : IDisposable
                 _ => good,
             },
             approver: bad == "no approver" ? " " : "Made-up Approver",
-            reviewBy: bad == "a date of today" ? Today : ReviewBy));
+            reviewBy: bad == "a date of today" ? Today : bad.Contains("13") ? Today.AddMonths(13).AddDays(1) : ReviewBy));
 
         Assert.Contains(reason, Assert.Single(refused.Reasons));
         Assert.NotEmpty(Changes(Load()));
@@ -241,13 +243,46 @@ public sealed class ApprovalTests : IDisposable
         }
     }
 
-    [Fact]
-    public void Check19_AFileThatCannotBeReadIsNeverApproved()
+    [Theory]
+    [InlineData("documents/rules.txt")]
+    [InlineData("versions.txt")]
+    [InlineData(MaterialStore.ApprovalFile)]
+    public void Check19_AFileThatStaysInUseIsNotApprovedAndNotCalledDamaged(string path)
     {
         Approve();
-        using var held = new FileStream(At("documents/rules.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
-        Assert.Contains("Cannot be read: documents/rules.txt", Changes(Load()));
-        Assert.Throws<ApprovalRefusedException>(() => Approve(GoodReport()));
+        using (new FileStream(At(path), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var reason = Assert.Single(Changes(Load()));
+            Assert.Contains("Try again", reason);
+            Assert.DoesNotContain("damaged", reason);
+            Assert.Contains("ry again", Assert.Throws<ApprovalRefusedException>(() => Approve(GoodReport())).Message);
+        }
+        Assert.IsType<MaterialState.Approved>(Load().State);
+    }
+
+    [Fact]
+    public void Check19_AFileInUseForAMomentIsWaitedFor()
+    {
+        Approve();
+        var held = new FileStream(At("documents/rules.txt"), FileMode.Open, FileAccess.Read, FileShare.None);
+        using var letGo = new Timer(_ => held.Dispose(), null, 200, Timeout.Infinite);
+        Assert.IsType<MaterialState.Approved>(Load().State);
+    }
+
+    [Fact]
+    public void Check19_AnApprovalThatCannotBeSavedIsRefusedAndTheLastOneStays()
+    {
+        Approve();
+        var record = At(MaterialStore.ApprovalFile);
+        var before = File.ReadAllText(record);
+        File.SetAttributes(record, FileAttributes.ReadOnly);
+
+        Assert.Contains("could not be saved", Assert.Throws<ApprovalRefusedException>(() => Approve(approver: "Someone Else")).Message);
+        Assert.Contains("could not be saved", Assert.Throws<ApprovalRefusedException>(
+            () => MaterialStore.Redate(folder, Settings, "Someone Else", ReviewBy, practice: false, Today)).Message);
+
+        Assert.Equal(before, File.ReadAllText(record));
+        Assert.IsType<MaterialState.Approved>(Load().State);
     }
 
     [Fact]
@@ -266,6 +301,11 @@ public sealed class ApprovalTests : IDisposable
             good.Replace(changed, new string('0', 64)),
             good.Replace("model-a", "model-b"),
             good.Replace("\"Practice\": false", "\"Practice\": true"),
+            good.Replace("2030-12-31", "2031-07-02"), // more than 13 months after the approval
+            good.Replace("2030-12-31", "9999-12-31"),
+            good.Replace("2030-06-01", "9999-12-30"),
+            good.Replace("\"NewDates\": []", "\"NewDates\": [null]"),
+            good.Replace("\"NewDates\": []", "\"NewDates\": [{\"ApproverName\":\"A\",\"SignedOn\":\"2030-05-01\",\"ReviewBy\":\"2030-12-31\"}]"),
         })
         {
             Assert.NotEqual(good, bad);
@@ -290,17 +330,19 @@ public sealed class ApprovalTests : IDisposable
         Assert.NotEmpty(Changes(Load()));
     }
 
-    [Fact]
-    public void Check19_PracticeLeavesARealApprovalAlone()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // no practice record yet, so the real one is what practice starts from
+    public void Check19_PracticeLeavesARealApprovalAlone(bool approvedInPracticeToo)
     {
         Approve();
         var real = File.ReadAllText(At(MaterialStore.ApprovalFile));
-        Approve(GoodReport() with { Practice = true }, practice: true);
-        MaterialStore.Redate(folder, Settings, "Someone", ReviewBy.AddYears(1), practice: true, Today);
+        if (approvedInPracticeToo) Approve(GoodReport() with { Practice = true }, practice: true);
+        MaterialStore.Redate(folder, Settings, "Someone", Today.AddMonths(13), practice: true, Today);
 
         Assert.Equal(real, File.ReadAllText(At(MaterialStore.ApprovalFile)));
         Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
-        Assert.Equal(new MaterialState.Approved(ReviewBy.AddYears(1)), Load(practice: true).State);
+        Assert.Equal(new MaterialState.Approved(Today.AddMonths(13)), Load(practice: true).State);
     }
 
     [Fact]
@@ -344,7 +386,15 @@ public sealed class ApprovalTests : IDisposable
 
         Assert.Throws<ApprovalRefusedException>(() => Redate(Today)); // never approved
         Approve();
+        var approved = File.ReadAllText(At(MaterialStore.ApprovalFile));
+        Assert.Throws<ApprovalRefusedException>(() => Redate(ReviewBy.AddMonths(-2))); // later would be over 13 months ahead
         Redate(ReviewBy.AddDays(5));
+
+        // The day of the tests and the first signature stay, with the new date beside them.
+        var record = File.ReadAllText(At(MaterialStore.ApprovalFile));
+        Assert.Equal(approved[..approved.IndexOf("\"NewDates\"")], record[..record.IndexOf("\"NewDates\"")]);
+        Assert.Contains("\"SignedOn\": \"2031-01-05\"", record);
+        Assert.NotEmpty(Changes(Load(today: ReviewBy.AddDays(4)))); // a clock set back past the new signature
         Assert.Equal(new MaterialState.Approved(later), Load(today: ReviewBy.AddDays(5)).State);
 
         File.AppendAllText(At("documents/rules.txt"), ".");
@@ -373,21 +423,9 @@ public sealed class ApprovalTests : IDisposable
     }
 
     [Fact]
-    public void Check19_APracticeNewDateNeverChangesTheRealApproval()
-    {
-        Approve(); // no practice record yet, so the real one is what practice starts from
-        var real = File.ReadAllText(At(MaterialStore.ApprovalFile));
-
-        MaterialStore.Redate(folder, Settings, "Someone", ReviewBy.AddYears(1), practice: true, Today);
-
-        Assert.Equal(real, File.ReadAllText(At(MaterialStore.ApprovalFile)));
-        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
-    }
-
-    [Fact]
     public void Check19_PracticeUsesTheRecordThatFitsTheFilesAndReportsADamagedOne()
     {
-        Approve(GoodReport() with { Practice = true }, practice: true, reviewBy: ReviewBy.AddYears(1));
+        Approve(GoodReport() with { Practice = true }, practice: true, reviewBy: Today.AddMonths(13));
         File.AppendAllText(At("documents/rules.txt"), ".");
         Approve();
 
@@ -455,29 +493,124 @@ public sealed class ApprovalTests : IDisposable
     }
 
     [Theory]
-    [InlineData("caf\u00e9.txt", "cafe\u0301.txt")] // one accented letter, written two ways
-    [InlineData("name.txt", "na\u00adme.txt")] // with a soft hyphen, which cannot be seen
-    public void Check19_AnAcceptedApprovalCountsEvenWithLookalikeFileNames(string one, string other)
+    [InlineData("explanations/caf\u00e9.txt")]
+    [InlineData("explanations/na\u00adme.txt")] // with a soft hyphen, which cannot be seen
+    [InlineData("explanations/n\u0430me.txt")] // with a Cyrillic a
+    [InlineData("explanations/my name.txt")]
+    [InlineData("explanations/old papers/name.txt")]
+    public void Check19_ANameThatCouldPassForAnotherIsRefused(string path)
     {
-        File.WriteAllText(At("explanations/" + one), "One.\n");
-        File.WriteAllText(At("explanations/" + other), "Two.\n");
-
-        Approve();
-
-        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+        Directory.CreateDirectory(Path.GetDirectoryName(At(path))!);
+        File.WriteAllText(At(path), "One.\n");
+        Assert.Contains(Changes(Load()), change => change.Contains("Rename") && change.Contains(path));
+        Assert.Contains(Assert.Throws<ApprovalRefusedException>(() => Approve()).Reasons, reason => reason.Contains(path));
     }
+
+    [Fact]
+    public void Check19_NamesThatDifferOnlyInCapitalsAreRefused()
+    {
+        // Windows rarely allows two such files, so this asks the rule itself.
+        Assert.Contains("capital", Assert.Single(MaterialStore.NameProblems(["notices/a.txt", "notices/b.txt", "Notices/A.txt"])));
+        Assert.Empty(MaterialStore.NameProblems(["notices/a.txt", "documents/a.txt", "A-1_b.txt"]));
+    }
+
+    [Theory]
+    [InlineData("documents/more")]
+    [InlineData("notices")]
+    [InlineData("")]
+    public void Check19_LinksAreRefusedAndNotFollowed(string path)
+    {
+        Approve();
+        var elsewhere = Directory.CreateTempSubdirectory("material-elsewhere-").FullName;
+        var link = path == "" ? folder + "-link" : At(path);
+        try
+        {
+            File.WriteAllText(Path.Combine(elsewhere, "opening.txt"), "This is a computer.\n");
+            if (path == "notices") Directory.Delete(link, recursive: true);
+            Junction(link, path == "" ? folder : elsewhere);
+
+            var material = MaterialStore.Load(path == "" ? link : folder, Settings, false, Today);
+
+            Assert.Contains(Changes(material), change => change.Contains("not followed"));
+            Assert.DoesNotContain(material.Files, file => file.Path.StartsWith(path + "/") || path == "");
+        }
+        finally
+        {
+            Directory.Delete(link); // the link only
+            Directory.Delete(elsewhere, recursive: true);
+        }
+    }
+
+    /// <summary>A junction needs no special rights, unlike other links.</summary>
+    static void Junction(string link, string target)
+    {
+        using var made = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { RedirectStandardOutput = true })!;
+        made.StandardOutput.ReadToEnd();
+        made.WaitForExit();
+        Assert.Equal(0, made.ExitCode);
+    }
+
+    [Fact]
+    public void Check19_AFileNamedNotSentCannotBeMarkedYes()
+    {
+        File.WriteAllText(At("documents/table-Not-Sent.txt"), "Send to Claude: yes\n\nText.\n");
+        File.AppendAllText(At("versions.txt"), "table-Not-Sent.txt | Made-up page | 1 | 2030-01-02 | nowhere\n");
+        Assert.DoesNotContain(Load().PagesForClaude, page => page.Path.Contains("table"));
+        Assert.Contains(Changes(Load()), change => change.Contains("never be marked"));
+        Assert.Contains("never be marked", Assert.Single(Assert.Throws<ApprovalRefusedException>(() => Approve()).Reasons));
+    }
+
+    [Fact]
+    public void Check19_NotesInTheHeldBackLogNeedNoNewTestsButMovingAPassageDoes()
+    {
+        File.WriteAllText(At(MaterialStore.HeldBackFile), "Feedback:\n");
+        Approve();
+        File.WriteAllText(At(MaterialStore.HeldBackFile), "Feedback: staff would like this one\n");
+        Assert.IsType<MaterialState.Approved>(Load().State);
+        Assert.DoesNotContain(Load().Files, file => file.Path.Contains("held-back"));
+
+        File.WriteAllText(At("documents/table.txt"), "Send to Claude: no\n\nNothing left.\n");
+        File.AppendAllText(At("documents/rules.txt"), "Made-up limit: 12 beans\n");
+        Assert.Equal(["Changed: documents/rules.txt", "Changed: documents/table.txt"], Changes(Load()));
+        Assert.Equal(73, Load().MinimumAnswersToRead);
+    }
+
+    static bool CanChange(string folder) =>
+        (bool)typeof(Helper).GetMethod("CanChange", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [folder])!;
 
     [Fact]
     public void Check19_ASecondHelperStartingDoesNotTurnQuestionsOff()
     {
         Approve();
         // What Helper.CanChange holds for a moment while it starts: a trial file, and each file opened for writing.
-        using var trial = new FileStream(At("documents/.access-check-made-up"), FileMode.CreateNew, FileAccess.ReadWrite,
-            FileShare.None, 1, FileOptions.DeleteOnClose);
-        using var opened = new FileStream(At("documents/rules.txt"), FileMode.Open, FileAccess.Write,
-            FileShare.ReadWrite | FileShare.Delete);
+        using (new FileStream(At($"documents/.access-check-{Guid.NewGuid():N}"), FileMode.CreateNew, FileAccess.ReadWrite,
+            FileShare.None, 1, FileOptions.DeleteOnClose))
+        using (new FileStream(At("documents/rules.txt"), FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+            Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
 
-        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+        // Only that exact pattern is ignored.
+        File.WriteAllText(At("documents/.access-check-made-up"), "Text.");
+        Assert.Contains("New: documents/.access-check-made-up", Changes(Load()));
+    }
+
+    [Fact]
+    public async Task Check19_LoadingAndAStartingHelperNeverGetInEachOthersWay()
+    {
+        Approve();
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        var starting = Task.Run(() =>
+        {
+            var tries = 0;
+            for (; !stop.IsCancellationRequested; tries++) Assert.True(CanChange(folder), "staff were taken for residents");
+            return tries;
+        }, TestContext.Current.CancellationToken);
+        var loads = 0;
+        for (; !stop.IsCancellationRequested; loads++)
+        {
+            Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+            if (loads % 10 == 0) MaterialStore.Redate(folder, Settings, "Made-up Approver", ReviewBy, practice: false, Today);
+        }
+        Assert.True(await starting > 10 && loads > 10);
     }
 
     [Fact]

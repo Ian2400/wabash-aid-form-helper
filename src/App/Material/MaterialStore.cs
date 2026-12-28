@@ -1,24 +1,58 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AidFormHelper.Material;
 
 /// <summary>
 /// Reads the approved material and records the trustee's approval of it.
 /// Anything missing, changed, damaged or out of date is never "approved".
+/// Two limits: the approval record is not signed, so anyone who can change the material folder could write one,
+/// and dates come from this computer's clock. A clock set back to a day before the approval is noticed.
+/// One set back to a later day is not, and then a passed review date looks as if it were still to come.
 /// </summary>
-public static class MaterialStore
+public static partial class MaterialStore
 {
     // Practice has its own file, so a practice approval can neither pass for a real one nor replace it.
-    // Neither file is material, so neither counts in the fingerprint.
     internal const string ApprovalFile = "approval.json";
     internal const string PracticeApprovalFile = "approval-practice.json";
 
+    /// <summary>
+    /// The staff log of what is kept from Claude, and why. The program never reads it, so a note about feedback needs no
+    /// new tests. Moving a passage to a page Claude may see changes both pages, and that does.
+    /// </summary>
+    internal const string HeldBackFile = "held-back.txt";
+
+    /// <summary>Not material, so they do not count in the fingerprint and are never in Files.</summary>
+    static readonly string[] NotMaterial = [ApprovalFile, PracticeApprovalFile, HeldBackFile];
+
     const string VersionsFile = "versions.txt";
     const string ReferFile = "refer-to-staff.txt";
+    const string NotSent = "-not-sent";
     const string DocumentsFolder = "documents/", ExplanationsFolder = "explanations/", NoticesFolder = "notices/";
+
+    /// <summary>Standards are reviewed every year. The extra month leaves time to do it.</summary>
+    internal const int LongestReviewInMonths = 13;
+
+    /// <summary>
+    /// How long one load or approval waits, in all, for files another program is using. A starting helper opens
+    /// every file for a moment, to see whether this Windows account may change it.
+    /// </summary>
+    static readonly TimeSpan Patience = TimeSpan.FromSeconds(0.5);
+
+    /// <summary>The same for a record that makes no sense. Writing one takes a moment at most, so longer means damage.</summary>
+    static readonly TimeSpan PatienceWithRecord = TimeSpan.FromSeconds(0.15);
+
+    /// <summary>The trial file that check makes, which is gone as soon as it is closed. Only this exact pattern is ignored.</summary>
+    [GeneratedRegex(@"^\.access-check-[0-9a-f]{32}\z")]
+    private static partial Regex AccessCheckFile();
+
+    /// <summary>Letters that look alike, or cannot be seen, could make one file pass for another.</summary>
+    [GeneratedRegex(@"^[A-Za-z0-9._-]+\z")]
+    private static partial Regex PlainName();
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, RespectNullableAnnotations = true };
 
@@ -28,17 +62,39 @@ public static class MaterialStore
         public required string Fingerprint { get; init; }
         public required AskSettings Settings { get; init; }
         /// <summary>Each file's path and the fingerprint of its content.</summary>
-        public required SortedDictionary<string, string> Files { get; init; }
+        public required Dictionary<string, string> Files { get; init; }
         public required string ApproverName { get; init; }
         public required string ReaderName { get; init; }
+        /// <summary>The day it was approved after the tests. A new date later does not change this.</summary>
         public required DateOnly ApprovedOn { get; init; }
         public required DateOnly ReviewBy { get; init; }
         public required bool Practice { get; init; }
+        /// <summary>New dates given since, oldest first, with no new tests.</summary>
+        public required List<NewDate> NewDates { get; init; }
+
+        public DateOnly LastSignedOn() => NewDates.Count > 0 ? NewDates[^1].SignedOn : ApprovedOn;
+        public DateOnly CurrentReviewBy() => NewDates.Count > 0 ? NewDates[^1].ReviewBy : ReviewBy;
+
+        /// <summary>False if a name is missing, the days are out of order, or a review date is too far off.</summary>
+        public bool IsInOrder()
+        {
+            var last = DateOnly.MinValue;
+            foreach (var signed in NewDates.Prepend(new NewDate(ApproverName, ApprovedOn, ReviewBy)))
+            {
+                if (signed is null || string.IsNullOrWhiteSpace(signed.ApproverName) || signed.SignedOn < last
+                    || signed.ReviewBy <= signed.SignedOn || IsTooFar(signed.ReviewBy, signed.SignedOn)) return false;
+                last = signed.SignedOn;
+            }
+            return !string.IsNullOrWhiteSpace(ReaderName);
+        }
     }
 
+    sealed record NewDate(string ApproverName, DateOnly SignedOn, DateOnly ReviewBy);
+
     /// <summary>The folder read once, so what is checked, shown and approved is the same thing.</summary>
+    /// <param name="IsInUse">Something could not be read, so Problems says only that. The rest cannot be judged.</param>
     sealed record Snapshot(
-        SortedDictionary<string, string> Hashes, string Fingerprint, List<string> Problems,
+        SortedDictionary<string, string> Hashes, string Fingerprint, List<string> Problems, bool IsInUse,
         List<MaterialFile> Files, List<ReferTopic> Topics);
 
     /// <param name="practice">Only practice may use a practice approval. Leave it false for real residents.</param>
@@ -47,16 +103,16 @@ public static class MaterialStore
 
     internal static MaterialSet Load(string folder, AskSettings settings, bool practice, DateOnly today)
     {
-        var now = Read(folder, settings);
-        var approval = FindApproval(folder, now, practice, out var damaged);
-        var changes = Changes(now, settings, approval, today);
-        if (damaged) changes.Insert(0, "The record of the last approval is damaged, so it does not count.");
+        var waiting = Stopwatch.StartNew();
+        var now = Read(folder, settings, waiting);
+        var approval = FindApproval(folder, now, practice, waiting, out var trouble);
+        var changes = Changes(now, settings, approval, trouble, today);
 
         return new MaterialSet
         {
             State = changes.Count > 0 ? new MaterialState.Pending(changes)
-                : today > approval!.ReviewBy ? new MaterialState.PastReviewDate(approval.ReviewBy)
-                : new MaterialState.Approved(approval.ReviewBy),
+                : today > approval!.CurrentReviewBy() ? new MaterialState.PastReviewDate(approval.CurrentReviewBy())
+                : new MaterialState.Approved(approval.CurrentReviewBy()),
             Fingerprint = now.Fingerprint,
             PracticeOnly = approval?.Practice ?? false,
             MinimumAnswersToRead = MinimumAnswersToRead(now, settings, approval),
@@ -77,8 +133,10 @@ public static class MaterialStore
     internal static void Approve(string folder, AskSettings settings, TestReport report, string approverName, DateOnly reviewBy,
         bool practice, DateOnly today)
     {
-        var now = Read(folder, settings);
-        var minimum = MinimumAnswersToRead(now, settings, FindApproval(folder, now, practice, out _));
+        var waiting = Stopwatch.StartNew();
+        var now = Read(folder, settings, waiting);
+        if (now.IsInUse) throw new ApprovalRefusedException(now.Problems);
+        var minimum = MinimumAnswersToRead(now, settings, FindApproval(folder, now, practice, waiting, out _));
 
         var reasons = new List<string>(now.Problems);
         if (report.Practice && !practice) reasons.Add("The test report is from practice.");
@@ -95,30 +153,36 @@ public static class MaterialStore
         {
             Fingerprint = now.Fingerprint,
             Settings = settings,
-            Files = now.Hashes,
+            Files = new(now.Hashes, StringComparer.Ordinal),
             ApproverName = approverName.Trim(),
             ReaderName = report.ReaderName.Trim(),
             ApprovedOn = today,
             ReviewBy = reviewBy,
             Practice = practice,
-        });
+            NewDates = [],
+        }, waiting);
     }
 
-    /// <summary>Gives approved material that has not changed a new review date. That needs no new tests.</summary>
+    /// <summary>
+    /// Gives approved material that has not changed a new review date. That needs no new tests.
+    /// The record keeps the day of the original approval and adds the new date beside it.
+    /// </summary>
     /// <exception cref="ApprovalRefusedException">Something changed, or it was never approved.</exception>
     public static void Redate(string folder, AskSettings settings, string approverName, DateOnly reviewBy, bool practice = false) =>
         Redate(folder, settings, approverName, reviewBy, practice, Today());
 
     internal static void Redate(string folder, AskSettings settings, string approverName, DateOnly reviewBy, bool practice, DateOnly today)
     {
-        var now = Read(folder, settings);
-        var approval = FindApproval(folder, now, practice, out _);
-        var reasons = Changes(now, settings, approval, today);
+        var waiting = Stopwatch.StartNew();
+        var now = Read(folder, settings, waiting);
+        var approval = FindApproval(folder, now, practice, waiting, out var trouble);
+        var reasons = Changes(now, settings, approval, trouble, today);
         AddSignatureProblems(reasons, approverName, reviewBy, today);
         if (reasons.Count > 0) throw new ApprovalRefusedException(reasons);
 
         // In practice this leaves a real approval alone and writes a practice one.
-        Write(folder, approval! with { ApproverName = approverName.Trim(), ApprovedOn = today, ReviewBy = reviewBy, Practice = practice });
+        NewDate added = new(approverName.Trim(), today, reviewBy);
+        Write(folder, approval! with { NewDates = [.. approval.NewDates, added], Practice = practice }, waiting);
     }
 
     static DateOnly Today() => DateOnly.FromDateTime(DateTime.Now);
@@ -127,21 +191,28 @@ public static class MaterialStore
     {
         if (string.IsNullOrWhiteSpace(approverName)) reasons.Add("The name of the person approving is missing.");
         if (reviewBy <= today) reasons.Add("The review-by date has to be after today.");
+        if (IsTooFar(reviewBy, today)) reasons.Add($"The review-by date can be at most {LongestReviewInMonths} months ahead. Check the year.");
     }
+
+    static bool IsTooFar(DateOnly reviewBy, DateOnly signedOn) =>
+        signedOn <= DateOnly.MaxValue.AddMonths(-LongestReviewInMonths) && reviewBy > signedOn.AddMonths(LongestReviewInMonths);
 
     // ---- What changed
 
     /// <summary>Empty only if there is an approval for exactly this and nothing is wrong with the files.</summary>
-    static List<string> Changes(Snapshot now, AskSettings settings, Approval? approval, DateOnly today)
+    static List<string> Changes(Snapshot now, AskSettings settings, Approval? approval, string? trouble, DateOnly today)
     {
         var changes = new List<string>(now.Problems);
+        if (trouble is not null) changes.Insert(0, trouble);
+        if (now.IsInUse) return changes;
         if (approval is null)
         {
-            changes.Add("This material has not been approved.");
+            if (trouble is null) changes.Add("This material has not been approved.");
             return changes;
         }
 
-        if (today < approval.ApprovedOn) changes.Add("This computer's date is earlier than the approval. Check the date.");
+        // Only a clock set back past the last signature shows. See the limits at the top.
+        if (today < approval.LastSignedOn()) changes.Add("This computer's date is earlier than the approval. Check the date.");
         changes.AddRange(ChangedSettings(settings, approval.Settings));
         foreach (var path in ChangedFiles(now, approval))
             changes.Add((approval.Files.ContainsKey(path), now.Hashes.ContainsKey(path)) switch
@@ -164,7 +235,7 @@ public static class MaterialStore
     }
 
     static IEnumerable<string> ChangedFiles(Snapshot now, Approval approval) =>
-        now.Hashes.Keys.Union(approval.Files.Keys).Order(StringComparer.Ordinal).Where(path => !IsUnchanged(path, now, approval));
+        now.Hashes.Keys.Union(approval.Files.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal).Where(path => !IsUnchanged(path, now, approval));
 
     static bool IsUnchanged(string path, Snapshot now, Approval? approval) =>
         now.Hashes.TryGetValue(path, out var current) && approval is not null
@@ -173,7 +244,7 @@ public static class MaterialStore
     static int MinimumAnswersToRead(Snapshot now, AskSettings settings, Approval? approval)
     {
         const int afterBigChanges = 73, afterSmallEdits = 45;
-        if (approval is null || ChangedSettings(settings, approval.Settings).Any()) return afterBigChanges;
+        if (now.IsInUse || approval is null || ChangedSettings(settings, approval.Settings).Any()) return afterBigChanges;
 
         var changed = ChangedFiles(now, approval).ToList();
         return changed.Count > 0 && changed.All(path =>
@@ -184,53 +255,134 @@ public static class MaterialStore
     // ---- The approval record
 
     /// <summary>In practice, a practice approval or a real one will do: the one that fits the files, then the later review date.</summary>
-    static Approval? FindApproval(string folder, Snapshot now, bool practice, out bool damaged)
+    /// <param name="trouble">Why a record that is there does not count.</param>
+    static Approval? FindApproval(string folder, Snapshot now, bool practice, Stopwatch waiting, out string? trouble)
     {
-        var real = ReadApproval(folder, practice: false, out damaged);
+        var real = ReadApproval(folder, practice: false, waiting, out trouble);
         if (!practice) return real;
-        var forPractice = ReadApproval(folder, practice: true, out var practiceDamaged);
-        damaged = practiceDamaged || (damaged && forPractice is null);
+        var forPractice = ReadApproval(folder, practice: true, waiting, out var practiceTrouble);
+        trouble = practiceTrouble ?? (forPractice is null ? trouble : null);
         return new[] { forPractice, real }.OfType<Approval>()
             .OrderByDescending(approval => approval.Fingerprint == now.Fingerprint)
-            .ThenByDescending(approval => approval.ReviewBy)
+            .ThenByDescending(approval => approval.CurrentReviewBy())
             .FirstOrDefault();
     }
 
-    static Approval? ReadApproval(string folder, bool practice, out bool damaged)
+    static Approval? ReadApproval(string folder, bool practice, Stopwatch waiting, out string? trouble)
     {
-        damaged = false;
+        trouble = null;
         var file = Path.Combine(folder, practice ? PracticeApprovalFile : ApprovalFile);
         if (!Path.Exists(file)) return null;
-        try
+        while (true)
         {
-            var approval = JsonSerializer.Deserialize<Approval>(File.ReadAllText(file), Json);
-            // A practice record renamed to look real still says it is practice.
-            if (approval is not null
-                && approval.Practice == practice
-                && approval.Fingerprint == FingerprintOf(approval.Files, approval.Settings)
-                && !string.IsNullOrWhiteSpace(approval.ApproverName))
-                return approval;
+            if (!TryRead(file, waiting, out var content))
+            {
+                trouble = "The record of the last approval could not be read. Another program may be using it. Try again.";
+                return null;
+            }
+
+            try
+            {
+                var approval = JsonSerializer.Deserialize<Approval>(content, Json);
+                // A practice record renamed to look real still says it is practice.
+                if (approval is not null
+                    && approval.Practice == practice
+                    && approval.Fingerprint == FingerprintOf(approval.Files, approval.Settings)
+                    && approval.IsInOrder())
+                    return approval;
+                break;
+            }
+            catch (JsonException)
+            {
+                // Someone may be approving right now, with the record half written, so look again.
+                if (!WaitALittle(waiting, PatienceWithRecord)) break;
+            }
         }
-        catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            // Falls through: a record nobody can read approves nothing.
-        }
-        damaged = true;
+        trouble = "The record of the last approval is damaged, so it does not count.";
         return null;
     }
 
-    static void Write(string folder, Approval approval) =>
-        File.WriteAllText(
-            Path.Combine(folder, approval.Practice ? PracticeApprovalFile : ApprovalFile),
-            JsonSerializer.Serialize(approval, Json));
+    /// <summary>
+    /// Writes the record in place. A new file moved here from elsewhere would keep the access rights of the place it came
+    /// from, and the residents' Windows account might then not be able to read it.
+    /// </summary>
+    static void Write(string folder, Approval approval, Stopwatch waiting)
+    {
+        var path = Path.Combine(folder, approval.Practice ? PracticeApprovalFile : ApprovalFile);
+        var content = JsonSerializer.SerializeToUtf8Bytes(approval, Json);
+        while (true)
+        {
+            try
+            {
+                using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, SharedWithAll);
+                var before = new byte[file.Length];
+                file.ReadExactly(before);
+                try
+                {
+                    Replace(file, content);
+                }
+                catch (IOException)
+                {
+                    Replace(file, before); // for example a full disk: keep the last approval if at all possible
+                    throw;
+                }
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                if (error is IOException && WaitALittle(waiting)) continue;
+                throw new ApprovalRefusedException(["The approval could not be saved. Close other programs that use the material folder, check that you may change it, and try again."]);
+            }
+        }
+    }
+
+    static void Replace(FileStream file, byte[] content)
+    {
+        file.Position = 0;
+        file.Write(content);
+        file.SetLength(content.Length);
+        file.Flush(flushToDisk: true);
+    }
 
     // ---- Reading the folder
 
-    static Snapshot Read(string folder, AskSettings settings)
+    /// <summary>Keeps nobody out. A starting helper that could not open a file would take staff for residents.</summary>
+    const FileShare SharedWithAll = FileShare.ReadWrite | FileShare.Delete;
+
+    /// <summary>False if the file still cannot be read when the patience for this load has run out.</summary>
+    static bool TryRead(string path, Stopwatch waiting, out byte[] content)
+    {
+        while (true)
+        {
+            try
+            {
+                using var file = new FileStream(path, FileMode.Open, FileAccess.Read, SharedWithAll);
+                using var copy = new MemoryStream();
+                file.CopyTo(copy);
+                content = copy.ToArray();
+                return true;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                if (error is IOException && WaitALittle(waiting)) continue;
+                content = [];
+                return false;
+            }
+        }
+    }
+
+    static bool WaitALittle(Stopwatch waiting, TimeSpan? limit = null)
+    {
+        if (waiting.Elapsed > (limit ?? Patience)) return false;
+        Thread.Sleep(30);
+        return true;
+    }
+
+    static Snapshot Read(string folder, AskSettings settings, Stopwatch waiting)
     {
         var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var texts = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        var problems = new List<string>();
+        var (problems, inUse) = (new List<string>(), new List<string>());
 
         if (string.IsNullOrWhiteSpace(settings.AnswerModel)) problems.Add("The model that answers is not set.");
         if (string.IsNullOrWhiteSpace(settings.ReviewerModel)) problems.Add("The model that reviews is not set.");
@@ -238,14 +390,17 @@ public static class MaterialStore
 
         try
         {
-            // Hidden files count too, and a folder that cannot be opened is an error rather than a gap.
-            var everything = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = 0 };
-            foreach (var file in Directory.EnumerateFiles(folder, "*", everything))
+            foreach (var (path, file, isLink) in FilesIn(new DirectoryInfo(folder), ""))
             {
-                var path = Path.GetRelativePath(folder, file).Replace('\\', '/');
-                if (path.Equals(ApprovalFile, StringComparison.OrdinalIgnoreCase)
-                    || path.Equals(PracticeApprovalFile, StringComparison.OrdinalIgnoreCase)) continue;
-                ReadFile(file, path, hashes, texts, problems);
+                if (isLink)
+                {
+                    hashes[path] = "link";
+                    problems.Add($"A link to somewhere else, which was not followed. Put the real one here: {(path == "" ? "the material folder" : path)}");
+                }
+                else if (!NotMaterial.Contains(path, StringComparer.OrdinalIgnoreCase))
+                {
+                    ReadFile(file, path, waiting, hashes, texts, problems, inUse);
+                }
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
@@ -253,6 +408,7 @@ public static class MaterialStore
             problems.Add("The material folder is missing or cannot be read.");
         }
 
+        problems.AddRange(NameProblems(hashes.Keys));
         foreach (var needed in new[] { DocumentsFolder, ExplanationsFolder, NoticesFolder })
             if (!hashes.Keys.Any(path => path.StartsWith(needed, StringComparison.Ordinal))) problems.Add($"Missing: {needed} has no files.");
 
@@ -262,21 +418,59 @@ public static class MaterialStore
             ? ReadDocument(entry.Key, entry.Value, infos, problems)
             : new MaterialFile(entry.Key, entry.Value, SendToClaude: false, UnchangedSinceApproval: false, Info: null)).ToList();
 
-        return new Snapshot(hashes, FingerprintOf(hashes, settings), problems, files, topics);
+        return new Snapshot(hashes, FingerprintOf(hashes, settings), inUse.Count > 0 ? inUse : problems, inUse.Count > 0, files, topics);
     }
 
-    static void ReadFile(string file, string path,
-        SortedDictionary<string, string> hashes, SortedDictionary<string, string> texts, List<string> problems)
+    /// <summary>
+    /// Every file, hidden ones too, and every link, which is named but never followed. A folder that cannot be opened is
+    /// an error rather than a gap.
+    /// </summary>
+    static IEnumerable<(string Path, string File, bool IsLink)> FilesIn(DirectoryInfo folder, string path)
     {
-        byte[] content;
-        try
+        if (IsLink(folder))
         {
-            content = File.ReadAllBytes(file);
+            yield return (path, folder.FullName, true);
+            yield break;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+
+        var everything = new EnumerationOptions { IgnoreInaccessible = false, AttributesToSkip = 0 };
+        foreach (var entry in folder.EnumerateFileSystemInfos("*", everything))
+        {
+            var entryPath = path == "" ? entry.Name : $"{path}/{entry.Name}";
+            if (entry is DirectoryInfo inner)
+            {
+                foreach (var found in FilesIn(inner, entryPath)) yield return found;
+            }
+            else if (!AccessCheckFile().IsMatch(entry.Name))
+            {
+                yield return (entryPath, entry.FullName, IsLink(entry));
+            }
+        }
+    }
+
+    /// <summary>.NET gives a folder that does not exist every attribute at once, as -1.</summary>
+    static bool IsLink(FileSystemInfo entry) =>
+        (int)entry.Attributes != -1 && entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
+
+    internal static IEnumerable<string> NameProblems(IEnumerable<string> paths)
+    {
+        var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in paths.Where(path => path != ""))
+        {
+            if (!path.Split('/').All(PlainName().IsMatch))
+                yield return $"File and folder names may only have the letters A to Z, digits, dots, hyphens and underscores. Rename: {path}";
+            if (!seen.TryAdd(path, path))
+                yield return $"Two names differ only in capital letters. Rename one: {seen[path]} and {path}";
+        }
+    }
+
+    static void ReadFile(string file, string path, Stopwatch waiting,
+        SortedDictionary<string, string> hashes, SortedDictionary<string, string> texts, List<string> problems, List<string> inUse)
+    {
+        if (!TryRead(file, waiting, out var content))
         {
             hashes[path] = "unreadable";
-            problems.Add($"Cannot be read: {path}");
+            inUse.Add($"Could not be read. Another program may be using it. Try again: {path}");
             return;
         }
 
@@ -320,6 +514,12 @@ public static class MaterialStore
         {
             send = false;
             problems.Add($"The first line has to be \"Send to Claude: yes\" or \"Send to Claude: no\", with the text below it: {path}");
+        }
+
+        if (send && Path.GetFileNameWithoutExtension(path).EndsWith(NotSent, StringComparison.OrdinalIgnoreCase))
+        {
+            send = false;
+            problems.Add($"A file whose name ends in {NotSent} can never be marked \"yes\": {path}");
         }
 
         if (!infos.TryGetValue(path, out var info)) problems.Add($"Not listed in {VersionsFile}: {path}");

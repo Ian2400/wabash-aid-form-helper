@@ -38,7 +38,11 @@ public sealed record ReferTopic(string Topic, IReadOnlyList<string> Words, strin
 public sealed record MaterialFile(
     string Path, string Text, bool SendToClaude, bool UnchangedSinceApproval, DocumentInfo? Info);
 
-/// <summary>The material as it was at the moment it was loaded. Later changes to the files do not reach it.</summary>
+/// <summary>
+/// The material as it was at the moment it was loaded. Nothing in it changes afterwards, State included: a file edited
+/// later, or a review date that passes later, does not show. So load again for every question, and never keep one of
+/// these from one question to the next.
+/// </summary>
 public sealed class MaterialSet
 {
     internal MaterialSet() { }
@@ -54,7 +58,7 @@ public sealed class MaterialSet
     /// <summary>The fewest answers a person must read before this can be approved: 73, or 45 after small edits.</summary>
     public required int MinimumAnswersToRead { get; init; }
 
-    /// <summary>Every readable file, approved or not. Check State before showing or sending any of it.</summary>
+    /// <summary>Every readable material file, approved or not. Check State before showing or sending any of it.</summary>
     public required IReadOnlyList<MaterialFile> Files { get; init; }
 
     public required IReadOnlyList<ReferTopic> ReferToStaff { get; init; }
