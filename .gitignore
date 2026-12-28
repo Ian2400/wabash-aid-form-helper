@@ -4,6 +4,8 @@ obj/
 *.user
 .vs/
 TestResults/
+publish/
+trial.pdf
 
 # Secrets never belong here
 *.key
@@ -14,3 +16,6 @@ secrets.json
 specs/
 docs/decisions/
 calibration-draft.md
+
+# Will hold contacts and approvals
+go-live-record.json

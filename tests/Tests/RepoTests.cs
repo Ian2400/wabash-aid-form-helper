@@ -1,0 +1,190 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace AidFormHelper.Tests;
+
+/// <summary>
+/// The code is public, and a mistake may be impossible to take back. These tests look through every
+/// tracked file and everything ever committed. They cannot see inside compressed files such as PDFs.
+/// </summary>
+public class RepoTests
+{
+    static readonly (string Kind, Regex Pattern)[] Forbidden =
+    [
+        ("key", new(@"sk-ant-[\w-]{10,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")),
+        ("key", new(@"(?i)(api[_-]?key|secret|password|token)[""']?\s*[:=]\s*[""'][^""'\s]{12,}[""']")),
+        ("local path", new(@"(?i)(?<![a-z])[a-z]:[\\/]{1,2}Users[\\/]|(?<![\w.])(/[a-z])?/(Users|home)/\w")),
+        ("local path", new(@"(?i)(?<![a-z])[a-z]:\\{1,2}[\w .-]{2,}\\")),
+        ("email address", new(@"(?i)(?<![\w.%+-])(?!([\w.+-]+@users\.noreply\.github\.com|noreply@(github|anthropic)\.com)(?![\w.-]))[\w.%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}")),
+        ("SSN-shaped number", new(@"(?<![\d-])(?!000)\d{3}([- ])\d{2}\1\d{4}(?![\d-])")),
+    ];
+
+    static readonly Regex KeptOut = new(
+        @"(?i)^specs/|^docs/decisions/|(^|/)(calibration-draft\.md|go-live-record\.json|secrets\.json|\.env|[^/]+\.key)$");
+
+    /// <summary>Exact files that may hold an email address, because their authors put one there.</summary>
+    static readonly HashSet<string> MayHoldAuthorEmail = [];
+
+    [Fact]
+    public void Check16_PublicRepoClean() => Assert.Empty(Search(FindRepository()));
+
+    public static TheoryData<string, string, string> Planted => new()
+    {
+        // Each is put together here so that this file does not hold a forbidden item itself.
+        { "key", "notes.txt", "sk-" + "ant-api03-madeupmadeup" },
+        { "key", "notes.txt", "api_key = " + "\"madeupmadeup\"" },
+        { "key", "notes.txt", "-----BEGIN " + "RSA PRIVATE KEY-----" },
+        { "local path", "notes.txt", "C:" + @"\Users\someone\file.txt" },
+        { "local path", "notes.txt", "\"C:" + @"\\Users\\someone\\file.txt""" },
+        { "local path", "notes.txt", "/c/Us" + "ers/someone/file.txt" },
+        { "local path", "notes.txt", "D:" + @"\Work\file.txt" },
+        { "email address", "notes.txt", "someone" + "@example.org" },
+        { "SSN-shaped number", "notes.txt", "123" + "-45-6789" },
+        { "kept-out file", "specs/plan.md", "plan" },
+        { "kept-out file", "docs/decisions/questions.md", "questions" },
+        { "kept-out file", "calibration-draft.md", "draft" },
+        { "kept-out file", "go-live-record.json", "{}" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Planted))]
+    public void Check16_PublicRepoClean_CatchesAPlantedItem(string kind, string file, string text)
+    {
+        using var repository = new TemporaryRepository();
+        repository.Write("fine.txt", "SSN 000-12-3456, noreply@anthropic.com, 1+me@users.noreply.github.com");
+        repository.Git("add", "-A");
+        repository.Commit("first");
+        Assert.Empty(Search(repository.Folder));
+
+        repository.Write(file, text);
+        repository.Git("add", "-A");
+        Assert.Contains(Search(repository.Folder), found => found == $"{kind}: {file}"); // before any commit
+
+        repository.Commit("second");
+        repository.Git("rm", "-q", file);
+        repository.Commit("third");
+        Assert.Contains(Search(repository.Folder), found => found.StartsWith($"{kind}: {file} (in history")); // after deletion
+    }
+
+    [Fact]
+    public void Check16_PublicRepoClean_CatchesWindowsTextAndCommitDetails()
+    {
+        using var repository = new TemporaryRepository();
+        repository.Write("wide.txt", "someone" + "@example.org", Encoding.Unicode);
+        repository.Git("add", "-A");
+        repository.Commit("Reported by someone" + "@example.net");
+
+        var found = Search(repository.Folder);
+        Assert.Contains("email address: wide.txt", found);
+        Assert.Contains(found, item => item.StartsWith("email address: commit "));
+    }
+
+    /// <summary>Says what kind of item is where, never the item itself, so a test log cannot leak it.</summary>
+    static List<string> Search(string repository)
+    {
+        var found = new List<string>();
+
+        void Look(byte[] content, string path, string place)
+        {
+            // Dropping zero bytes makes Windows' two-byte text readable as well.
+            var text = Encoding.Latin1.GetString(content).Replace("\0", "");
+            foreach (var (kind, pattern) in Forbidden)
+            {
+                if (pattern.IsMatch(text) && !(kind == "email address" && MayHoldAuthorEmail.Contains(path)))
+                    found.Add($"{kind}: {place}");
+            }
+        }
+
+        if (Lines(Git(repository, null, "rev-parse", "--is-shallow-repository"))[0] != "false")
+            found.Add("this copy holds only part of the history, so it cannot be searched in full");
+
+        var tracked = Encoding.UTF8.GetString(Git(repository, null, "ls-files", "-z")).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var path in tracked)
+        {
+            if (KeptOut.IsMatch(path)) found.Add($"kept-out file: {path}");
+            var file = Path.Combine(repository, path);
+            if (File.Exists(file)) Look(File.ReadAllBytes(file), path, path);
+        }
+
+        var everPath = Lines(Git(repository, null, "-c", "core.quotepath=off", "log", "--all", "-m", "--root", "--name-only", "--format="));
+        found.AddRange(everPath.Distinct().Where(path => KeptOut.IsMatch(path)).Select(path => $"kept-out file: {path} (in history)"));
+
+        // Every commit, tag and file version ever committed: "id path", or just "id" for a commit.
+        var names = Lines(Git(repository, null, "-c", "core.quotepath=off", "rev-list", "--all", "--objects"))
+            .Select(line => line.Split(' ', 2)).ToDictionary(p => p[0], p => p.Length > 1 ? p[1] : "");
+        var all = Git(repository, string.Join('\n', names.Keys) + "\n", "cat-file", "--batch");
+        for (var at = 0; at < all.Length;)
+        {
+            var endOfHeader = Array.IndexOf(all, (byte)'\n', at);
+            var header = Encoding.ASCII.GetString(all, at, endOfHeader - at).Split(' '); // id, type, size
+            var content = all.AsSpan(endOfHeader + 1, int.Parse(header[2])).ToArray();
+            at = endOfHeader + 1 + content.Length + 1;
+            if (header[1] == "blob") Look(content, names[header[0]], $"{names[header[0]]} (in history, {header[0][..8]})");
+            else if (header[1] != "tree") Look(content, "", $"{header[1]} {header[0][..8]}");
+        }
+        return found;
+    }
+
+    static string[] Lines(byte[] output) =>
+        Encoding.UTF8.GetString(output).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+    static string FindRepository()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !Path.Exists(Path.Combine(folder.FullName, ".git"))) folder = folder.Parent;
+        return folder?.FullName ?? throw new InvalidOperationException("Run this test inside the project's git folder.");
+    }
+
+    static byte[] Git(string repository, string? input, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git", ["-C", repository, .. arguments])
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        using var git = Process.Start(start)!;
+        var errors = git.StandardError.ReadToEndAsync();
+        var sending = Task.Run(() =>
+        {
+            git.StandardInput.Write(input);
+            git.StandardInput.Close();
+        });
+        using var output = new MemoryStream();
+        git.StandardOutput.BaseStream.CopyTo(output);
+        git.WaitForExit();
+        sending.Wait();
+        Assert.True(git.ExitCode == 0, errors.Result);
+        return output.ToArray();
+    }
+
+    sealed class TemporaryRepository : IDisposable
+    {
+        readonly DirectoryInfo folder = Directory.CreateTempSubdirectory("helper-test-");
+
+        public TemporaryRepository() => Git("init", "-q");
+
+        public string Folder => folder.FullName;
+
+        public void Git(params string[] arguments) => RepoTests.Git(Folder, null, arguments);
+
+        public void Commit(string message) => Git(
+            "-c", "user.name=Test", "-c", "user.email=test@users.noreply.github.com", "-c", "commit.gpgsign=false",
+            "commit", "-q", "-m", message);
+
+        public void Write(string path, string text, Encoding? encoding = null)
+        {
+            var file = Path.Combine(Folder, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, text, encoding ?? new UTF8Encoding(false));
+        }
+
+        public void Dispose()
+        {
+            // Git marks its files read-only, which stops Windows from deleting them.
+            foreach (var file in folder.EnumerateFiles("*", SearchOption.AllDirectories)) file.Attributes = FileAttributes.Normal;
+            folder.Delete(recursive: true);
+        }
+    }
+}
