@@ -1,5 +1,6 @@
 # Ordinary questions the check stops or treats as a crisis, although nothing is wrong.
 # Each line starts with what happens: "crisis" calls staff, "stop" asks the person to reword.
+# Every line is made up. None comes from a real person.
 # A test fails if one of these starts passing, so that the list stays true.
 
 # Staff are called. The wording is the same as in a real crisis, so this errs toward calling.
@@ -55,8 +56,20 @@ crisis: me pega el sol en la pantalla
 crisis: la computadora no me deja salir de la página
 crisis: mi hijo tiene hambre, ¿podemos salir a comer?
 crisis: mi esposo falleció de un infarto en 2019
+crisis: I could die of embarrassment asking for this
+crisis: we had no heat last winter but it works now
+crisis: the electric company is threatening to shut us off
+crisis: I work at the Suicide Prevention Office
+crisis: Can we get help with a hospital bill
+crisis: my address is 911 Example Avenue apartment 4 in Wabash Indiana
 
 # The person is asked to reword
+stop: do I need a green card to apply
+stop: I was sick for a week and lost my hours
+stop: I feel guilty asking for help
+stop: I live near the jail
+stop: I take the bus to the hospital
+stop: I pay with Visa
 stop: is 260-555-0100 the office number?
 stop: Is my zip 46992-1234?
 stop: I'm a citizen, do I check yes?

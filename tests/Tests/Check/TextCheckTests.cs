@@ -101,10 +101,74 @@ public class TextCheckTests
     [InlineData("call my sister", false)]
     [InlineData("260-555-0100 Jane", false)]
     [InlineData("+", false)]
+    [InlineData("260-5550100", true)]
+    [InlineData("+12605550100", true)]
+    [InlineData("260-555-0100, 260-555-0101", true)]
+    [InlineData("260-555-0100 or (260) 555-0101", true)]
+    [InlineData("2605550100 / 2605550101", true)]
+    [InlineData("000-12-3456, 260-555-0100", false)]
+    [InlineData("260-555-0100 000-12-3456", false)]
+    [InlineData("260-555-0100 or 000123456", false)]
     public void Check10_PhoneBoxesTakeOnlyPhoneNumbers(string text, bool fine)
     {
-        foreach (var box in new[] { "p1-applicant-phone", "landlordPhone", "p5.relative1.Telephone" })
+        foreach (var box in new[] { "phone", "landlord.phone", "p1-applicant-phone", "landlordPhone", "p5.relative1.Telephone" })
             Assert.Equal(fine ? new CheckResult.Ok() : new CheckResult.Stop(StopReason.WrongKind), Fill(text, box));
+    }
+
+    /// <summary>The box "Relative's phone" also takes words, but never an SSN shape.</summary>
+    [Theory]
+    [InlineData("2605550100", true)]
+    [InlineData("260-5550100", true)]
+    [InlineData("+12605550100", true)]
+    [InlineData("260-555-0100, 260-555-0101", true)]
+    [InlineData("260-555-0100 (work) or 2605550101 after 5", true)]
+    [InlineData("same as mine", true)]
+    [InlineData("none", true)]
+    [InlineData("", true)]
+    [InlineData("000-12-3456", false)]
+    [InlineData("000 12 3456", false)]
+    [InlineData("000123456", false)]
+    [InlineData("12 345 6789", false)]
+    [InlineData("260-555-0100, 000-12-3456", false)]
+    [InlineData("260-555-0100 000-12-3456", false)]
+    [InlineData("000-12-3456 2605550100", false)]
+    [InlineData("her number 000123456", false)]
+    [InlineData("260-555-0100 ext 123456789", false)]
+    [InlineData("4111 1111 1111 1111", false)]
+    public void Check10_TheRelativePhoneBoxTakesPhonesAndWords(string text, bool fine) =>
+        Assert.Equal(fine ? new CheckResult.Ok() : new CheckResult.Stop(StopReason.Number), Fill(text, "relative.contact"));
+
+    /// <summary>The telephone bill is an amount, not a phone number.</summary>
+    [Fact]
+    public void Check10_ThePhoneBillBoxIsNotAPhoneBox() => Assert.Equal(new CheckResult.Stop(StopReason.Number), Fill("2605550100", "owed.landline"));
+
+    [Theory]
+    [InlineData("46992", true)]
+    [InlineData("46992-1234", true)]
+    [InlineData(" 46992-1234 ", true)]
+    [InlineData("", true)]
+    [InlineData("469921234", false)]
+    [InlineData("46992 1234", false)]
+    [InlineData("000-12-3456", false)]
+    [InlineData("46992-1234 000-12-3456", false)]
+    public void Check10_ZipBoxesTakeZipPlusFour(string text, bool fine)
+    {
+        foreach (var box in new[] { "address.zip", "previous-address.zip" })
+            Assert.Equal(fine ? new CheckResult.Ok() : new CheckResult.Stop(StopReason.Number), Fill(text, box));
+    }
+
+    /// <summary>"miles" makes a number ordinary, but it must not hide the end of a longer one.</summary>
+    [Theory]
+    [InlineData("Honda Civic 2011, 180000 miles", true)]
+    [InlineData("2011 180,000 miles", true)]
+    [InlineData("000 12 3456 miles", false)]
+    [InlineData("000-12-3456 miles", false)]
+    [InlineData("000 2011, 3456 miles", false)]
+    [InlineData("000123456 miles", false)]
+    public void Check10_AYearAndMilesPass(string text, bool fine)
+    {
+        Assert.Equal(fine ? new CheckResult.Ok() : new CheckResult.Stop(StopReason.Number), Fill(text));
+        Assert.Equal(fine ? new CheckResult.Ok() : new CheckResult.Stop(StopReason.Number), Ask(text));
     }
 
     [Theory]
@@ -224,7 +288,7 @@ public class TextCheckTests
     public void Check10_NoTextCanHangTheCheck(int length)
     {
         string[] pieces = ["a", "1", "1 ", "one ", "onetwo", "twenty ", "a b ", "\u0301", "12, ", "i am ", "not to ", "he a a a ", "had a a a ",
-            "ooo ", "1/", "x-", "kids 1, ", "\ufdfa", "\ud800", "$1", "'", "i i i i i i i ", "social 1234 ", "last 4 ", "sleep in ", "want to ", "123 and "];
+            "ooo ", "1/", "x-", "kids 1, ", "\ufdfa", "\ud800", "$1", "'", "i i i i i i i ", "social 1234 ", "last 4 ", "sleep in ", "want to ", "123 and ", "jail ", "miles 2011 "];
         Ask("warm up");
         foreach (var piece in pieces)
         {
@@ -234,5 +298,18 @@ public class TextCheckTests
             // It normally takes well under half a second. The room is for a busy computer.
             Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"{Uri.EscapeDataString(piece.Replace('\ud800', '?'))} took {clock.Elapsed}");
         }
+    }
+
+    [Fact]
+    public void Check10_NoTextCanHangAPhoneOrZipBox()
+    {
+        foreach (var middle in new[] { " ", "/", "1", "260-555-0100 ", "(", "+", "1-" })
+            foreach (var box in new[] { "phone", "relative.contact", "address.zip" })
+            {
+                var text = "2605550100" + string.Concat(Enumerable.Repeat(middle, 19_000 / middle.Length)) + "1";
+                var clock = Stopwatch.StartNew();
+                Fill(text, box);
+                Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"{box} '{middle}' took {clock.Elapsed}");
+            }
     }
 }

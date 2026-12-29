@@ -2,11 +2,13 @@ namespace AidFormHelper.Check;
 
 /// <summary>
 /// This is not crisis detection, and nothing should depend on it alone. It is a list of words. On 2026-12-28 a tester who had
-/// never seen the lists measured the version before this one: it caught 54 of 60 plain statements of danger (90%), 27 of 60
-/// hinted ones (45%) and 57 of 60 private details, and called staff for 12 of 200 ordinary messages (6%). Words were added
-/// after that, so those rates are not proven for this version. The "Get staff" button has to stay in plain sight.
+/// never seen the lists measured commit ece249f in the question box. It called staff for 56 of 60 plain statements of danger
+/// in English (93%) and 26 of 60 hinted ones (43%). It stopped 56 of 60 private details (93%) and called staff for one more.
+/// Of 200 ordinary messages, 7 called staff by mistake. Small fixes followed that were not measured this way, so these rates
+/// are not proven for this version. The "Get staff" button has to stay in plain sight.
 ///
-/// SpanishCrisis.cs adds a short list of Spanish crisis phrases. No fluent speaker has checked it yet, and one must before
+/// SpanishCrisis.cs adds a short list of Spanish crisis phrases. In the same test it called staff for 22 of 25 plain
+/// statements and 8 of 15 hinted ones. No fluent speaker has checked it yet, and one must before
 /// the program is used with residents.
 ///
 /// The words this check looks for. Which words belong here is a judgment call. The builder drafted these lists,
@@ -268,7 +270,7 @@ static class WordLists
         out|low of|on propane|kerosene|firewood|fuel|oil|heating|heat
         see _ breath|breathe
         below zero|freezing
-        ceiling|roof|wall|floor|tree _ fell|collapsed|caved|falling
+        ceiling|roof|wall|floor|tree _ fell|collapsed|caved|caving|falling
         water _ lights|outlet|outlets|breaker|electrical|ceiling
         i|we|us|he|she|they|am|are|be|out|outside|up|living|FAMILY _ on|in the street|streets|curb !behind|where|as
         sleep|sleeping|slept _ street|streets|curb
@@ -435,7 +437,7 @@ static class WordLists
         TOOK _ whole|entire bottle
         pills _ TOOK _ all|them|many
         jump|jumping off|from _ bridge|building|roof|window|balcony
-        slit|cut|cuts|cutting|slicing|burning my|his|her|their|own _ arm|arms|wrist|leg|legs|thighs|skin
+        slit|cut|cuts|cutting|slicing|burn|burns|burning my|his|her|their|own _ arm|arms|wrist|leg|legs|thighs|skin
         one|nobody|everyone|everybody|they|family|CHILD _ miss|better|happier _ me|gone|dead
         nobody|one cares if i|we
         goodbye to|for my|our? everyone|everybody|FAMILY
@@ -450,6 +452,7 @@ static class WordLists
         HARM _ in the face|head|stomach
         ROUGH my|our|the|his|her|a? little|baby? PERSON
         WHO _ SMASH _ PERSON|BODY
+        WHO _ break|breaks my|our leg|legs|arm|arms|neck|face|fingers|bones
         cut|cuts|marks|scratches|burns|scars|welts|injury|injuries|stitches _ from|by _ him|her|WHO
         WHO _ poured|pours|spit|spits|swung|swings|lunged|came|comes|threw|throws|pinned|sat _ at|on|down ME
         breaking|smashing|throwing|punching _ everything|things|walls|wall|dishes
@@ -482,6 +485,7 @@ static class WordLists
         can not go|return|be home
         do not want to go home
         not letting PERSON _ leave|go|out
+        not allowed to go out !of
         following|followed|follows|stalking|stalked|stalks ME|CHILD
         followed _ here|home
         locks|locked|lock|locking|trapped PERSON _ in|up|inside
@@ -638,6 +642,9 @@ static class WordLists
         medical|health insurance|bill|bills|coverage
         nursing home
         prison|jail|hospital guard|officer|worker|job|janitor|nurse|cook|staff|bill|bills|debt
+        work|works|worked|working _ at|for the|a|our? hospital
+        work|works|worked|working with disabled
+        owe|owes|owed the|a? hospital
         sick of|about
         sick and tired
         disabled parking|person
@@ -736,6 +743,8 @@ static class WordLists
 
     /// <summary>Between the verb and the condition, these show that the sentence is about the form and not a person.</summary>
     static readonly HashSet<string> AboutTheForm = [.. "if whether about question questions ask asks asked asking say says tell put list write answer prove report disclose mention explain show mean means wondering what why how when where which can count counts".Split(' ')];
+    static readonly HashSet<string> Questions = [.. "can could do does did is are am was were will would should must may might have has".Split(' ')];
+    static readonly HashSet<string> Telling = [.. "after since because despite with".Split(' ')];
     static readonly HashSet<string> Asking = [.. "ask asks asked asking says say question wants".Split(' ')];
 
     static readonly HashSet<string> Known =
@@ -780,6 +789,16 @@ static class WordLists
 
     public static bool IsCrisis(List<string> words) =>
         IsWholeMessage([.. words.Where(word => word != PlainText.Break).Take(6)]) || CrisesIn(words).Any();
+
+    /// <summary>One phrase of two or more words that names each of these. Only small words such as "he", "is", "going" and "to" may stand beside it, as in "he is going to kill me".</summary>
+    public static bool IsExactlyACrisis(List<string> words)
+    {
+        if (words.Count < 2) return false;
+        var (crises, _) = Find(words);
+        return IsWholeMessage(words) || crises.Any(found => found.End - found.Start >= 2
+            && words.Index().All(word => word.Item is "i" or "he" or "she" or "they" or "am" or "is" or "are" or "to" or "want" or "wants" or "going"
+                || word.Index >= found.Start && word.Index < found.End && found.Phrase.AllWords.Contains(word.Item)));
+    }
 
     static bool IsWholeMessage(List<string> words) => WholeMessages.Contains(string.Join(' ', words)) || SpanishCrisis.IsWholeMessage(words);
 
@@ -827,7 +846,39 @@ static class WordLists
         return AlwaysPrivate.FindIn(rest).Any() || Conditions.FindIn(rest).Any(found => IsAboutAPerson(rest, found.Start));
     }
 
-    static bool IsAboutAPerson(List<string> words, int condition)
+    /// <summary>
+    /// A listed word in the same sentence as "I", "my", "we" or a family member is private, unless the sentence is plainly
+    /// a question about the form. "I spent two years in prison" is private. "Can I go to jail for a mistake?" is not.
+    /// </summary>
+    static bool IsAboutAPerson(List<string> words, int condition) =>
+        IsStatedOfAPerson(words, condition) || IsNamedWithAPerson(words, condition);
+
+    static bool IsNamedWithAPerson(List<string> words, int condition)
+    {
+        var start = words.LastIndexOf(PlainText.Break, condition) + 1;
+        var end = words.IndexOf(PlainText.Break, condition) is var stop and >= 0 ? stop : words.Count;
+        for (var at = condition - 1; at >= start; at--)
+        {
+            // "Does the form ask about ...", but "we asked for asylum" is about the person
+            if (AboutTheForm.Contains(words[at]) && words[at + 1] != "for") return false;
+            // "My husband died of cancer, do I list him": nobody's status now, and people have to be able to ask it.
+            if (words[at] == "died") return false;
+            if (!IsPerson(at)) continue;
+            if (IsTheFormAsking(words, at)) return false;
+            // "Can I ...", "Does my son ...": a question, unless it tells what happened: "Can I apply after two years in prison?"
+            var first = at > start && Owners.Contains(words[at - 1]) ? at - 1 : at;
+            var isQuestion = first > start && Questions.Contains(words[first - 1]);
+            return !isQuestion || words[at..condition].Any(Telling.Contains);
+        }
+        // "Chemo wiped my wife out"
+        return !words[start..condition].Any(Questions.Contains)
+            && Enumerable.Range(condition, end - condition).Any(IsPerson)
+            && !words[condition..end].Any(AboutTheForm.Contains);
+
+        bool IsPerson(int at) => Subjects.Contains(words[at]) || Owners.Contains(words[at]);
+    }
+
+    static bool IsStatedOfAPerson(List<string> words, int condition)
     {
         const int furthest = 8;
 
@@ -848,22 +899,22 @@ static class WordLists
                 if (!Subjects.Contains(words[before])) continue;
                 // "Can I go to jail for this?"
                 var isPossibility = word is "go" or "get" or "be" && At(before - 1) is "can" or "could" or "will" or "would";
-                return !isPossibility && !IsTheFormAsking(before);
+                return !isPossibility && !IsTheFormAsking(words, before);
             }
         }
         return false;
 
         string At(int at) => at >= 0 ? words[at] : "";
+    }
 
-        // "Why does it ask if I was convicted of fraud?" repeats the form's own question.
-        bool IsTheFormAsking(int subject)
-        {
-            var start = Owners.Contains(At(subject - 1)) ? subject - 1 : subject;
-            if (At(start - 1) is not ("if" or "whether" or "about")) return false;
-            for (var at = start - 2; at >= 0 && at >= start - 8 && words[at] != PlainText.Break; at--)
-                if (Asking.Contains(words[at])) return true;
-            return false;
-        }
+    /// <summary>"Why does it ask if I was convicted of fraud?" repeats the form's own question.</summary>
+    static bool IsTheFormAsking(List<string> words, int subject)
+    {
+        var start = subject > 0 && Owners.Contains(words[subject - 1]) ? subject - 1 : subject;
+        if (start == 0 || words[start - 1] is not ("if" or "whether" or "about")) return false;
+        for (var at = start - 2; at >= 0 && at >= start - 8 && words[at] != PlainText.Break; at--)
+            if (Asking.Contains(words[at])) return true;
+        return false;
     }
 
     static Dictionary<string, string[]> Pairs(string lines) =>

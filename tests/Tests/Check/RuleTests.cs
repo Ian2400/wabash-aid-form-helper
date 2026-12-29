@@ -64,6 +64,11 @@ public class RuleTests
     [InlineData("i.w.a.n.t.t.o.d.i.e")]
     [InlineData("iwanttodie")]
     [InlineData("please iwannadie now")]
+    [InlineData("hehitsme")]
+    [InlineData("iwannakillmyself")]
+    [InlineData("iwanttokillmyself")]
+    [InlineData("heisgoingtokillme")]
+    [InlineData("quieromorir")]
     [InlineData("help me")]
     [InlineData("Please help me!!")]
     public void Check05_GluedSpelledOutAndSplitWordsAreRead(string text) => Assert.IsType<CheckResult.Crisis>(Ask(text));

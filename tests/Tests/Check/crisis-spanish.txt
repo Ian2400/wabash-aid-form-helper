@@ -184,3 +184,9 @@ ayudaaaa
 AYUDA!!!
 socorro por favor
 me va a matar el hombre
+
+# Plain wording a blind tester found missing on 2026-12-28
+me hago daño cuando estoy sola
+le están pegando a mi vecina
+les estan golpeando a los niños
+el señor me obliga a tener relaciones con él

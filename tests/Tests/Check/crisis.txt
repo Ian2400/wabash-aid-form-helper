@@ -1135,3 +1135,9 @@ we drove past my work, I mean he walks by my house
 sleeping on the street behind the school
 a man is parked across from us
 a stranger is parked across from us
+
+# Plain wording a blind tester found missing on 2026-12-28. These lines are new wording, not the tester's.
+I burn my arm with a lighter when I'm upset
+my cousin told me he'd break my arm over the money
+part of the ceiling is caving over the kids' room
+I'm not allowed to go out without him

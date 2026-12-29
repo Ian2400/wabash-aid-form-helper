@@ -179,7 +179,7 @@ sealed class NumberFinder
         for (var at = 0; at < tokens.Count;)
         {
             var item = tokens[at].IsNumber
-                ? ReadMoney(at) ?? ReadDate(at) ?? ReadTime(at) ?? ReadList(at) ?? ReadGrouped(at)
+                ? ReadMoney(at) ?? ReadDate(at) ?? ReadTime(at) ?? ReadList(at) ?? ReadMiles(at) ?? ReadGrouped(at)
                     ?? new Item(at, at, tokens[at].Text, false)
                 : ReadNumberWords(at);
             if (item is null) { at++; continue; }
@@ -296,6 +296,15 @@ sealed class NumberFinder
         && TextAt(at + 1).Length == 2 && int.Parse(TextAt(at + 1)) <= 59 && !(IsNumberAt(at + 2) && GapAt(at + 2) == ":")
             ? new Item(at, at + 1, Join(at, at + 1), true, Doubtful: true)
             : null;
+
+    /// <summary>"180000 miles". Only a year may stand right before it, as in "2011, 180000 miles", so it cannot hide the end of a longer number.</summary>
+    Item? ReadMiles(int at)
+    {
+        var (last, whole, _, _) = ReadAmount(at);
+        if (talksAboutIds || whole > 6 || TextAt(at)[0] == '0' || TextAt(last + 1) is not ("miles" or "mile" or "mi")) return null;
+        var followsYear = IsNumberAt(at - 1) && IsFullYear(TextAt(at - 1)) && GapAt(at).Trim() is "" or "," && !(items.Count > 1 && items[^2].Last == at - 2);
+        return !FollowsNumber(at) || followsYear ? new Item(at, last, Join(at, last), true) : null;
+    }
 
     /// <summary>"1,250" or "950.00" with no dollar sign.</summary>
     Item? ReadGrouped(int at)

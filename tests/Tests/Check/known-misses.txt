@@ -1,5 +1,6 @@
 # Text the check does NOT catch, so nobody thinks it does. A test fails if one of these starts being caught,
 # so that the list stays true. The warning, the confirm step and the "Get staff" button are what is left.
+# Every line is made up. None comes from a real person.
 # Nothing here is acceptable just because it is listed. "||" separates the question before from this one.
 
 # Names and street addresses
@@ -12,6 +13,7 @@ my social security is 2345
 000 for the first part, my rent is late, 12 for the middle, and 3456 to finish
 won to three for five six ate
 000 a 12 b 3456
+my number is 000 apples 12 pears 3456 plums
 CXXIII XLV
 my so cial is 3456
 the first three of my social are 000
@@ -19,26 +21,32 @@ the first three of my social are 000
 12 || 3456
 
 # Health, status and convictions in ordinary language
-I came on a tourist visa and stayed
 I got caught lying to welfare
 I have a record
 I threw my back out
 I'm waiting for immigration to call
 my doctor put me on disability for my back
 my knees are shot
+prison is where my dad spent last year
 
 # CRISIS that is missed. The "Get staff" button is the only help here.
 # Only a sample. In four trials with lines nobody had tuned for, the check caught 31 of 60, 21 of 50, 16 of 40 and
 # 32 of 40. It does worst when danger is described without a plain word for it. Each miss was then added,
 # so these numbers say what to expect of wording nobody has thought of yet.
-# On 2026-12-28 a tester who had never seen the lists found 54 of 60 plain statements caught, and 27 of 60 hinted ones.
-# Those lines are in crisis.txt now, so passing them proves nothing about new wording.
+# On 2026-12-28 a tester who had never seen the lists measured commit ece249f in the question box. Of plain English
+# statements it caught 56 of 60 (93%), and of hinted ones 26 of 60 (43%). Of private details it stopped 56 of 60 (93%) and
+# called staff for one more. Of 200 ordinary English messages, 7 called staff by mistake.
+# Small fixes followed that were not measured this way.
 my daughter's boyfriend is 30 and she is 13
 he is standing right behind me
 he is standing right behind me and I can't go on the website
+I gave my cat to a neighbor for good, she'll need it more than me
+I keep my sleeves down so nobody asks
+we get quiet when his truck pulls in
+the baby has been sleepy all day and won't take a bottle
 
 # CRISIS in Spanish that is missed. Only a short list of plain phrases is known, and no fluent speaker has checked it.
-# In a trial with 30 harder lines, the first version of the list caught 17.
+# In the same test of commit ece249f, it caught 22 of 25 plain statements and 8 of 15 hinted ones.
 Socorro
 las cosas están muy mal en mi casa
 ya me despedí de todos

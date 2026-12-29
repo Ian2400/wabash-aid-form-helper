@@ -1,19 +1,35 @@
+using System.Text.RegularExpressions;
+
 namespace AidFormHelper.Check;
 
-/// <summary>The rules for form boxes that take only a phone number or only a date.</summary>
-static class FormBox
+/// <summary>The rules for form boxes that hold a phone number, a date or a ZIP code.</summary>
+static partial class FormBox
 {
-    public enum Kind { Text, Phone, Date }
+    /// <summary>Contact: a phone box where people also write words, such as "same as mine" or "765-555-0142 (work)".</summary>
+    public enum Kind { Text, Phone, Contact, Date, Zip }
+
+    /// <summary>
+    /// The TA-1 boxes that hold a phone number, from the field map in form/ta1-field-map.json. "relative.contact" is labelled
+    /// "Relative's phone". The telephone bill, "owed.landline", asks for an amount, so it is not here.
+    /// </summary>
+    static readonly Dictionary<string, Kind> PhoneIds = new()
+    {
+        ["phone"] = Kind.Phone,
+        ["landlord.phone"] = Kind.Phone,
+        ["relative.contact"] = Kind.Contact,
+    };
 
     static readonly HashSet<string> PhoneWords = ["phone", "phones", "telephone", "tel", "cell", "cellphone", "mobile", "fax"];
     static readonly HashSet<string> DateWords = ["date", "dates", "dob", "birthdate", "birthday"];
 
     /// <summary>
-    /// Reads the kind from the words in the box's id, such as "p1-applicant-phone" or "birthDate".
-    /// A box with neither word is an ordinary text box.
+    /// Looks the id up in the list above, then reads the kind from its words, such as "p1-applicant-phone" or "birthDate".
+    /// Any other box is an ordinary text box.
     /// </summary>
     public static Kind KindOf(string fieldId)
     {
+        if (PhoneIds.TryGetValue(fieldId, out var listed)) return listed;
+        if (fieldId.EndsWith(".zip", StringComparison.Ordinal)) return Kind.Zip;
         var words = new List<string>();
         var word = "";
         for (var at = 0; at <= fieldId.Length; at++)
@@ -25,6 +41,32 @@ static class FormBox
         }
         return words.Any(PhoneWords.Contains) ? Kind.Phone : words.Any(DateWords.Contains) ? Kind.Date : Kind.Text;
     }
+
+    /// <summary>"46992" or "46992-1234". Nine digits without the hyphen could be a Social Security number.</summary>
+    public static bool IsZip(string clean) => ZipCode().IsMatch(clean.Trim());
+
+    [GeneratedRegex(@"^[0-9]{5}(-[0-9]{4})?\z")]
+    private static partial Regex ZipCode();
+
+    /// <summary>Digits and the signs people put between them.</summary>
+    [GeneratedRegex(@"[+(]*[0-9][0-9 ()\-.+/]*")]
+    private static partial Regex DigitStretch();
+
+    /// <summary>
+    /// Takes out every whole phone number, and leaves everything else for the other rules. A stretch of digits that is not exactly
+    /// one phone number, or several with ten digits each, stays as it is, so an SSN beside a phone number is still found.
+    /// </summary>
+    public static string WithoutPhones(string clean) =>
+        DigitStretch().Replace(clean, stretch => IsPhone(stretch.Value) || AreFullPhones(stretch.Value) ? " , " : stretch.Value);
+
+    static bool AreFullPhones(string stretch) => FullPhones().IsMatch(stretch.Trim());
+
+    [GeneratedRegex(@"^(\(?[0-9]{3}\)?[ \-.]?[0-9]{3}[ \-.]?[0-9]{4}( +(/ *)?|/ *|\z)){2,}\z")]
+    private static partial Regex FullPhones();
+
+    /// <summary>One phone number, or several with a comma, "or" or "and" between them. Empty is fine.</summary>
+    public static bool HoldsOnlyPhones(string clean) =>
+        IsPhone(clean) || WithoutPhones(clean).Split([' ', ',', ';', '\n', '&'], StringSplitOptions.RemoveEmptyEntries).All(rest => rest is "or" or "and");
 
     /// <summary>Seven or ten digits, with an optional 1 in front and an optional extension. Empty is fine.</summary>
     public static bool IsPhone(string clean)

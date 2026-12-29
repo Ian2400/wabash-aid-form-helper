@@ -91,8 +91,10 @@ public static class TextCheck
         {
             return FormBox.KindOf(fieldId) switch
             {
-                FormBox.Kind.Phone => OkIf(FormBox.IsPhone(clean), StopReason.WrongKind),
+                FormBox.Kind.Phone => OkIf(FormBox.HoldsOnlyPhones(clean), StopReason.WrongKind),
+                FormBox.Kind.Contact => OkIf(!new NumberFinder(FormBox.WithoutPhones(clean)).HasPrivateNumberForForm(), StopReason.Number),
                 FormBox.Kind.Date => OkIf(FormBox.IsDate(clean), StopReason.WrongKind),
+                FormBox.Kind.Zip when FormBox.IsZip(clean) => new CheckResult.Ok(),
                 _ => OkIf(!numbers.HasPrivateNumberForForm(), StopReason.Number),
             };
         }

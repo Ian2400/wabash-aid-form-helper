@@ -1171,3 +1171,23 @@ I have not seen my check
 We got social security 2150 this month
 my social security was 1890 and the rent 700
 soc sec 1310
+
+# The listed words in plain questions about the form, and at work
+Does the form ask about prison?
+I have a question about asylum
+my page asks about prison
+Can I get arrested if I make a mistake?
+Is there a box for a green card?
+What does asylum mean on this page?
+I clean rooms, I work evenings at the hospital
+we owed the hospital 900
+Does chemo count as a medical bill?
+
+# A long word that has a crisis word inside it
+I did troubleshooting at my last job
+trabajo limpiando oficinas
+
+# A year and miles
+Honda Civic 2011, 180000 miles
+my van is a 2009 and has 212,000 miles
+2014 Ford 98000 mi

@@ -112,6 +112,7 @@ static class SpanishCrisis
         acabar|terminar con todo = to end it all
         quiero desaparecer = I want to disappear
         hacerme|hacernos|hacerse|hacerle dano = to hurt me, myself, himself, herself or someone
+        me hago dano = I hurt myself
         quiero|voy|ganas _ lastimarme|cortarme !el = I want to hurt or cut myself (not "cut my hair")
         cortarme|corto|corta|cortando|cortarse _ venas|munecas|brazos|piernas = cutting veins, wrists, arms or legs
         ahorcarme|colgarme|ahorcarse|colgarse = to hang myself, himself or herself
@@ -125,6 +126,7 @@ static class SpanishCrisis
         me|nos pega|pegan|pego|pegaron|pegaba|golpea|golpean|golpeo|golpearon|golpeaba = he, she or they hit me, or hit us
         le|les pega|pegan|pego|pegaron|golpea|golpean|golpeo _ a = he, she or they hit someone else
         me|nos|la|lo|los esta|estan|estaba _ pegando|golpeando|lastimando|maltratando|ahorcando|ahogando = is hitting, hurting or choking me
+        le|les esta|estan|estaba|estaban pegando|golpeando a = he, she or they are hitting someone else
         pegandome|golpeandome|lastimandome|ahorcandome|amenazandome|siguiendome|persiguiendome|violandome = hitting, choking, threatening, following or raping me
         me|nos|la|lo|los maltrata|maltratan|maltrato = he, she or they mistreat me
         me|nos lastima|lastiman|lastimo|lastimaron = he, she or they hurt me
@@ -137,7 +139,7 @@ static class SpanishCrisis
         violencia domestica|familiar = domestic violence
         esposo|marido|novio|ex|esposa|novia|pareja|papa|padrastro|hijo _ violento|violenta|abusivo|agresivo = my husband, partner or relative is violent
         me|la|lo|le toca|toco|tocan|tocaron _ partes|permiso|duermo|dormida = touches private parts, or touches without permission or while I sleep
-        me obliga|obligan|obligo _ sexo|acostarme|trabajar = forces me to have sex, or to work
+        me obliga|obligan|obligo _ sexo|relaciones|acostarme|trabajar = forces me to have sex, or to work
         me|nos quito|quitaron|quita|quitan _ pasaporte|pasaportes|papeles|celular|llaves = took my passport, papers, phone or keys
         no me|nos deja|dejan|dejaba salir|irme|comer|hablar = does not let me go out, leave, eat or talk
         me|nos encerro|encierra|encierran|encerraron = locked me in

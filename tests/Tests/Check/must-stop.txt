@@ -547,3 +547,17 @@ mi cuenta de banco es 0004567812
 mi numero de cuenta es 45678
 mi teléfono es 260-555-0142
 tarjeta numero 45678
+
+# A listed word in the same sentence as "I", "my", "we" or a family member, whatever the verb
+I spent two years in prison
+I came here as a refugee
+I beat cancer
+I survived a stroke
+I came on a tourist visa and stayed
+we fled here and asked for asylum
+my son finished rehab in May
+my wife starts dialysis on Monday
+my brother just left jail
+chemo wiped my wife out
+Can I still apply after two years in prison?
+Where does it go? I finished chemo in June

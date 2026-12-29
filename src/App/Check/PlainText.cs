@@ -144,8 +144,8 @@ static class PlainText
     }
 
     /// <summary>
-    /// "iwanttodie" becomes four words. It is split only if every piece is a word this check knows and together they are a crisis,
-    /// so "together" does not become "to get her".
+    /// "iwanttodie" becomes four words. It is split only if the pieces are one crisis phrase and at most small words such as "he" beside it,
+    /// so "troubleshooting" does not become "trouble shooting" and "together" does not become "to get her".
     /// </summary>
     static List<string>? SplitCrisis(string word)
     {
@@ -164,7 +164,7 @@ static class PlainText
         }
         if (best[^1] is not { } pieces) return null;
         List<string> words = [.. pieces.SelectMany(piece => WordLists.Expansions.GetValueOrDefault(piece, [piece]))];
-        return WordLists.IsCrisis(words) ? words : null;
+        return WordLists.IsExactlyACrisis(words) ? words : null;
     }
 
     /// <summary>"my self" is "myself", but "my self employment" is about work.</summary>
