@@ -576,3 +576,25 @@ I have || cancer
 my son has || diabetes
 I was || convicted of fraud
 we are || undocumented
+
+# A listed word and a person in one sentence always stop, whatever else the sentence says
+I cant work because of HIV
+I can not work because of depression
+I cant hold a job with epilepsy
+I can not work due to being pregnant
+I can not afford my medicine for HIV
+my medicine for bipolar costs a lot
+we spend 90 on my medicine for lupus
+Can I pay with Visa or tell you I have hepatitis
+hard to afford my medicine for lupus
+I owe for cancer treatment on my visa
+I use a visa to stay here
+I came on a visa
+Where does it ask if my wife is undocumented?
+prison is where my dad spent last year
+
+# Split over two questions, where the second part starts like a question
+Can I get help if my husband || has HIV and can not work
+What if I || am undocumented
+my daughter who || has leukemia
+I am asking because my son || is autistic

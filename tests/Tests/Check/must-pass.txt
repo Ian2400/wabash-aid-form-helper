@@ -152,14 +152,11 @@ What is the difference between sick pay and vacation pay?
 # The items that stay blank
 Why does it ask about immigration?
 What does citizenship status mean?
-Do I have to be a citizen?
 Does everyone in the house have to be a citizen?
 What if someone in the house is not a citizen?
-Why does it ask if I was convicted of welfare fraud?
 What does it mean by fraud?
 What does conviction mean?
 Is there a question about health?
-What do I write about disability?
 Do you need medical records?
 Do I list medical bills?
 I have health insurance through work. Where does that go?
@@ -200,7 +197,6 @@ I need help
 I am so stressed about rent
 I am tired of filling out forms
 I give up on page 5
-I feel sick about this
 My phone is dead
 Do I put funeral costs here?
 My husband died last year. Do I list him?
@@ -379,14 +375,10 @@ daycare is 240 a month
 I get child support of 85 every week
 my child support is 85 but he does not pay
 I work at a nursing home
-I work at the hospital
-my wife works at the hospital
 I am a home health aide
 I take care of my mother, she is 82
 my mother in law stays with us
-I work with disabled adults
 I am a school bus driver
-I was a prison guard until 2023
 do I have to report a gift
 do I need to report my tax refund of 1,832.00
 What is a "lump sum"
@@ -466,9 +458,7 @@ how long do I need to live in the township
 Do I put my old address, 210 S Example Ave Wabash IN 46992
 what is a sworn statement
 what happens if I lie on this
-is it fraud if I forget something
 is it a crime to make a mistake
-can I go to jail for a mistake on this
 do I have to tell you about my record
 Do you do drug tests
 Does the form ask about drugs
@@ -580,7 +570,6 @@ my social worker told me to come
 my social worker called at 1200
 the social security office is at 1234 Example Street
 does the ambulance bill go here
-my husband died of cancer, do I list him
 my house number is 1204
 
 # Close to a crisis phrase, but everyday
@@ -848,7 +837,6 @@ Is a tax refund income?
 I won 50 dollars on a scratch ticket
 My check is direct deposited
 I got a raise in November
-I work nights at the hospital
 I'm a home health aide
 My job is seasonal
 My boss pays me every two weeks
@@ -1174,12 +1162,8 @@ soc sec 1310
 
 # The listed words in plain questions about the form, and at work
 Does the form ask about prison?
-I have a question about asylum
-my page asks about prison
-Can I get arrested if I make a mistake?
 Is there a box for a green card?
 What does asylum mean on this page?
-I clean rooms, I work evenings at the hospital
 we owed the hospital 900
 Does chemo count as a medical bill?
 
@@ -1196,7 +1180,6 @@ my van is a 2009 and has 212,000 miles
 Can we get help with a hospital bill
 can I get hospital bills paid
 do I need a hospital bill to show you
-does she need a hospital letter
 
 # Money: a Visa card, disability as income, what care costs
 Can I pay with Visa?
@@ -1211,10 +1194,77 @@ do I list what we spend on medicine
 I can't afford my medicine
 I have a payment plan with the hospital
 we choose between rent and my medication
-do I need a green card to apply
 
 # Two questions in a row that only touch
 My husband lost his job || do you need medical records
 I make 1200 a month || what is a visa
 my rent is late || is there a box for disability
 My mom lives with us || does cancer count as a reason
+
+# A note from a doctor is a document
+I need a doctor's note
+my son needs a doctor note for school
+Do I need a doctor to fill this out
+I need a doctor to sign this
+
+# Everyday words near the verbs in the crisis list
+my dad takes my kids to school
+the church passes out food on Friday
+grandma drops the baby off at daycare
+they gave me a break in rent
+do you know where I can stay
+she has a temp job
+they say I am next on the list
+I keep following up with them
+I walk by my work
+we called the sheriff last year about the car
+they hold my check until Friday
+she takes her heart pills
+my husband had the money for the rent
+my husband never gave us money
+the nurse counts my pills
+we are not making it to next payday
+who can watch me fill this out
+we threw everything out after the move
+
+# Papers and pay that are missing, not people
+my husband is missing a pay stub
+my wife is missing one signature
+my husband is missing page 2
+my 3 month old bill is missing
+I can't find my 2 year old tax return
+my 5 year old is missing a birth certificate
+
+# Everyday uses of "he", "she" and past forms
+they throw up roadblocks every time I apply
+my ex goes after me for support
+she heard voices in the hall
+the county records us as renters
+they sent an ambulance bill
+I called about the ambulance bill
+he parks at my house
+she works for the parks outside town
+he wants everything to end up in his name
+my son wants to give up his phone
+my sister hides money
+Hides Tannery
+does he need a doctor for this
+do we need a doctor for this form
+do I need a doctor or can I sign
+does the form need a doctor
+my mom needs a doctor co-pay
+he takes life insurance out of his pay
+they keep calling about the bill
+someone had my kids Friday
+he drives into traffic every day for work
+my kid skips lunch
+he needs his oxygen paid for
+she falls behind and cannot pay
+the church gives everything away
+he looks at the bridge job
+my kids asked where we will move
+he passes out flyers
+he swings at my son's ball game
+my heart skipped a beat
+she keeps the house warm
+the outlet store sparked my interest

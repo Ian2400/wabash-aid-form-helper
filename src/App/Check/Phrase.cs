@@ -101,12 +101,16 @@ sealed class PhraseList
         }
     }
 
-    /// <summary>The words with every match blanked out, so it cannot be part of another phrase.</summary>
+    /// <summary>
+    /// The words with every match blanked out, so it cannot be part of another phrase. Words that "_" skipped stay,
+    /// because the phrase says nothing about them: "I owe for cancer treatment on my visa".
+    /// </summary>
     public List<string> BlankOutIn(List<string> words)
     {
         var rest = new List<string>(words);
-        foreach (var (start, end, _) in FindIn(words))
-            for (var at = start; at < end; at++) rest[at] = "";
+        foreach (var (start, end, phrase) in FindIn(words))
+            for (var at = start; at < end; at++)
+                if (phrase.AllWords.Contains(words[at])) rest[at] = "";
         return rest;
     }
 }

@@ -63,6 +63,17 @@ crisis: I work at the Suicide Prevention Office
 crisis: my address is 911 Example Avenue apartment 4 in Wabash Indiana
 crisis: I take the bus to the hospital
 crisis: I took my mom to the hospital last month and got a bill
+crisis: I am killing myself working two jobs and still cant catch up.
+crisis: I am drowning in debt.
+crisis: We had a house fire last year and are still paying for it.
+crisis: I am out of propane and it is down to a quarter tank.
+crisis: he needs help right away with rent
+crisis: he hits his head on the door at work
+crisis: the gas leaked out of my car
+crisis: she feels alone in this
+crisis: he feels trapped in the lease
+crisis: the gas gets shut off Friday
+crisis: our neighbor climbs in the window to clean
 
 # Staff are called for these in a name, employer or address box too. A word such as "gun" or "violence" matters too much to skip.
 crisis: Example Gun Shop
@@ -70,11 +81,33 @@ crisis: 1204 Shotgun Lane
 crisis: Knife River Company
 crisis: Hurt and Sons Plumbing
 crisis: Hiding Place Books
+crisis: Sparks in the Kitchen Catering
 crisis: Domestic Violence Shelter
 crisis: 50 Tornado Alley
 crisis: 1204 Example Drive off River Road
 
 # The person is asked to reword
+# A listed private word with "I", "my", "we" or a family member always stops, even in a plain question about the form.
+stop: Do I have to be a citizen?
+stop: Why does it ask if I was convicted of welfare fraud?
+stop: What do I write about disability?
+stop: I feel sick about this
+stop: I work at the hospital
+stop: my wife works at the hospital
+stop: I work with disabled adults
+stop: I was a prison guard until 2023
+stop: is it fraud if I forget something
+stop: can I go to jail for a mistake on this
+stop: my husband died of cancer, do I list him
+stop: I work nights at the hospital
+stop: I have a question about asylum
+stop: my page asks about prison
+stop: Can I get arrested if I make a mistake?
+stop: I clean rooms, I work evenings at the hospital
+stop: does she need a hospital letter
+stop: do I need a green card to apply
+stop: Can I pay with a Visa or do I need a green card?
+stop: I'm sick of this form
 stop: I was sick for a week and lost my hours
 stop: I feel guilty asking for help
 stop: I live near the jail
@@ -102,3 +135,11 @@ stop: I had surgery and the doctor won't release me yet.
 stop: Broke my ankle and can't stand all day.
 stop: social security 3450 for both of us
 stop: ss 1200
+stop: I had surgery and was off work for six weeks without pay.
+stop: I broke my leg and cant drive for work.
+stop: I have been sick with the flu and missed a lot of shifts.
+stop: I stay home to take care of my disabled son.
+stop: Is there help for medicine I cant afford?
+stop: My Social Security disability was denied, do I write that down?
+stop: I hurt my back at work and cant do my job, what do I write?
+stop: Do I have to be a citizen to apply?

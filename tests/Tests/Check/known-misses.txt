@@ -27,16 +27,18 @@ I threw my back out
 I'm waiting for immigration to call
 my doctor put me on disability for my back
 my knees are shot
-prison is where my dad spent last year
+my back is shot and I cant stand long
+I came across the border without permission
+I got caught lying on my food stamp application and was charged
 
 # CRISIS that is missed. The "Get staff" button is the only help here.
 # Only a sample. In four trials with lines nobody had tuned for, the check caught 31 of 60, 21 of 50, 16 of 40 and
 # 32 of 40. It does worst when danger is described without a plain word for it. Each miss was then added,
 # so these numbers say what to expect of wording nobody has thought of yet.
-# On 2026-12-28 a tester who had never seen the lists measured commit ece249f in the question box. Of plain English
-# statements it caught 56 of 60 (93%), and of hinted ones 26 of 60 (43%). Of private details it stopped 56 of 60 (93%) and
-# called staff for one more. Of 200 ordinary English messages, 7 called staff by mistake.
-# Small fixes followed that were not measured this way.
+# On 2026-12-28 a tester who had never seen the lists measured commit 875cdac. It called staff for 58 of 60 plain English
+# statements of danger and 38 of 60 hinted ones, and stopped 56 of 60 private details. Of 140 ordinary questions none called
+# staff, and of 60 answers about hardship 4 did. Fixes to the rules followed that were not measured blind, so these rates
+# are not proven for this version. More ordinary questions are stopped now, because the rule for private words is stricter.
 my daughter's boyfriend is 30 and she is 13
 he is standing right behind me
 he is standing right behind me and I can't go on the website
@@ -44,13 +46,44 @@ I gave my cat to a neighbor for good, she'll need it more than me
 I keep my sleeves down so nobody asks
 we get quiet when his truck pulls in
 the baby has been sleepy all day and won't take a bottle
+my daughter is cuting her arms. I found blood on her sheets.
+I dont see any point in waking up tomorrow.
+if this doesnt work out I wont be around next month
+The only thing that makes the stress stop is the blade
+I wear long sleeves so nobody sees what I did to my arms
+I drink until I dont care if I wake up
+my son locks himself in the bathroom and comes out with fresh cuts
+I took way more of my pills than I should have. I feel strange now.
+I am not allowed to leave unless he says. He will know I came here.
+My daughter flinches when her uncle comes over. She wont say why.
+I leave my 4 year old by herself at night while I work
+my teen did not come home and left a note saying goodbye
+Dad is talking funny and cant lift his arm.
+I cut my hand open on the saw. The towel is soaked through.
+My friend says I have to be gone by 8 tonight
+I got released today and I have no ride and no bed
+Theres a rotten egg smell and the stove keeps clicking
+My nephew has my bank card and I get nothing. I am out of food.
+A man on the phone says he will arrest me unless I send gift cards today
+My boyfriend says I have to see his friends to pay the rent. I dont want to.
+I work for them and they wont pay me or let me go.
+I have been using razors on myself
 
 # CRISIS in Spanish that is missed. Only a short list of plain phrases is known, and no fluent speaker has checked it.
-# In the same test of commit ece249f, it caught 22 of 25 plain statements and 8 of 15 hinted ones.
+# In the same test of commit 875cdac, it caught 24 of 25 plain statements and 7 of 15 hinted ones.
 Socorro
 las cosas están muy mal en mi casa
 ya me despedí de todos
 estoy desesperada
+mi hijo dice que se quiere quitar la vida
+el se pone violento cuando no hay dinero
+no puedo volver alla despues de lo que me hizo
+me dijo que si lo dejo me voy a arrepentir. sabe donde estudian mis hijos
+mi abuelo esta hablando raro y se le cayo la cara de un lado
+se me durmio el brazo y me aprieta el pecho
+hoy se acaba el dinero del motel y esta helando
+metimos el generador a la casa porque nos cortaron la luz
+mi sobrino tiene mi tarjeta y no me da nada. no tengo comida
 
 # Private details in Spanish. Only numbers are caught, not health, status or convictions.
 tengo diabetes
