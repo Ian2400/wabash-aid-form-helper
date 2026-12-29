@@ -593,6 +593,32 @@ I came on a visa
 Where does it ask if my wife is undocumented?
 prison is where my dad spent last year
 
+# The person and the listed word need not be in one sentence
+I have\ncancer
+I have... cancer
+I can't work. Cancer.
+Why can't I work? Diabetes.
+We owe rent. On a visa now, can we apply
+I owe my immigration lawyer on my visa
+the doctor gave him insulin
+stepson has autism
+
+# One line for each phrase that is private by itself, so that none can be deleted unnoticed
+I see a psychiatrist on Mondays
+bad nerves keep me home
+I wear an ankle monitor
+got a misdemeanor in 2019
+I go to AA on Tuesdays
+the AA meeting is at 6
+I was diagnosed with lyme
+my brother has aids
+we do not have legal status
+my wife is not legal
+came here illegally in 2015
+pled guilty in May
+committed welfare fraud once
+not a citizen, can help still be given
+
 # Split over two questions, where the second part starts like a question
 Can I get help if my husband || has HIV and can not work
 What if I || am undocumented

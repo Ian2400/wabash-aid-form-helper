@@ -78,7 +78,7 @@ crisis: our neighbor climbs in the window to clean
 # Staff are called for these in a name, employer or address box too. A word such as "gun" or "violence" matters too much to skip.
 crisis: Example Gun Shop
 crisis: 1204 Shotgun Lane
-crisis: Knife River Company
+crisis: Example Knife and Tool Company
 crisis: Hurt and Sons Plumbing
 crisis: Hiding Place Books
 crisis: Sparks in the Kitchen Catering

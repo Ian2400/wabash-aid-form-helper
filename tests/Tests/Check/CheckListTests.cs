@@ -38,6 +38,17 @@ public class CheckListTests
         Assert.True(idle.Count == 0, $"{idle.Count} of {WordLists.AllCrisisPhrases.Count} phrases have no line of their own:\n{string.Join('\n', idle)}");
     }
 
+    /// <summary>Like the crisis phrases: each line that is private however the sentence is built has an example that nothing else would stop.</summary>
+    [Fact]
+    public void Check10_EveryPrivatePhraseHasALineOnlyItCatches()
+    {
+        var needed = Read("must-stop.txt").Where(line => !line.Contains("||")).Select(line => PlainText.Words(PlainText.From(Typed(line))))
+            .Select(words => WordLists.PrivatePhrasesNeededBy(words).Distinct().ToList())
+            .Where(found => found.Count == 1).Select(found => found[0]).ToHashSet();
+        var idle = WordLists.AllPrivatePhrases.Where(phrase => !needed.Contains(phrase)).Select(phrase => phrase.Pattern).ToList();
+        Assert.True(idle.Count == 0, $"{idle.Count} of {WordLists.AllPrivatePhrases.Count} phrases have no line of their own:\n{string.Join('\n', idle)}");
+    }
+
     /// <summary>The crisis check stays on in name boxes, so a surname such as Sparks must not be a crisis word by itself.</summary>
     [Fact]
     public void Check05_NamesStreetsAndBusinessesDoNotCallStaff()

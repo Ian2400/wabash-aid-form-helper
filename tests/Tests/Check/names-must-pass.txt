@@ -251,7 +251,7 @@ business: Burns Family Farm
 business: Rope Company
 business: Faint Design
 business: Razor Barber
-business: Naked Pizza
+business: Naked Pretzel Example Co
 business: SOS Staffing
 business: S.O.S. Electric
 business: Dizzy's Diner
@@ -273,7 +273,7 @@ business: Dr Example, O.D.
 business: Smith & Co
 business: Warm Shelter
 business: Homeless Shelter
-business: Sleep Inn
+business: Example Sleep Inn and Suites
 business: Budget Motel
 business: Heating and Cooling
 business: Furnace Repair
@@ -286,7 +286,7 @@ business: Dead Head Trucking
 business: Funeral Home
 business: Cutting Edge Tree Service
 business: Head Start
-business: Shake Shack
+business: Example Shake Stand
 business: Hammer and Nail
 business: Pill Box Pharmacy
 business: Life Care Center

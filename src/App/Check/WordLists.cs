@@ -42,7 +42,7 @@ static class WordLists
             ["POUND"] = "pound pounding pounds pounded bang banging bangs banged kick kicking kicks kicked beat beats beating",
             ["BE"] = "being been be get gets getting got was were is are am",
             ["FEELS"] = "feel feels feeling felt am is are was be been get gets getting got go goes going gone went so very really all to or keep keeps turned turning might looks look body arm arms leg legs",
-            ["PLAN"] = "want wants wanted going gone thinking think thought might will feel plan planning about ready gonna wanna try tries trying tried feels thinks",
+            ["PLAN"] = "want wants wanted going gone thinking think thought might will feel plan planning about ready try tries trying tried feels thinks",
             ["HURTSELF"] = "hurt hurts hurting",
 
             // Signs of a suicide attempt
@@ -120,6 +120,7 @@ static class WordLists
         unalive = suicide
         sewerslide = suicide
         selfharm = suicide
+        cuting = cutting
         abusd = abused
         abussed = abused
         abusiv = abusive
@@ -240,6 +241,7 @@ static class WordLists
         limp|faint|dizzy and|with sweating|sweaty|sweats|cold|pale|confused|sick|weak|shaking|vomiting|throwing|can|not
         a|the|my|his|her|our|with|use|using|some|enough|of|buy|bought|got|get|find|found|have|this|that|tied rope|razor
         razor blade|blades
+        razors on OWN
         rope|cord|belt _ around|round my|his|her neck
         a|the|my|such|huge|big|only|just|being|their|his|her|your|another|financial burden !of
         burden on|to|for
@@ -300,7 +302,7 @@ static class WordLists
         tongue|lips _ swelling|swollen
         no|without|out|need|needs propane|kerosene|firewood|fuel
         out|low of|on propane|kerosene|firewood|fuel|oil|heating|heat
-        see|sees|saw|seeing _ breath|breathe
+        see|sees|saw|seeing _ breathe
         below zero|freezing
         ceiling|roof|wall|floor|tree _ fell|collapsed|caved|caving|falling|fallen|collapsing|collapses
         water _ lights|outlet|outlets|breaker|ceiling
@@ -385,6 +387,7 @@ static class WordLists
         need|call|get|calling|send|want|needs _ ambulance
         called|calls|wants|getting _ ambulance !bill|bills|company
         ambulance please|now|here|quick|hurry
+        ambulance but _ no|not _ phone|call|ride|way
         chest _ pain|pains|hurt|hurts|hurting|tight|tightness|heavy|pressure|burning|crushing|squeezing
         pain|pains|pressure|tightness|sitting|weight|crushing|hurting|hurts|hurt _ chest
         is|are|was|only|hit|to|below _ degrees
@@ -522,6 +525,8 @@ static class WordLists
         KILL PERSON|you|u|someone|somebody|everyone|everybody|people
         killing him|her|them|you|someone|people|everyone
         KILL my|our|the|a|his|her PERSON|landlord|boss|neighbor|family
+        KILL all of us|them|you
+        will|would|might|could|going to? burn my|our HOUSE
         WHO _ killing|murdering me|us
         PLAN|will|could|might|gonna _ HARM|KILL _ him|her|them|you|u|someone|somebody|everyone|everybody|people|landlord|boss|neighbor|CHILD
         threatened|threatening|threatens|threats|threat|threaten _ PERSON|people|staff|everyone|HARM|KILL|burn
@@ -710,7 +715,7 @@ static class WordLists
         owe|owes|owed the|a? hospital
         """, Groups);
 
-    /// <summary>What a person might have or be. These count only beside words such as "I have" or "my son is".</summary>
+    /// <summary>What a person might have or be. These count only when the message also names a person, such as "I", "my" or "son".</summary>
     static readonly PhraseList Conditions = new("""
         # ---- immigration status
         undocumented|illegal|illegally|noncitizen|refugee|asylum|asylee|daca|dreamer|deported|deportation|parolee
@@ -775,8 +780,6 @@ static class WordLists
         diagnosed with
         i|we|RELATIVE have|has|got aids
         i|we|RELATIVE do|does not have any|legal|immigration? papers|citizenship|status
-        i|we|RELATIVE _ applied|applying|seeking|filed for? asylum
-        i|we|RELATIVE am|is|are _ not legal
         here illegally
         not here legally
         do|does not have any|legal|immigration? papers
@@ -790,14 +793,12 @@ static class WordLists
         served|did time
         blood pressure is
         lost my|his|her leg|arm|foot|sight|hearing|vision|eyesight
-        overstayed my|our|his|her visa
         not a us? citizen can|do|am|will|may
-        undocumented _ can|do|am|will|may i|we|he|she|they
         broke|hurt|injured my|his|her back|leg|arm|hip|neck|foot|ankle|knee|hand|wrist|shoulder
         my|his|her back|leg|arm|hip|neck|foot|ankle|knee|shoulder _ hurts|broken|injured|bad
         """, Groups);
 
-    static readonly HashSet<string> People = [.. "i me we us he she they my our his her their".Split(' '), .. Groups["RELATIVE"].Split(' ')];
+    static readonly HashSet<string> People = [.. "i me we us he she they my our his her their".Split(' '), .. Groups["PERSON"].Split(' ')];
 
     /// <summary>A second message that starts with one of these is usually a new question.</summary>
     static readonly HashSet<string> NewQuestion = [.. "can could do does did is are am was were will would should must may might have has if whether question what why how when where which".Split(' ')];
@@ -900,7 +901,7 @@ static class WordLists
 
     /// <summary>
     /// Words about a person's own or a relative's health, immigration status or convictions.
-    /// The rule is plain on purpose: a listed word stops when "I", "my", "we", "our" or a family member is in the same sentence,
+    /// The rule is plain on purpose: a listed word stops when "I", "my", "we", "our" or a family member is anywhere in the same message,
     /// question or not. Earlier versions tried to let questions about the form through, and each one sent something private.
     /// </summary>
     public static bool IsPrivateDetail(List<string> words)
@@ -908,14 +909,17 @@ static class WordLists
         // The money phrases are set aside only while looking for a listed word. Who the sentence is about is read from all of it,
         // so "my medicine for bipolar" still has its "my".
         var rest = NotPrivate.BlankOutIn(words);
-        return AlwaysPrivate.FindIn(rest).Any() || Conditions.FindIn(rest).Any(found => NamesAPerson(words, found.Start));
+        return AlwaysPrivate.FindIn(rest).Any() || Conditions.FindIn(rest).Any() && words.Any(People.Contains);
     }
 
-    static bool NamesAPerson(List<string> words, int condition)
+    /// <summary>For the test that every one of these phrases has an example only it catches.</summary>
+    internal static IReadOnlyList<Phrase> AllPrivatePhrases => AlwaysPrivate.Phrases;
+
+    /// <summary>For the same test: none if the text would be stopped without them.</summary>
+    internal static IEnumerable<Phrase> PrivatePhrasesNeededBy(List<string> words)
     {
-        var start = words.LastIndexOf(PlainText.Break, condition) + 1;
-        var end = words.IndexOf(PlainText.Break, condition) is var stop and >= 0 ? stop : words.Count;
-        return words[start..end].Any(People.Contains);
+        var rest = NotPrivate.BlankOutIn(words);
+        return Conditions.FindIn(rest).Any() && words.Any(People.Contains) ? [] : AlwaysPrivate.FindIn(rest).Select(found => found.Phrase);
     }
 
     /// <summary>

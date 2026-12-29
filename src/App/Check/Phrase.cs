@@ -36,7 +36,7 @@ sealed class Phrase
 
     public IEnumerable<string> FirstWords => parts[0].Words!;
 
-    public IEnumerable<string> AllWords => parts.SelectMany(part => part.Words ?? []);
+    public IEnumerable<string> AllWords => parts.Where(part => !part.Not).SelectMany(part => part.Words ?? []);
 
     /// <summary>Where the phrase ends if it starts here, or -1.</summary>
     /// <param name="starts">Where sentences start. "_" never skips words from another sentence.</param>
@@ -51,6 +51,7 @@ sealed class Phrase
         {
             for (var skipped = 0; skipped <= LongestGap && at + skipped <= words.Count; skipped++)
             {
+                if (skipped > 0 && words[at + skipped - 1] == PlainText.Break) return -1;
                 if (skipped > 0 && starts is not null && (starts.Contains(at) || starts.Contains(at + skipped))) return -1;
                 if (End(words, at + skipped, part + 1, starts) is var found and >= 0) return found;
             }
