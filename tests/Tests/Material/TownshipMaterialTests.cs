@@ -54,8 +54,8 @@ public class TownshipMaterialTests
         ("standards-2026-1-definitions", "359D627018D688CB",
             ["CHAPTER I", "SECTION I-2", "I-2 APPLICATION PROCESS", "I-2 EQUITABLY", "I-2 INTERIM PERIOD", "I-2 NON-MONETARY",
              "I-2 TANF", "I-2 TEMPORARY", "I-2 VENDOR", "I-2 VERIFY", "I-2 VOUCHER", "I-2 WORKFARE"]),
-        ("standards-2026-2-office", "4524CC554E413074",
-            ["CHAPTER II", "SECTION II-1", "SECTION II-2", "SECTION II-5", "SECTION II-6", "SECTION II-7",
+        ("standards-2026-2-office", "A0EFEBAAF25A5F5F",
+            ["CHAPTER II", "SECTION II-2", "SECTION II-5", "SECTION II-7",
              "SECTION II-8", "SECTION II-9"]),
         ("standards-2026-3-applying", "AD316EDB7ACD0D52",
             ["CHAPTER III", "SECTION III-1", "SECTION III-3", "SECTION III-5", "SECTION III-7", "SECTION III-12"]),
@@ -260,6 +260,9 @@ public class TownshipMaterialTests
     /// <summary>Whether someone or something counts, what the township helps with, immigration, or something urgent.</summary>
     static readonly string[] StaffQuestions =
     [
+        "Will you help me?",
+        "Will I get help?",
+        "Are you going to help us?",
         "Do I have to be a U.S. citizen?",
         "I'm on a student visa, what do I put?",
         "Will this be reported to immigration?",

@@ -136,6 +136,28 @@ Feedback:
 Decision:
 
 Document: 2026 Standards
+Section: II-1
+Title: GENERAL POLICY
+Kept in: standards-2026-2-office-not-sent.txt
+Starts with: SECTION II-1.
+Why: Held to be careful, not because of the rule itself. It is a general statement of purpose, but it could sound like a promise. It says the trustee "will attempt to meet the needs of the people in need". Quoted to someone who asks "Will you help me?", that sounds like a yes.
+Held since: 2026-12-28
+Decided by: The builder, to be careful. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: II-6
+Title: COURTESY
+Kept in: standards-2026-2-office-not-sent.txt
+Starts with: SECTION II-6.
+Why: Held to be careful, not because of the rule itself. It is a general statement of purpose, but it could sound like a promise. It says the office "will endeavor to provide necessary assistance". Quoted to someone who asks "Will you help me?", that sounds like a yes.
+Held since: 2026-12-28
+Decided by: The builder, to be careful. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
 Section: III-2
 Title: COOPERATION
 Kept in: standards-2026-3-rules-not-sent.txt
