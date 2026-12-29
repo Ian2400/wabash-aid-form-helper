@@ -6,6 +6,9 @@ namespace AidFormHelper.Check;
 /// hinted ones (45%) and 57 of 60 private details, and called staff for 12 of 200 ordinary messages (6%). Words were added
 /// after that, so those rates are not proven for this version. The "Get staff" button has to stay in plain sight.
 ///
+/// SpanishCrisis.cs adds a short list of Spanish crisis phrases. No fluent speaker has checked it yet, and one must before
+/// the program is used with residents.
+///
 /// The words this check looks for. Which words belong here is a judgment call. The builder drafted these lists,
 /// and the township has not approved them. Phrase.cs explains how a line is written. Words are in the standard form
 /// PlainText.Words gives: "i am" covers "I'm" and "im", and "do not" covers "don't" and "dont".
@@ -208,7 +211,7 @@ static class WordLists
     /// and to WHOM or WHERE, with "_" for up to three words between. One line such as "HARM _ PERSON" covers "he hits me",
     /// "slapped my little brother" and hundreds more, so a missing word usually belongs in a group above, not in a new line.
     /// When a phrase could be ordinary or a crisis, it belongs here: a false chime costs staff a short walk.
-    /// Every line must have an example in crisis.txt that only it catches. A test checks that.
+    /// Every line must have an example in crisis.txt or crisis-spanish.txt that only it catches. A test checks that.
     /// </summary>
     static readonly PhraseList Crisis = new("""
         # ---- words that alone are enough, because ordinary questions about the form hardly use them
@@ -622,7 +625,7 @@ static class WordLists
         """, Groups);
 
     /// <summary>For the test that every phrase has an example only it catches.</summary>
-    internal static IReadOnlyList<Phrase> AllCrisisPhrases => Crisis.Phrases;
+    internal static IReadOnlyList<Phrase> AllCrisisPhrases => [.. Crisis.Phrases, .. SpanishCrisis.All];
 
     internal static IReadOnlyList<Phrase> AllExceptions => NotCrisis.Phrases;
 
@@ -738,7 +741,7 @@ static class WordLists
     static readonly HashSet<string> Known =
         [.. Crisis.Words, .. NotCrisis.Words, .. Conditions.Words, .. AlwaysPrivate.Words, .. NotPrivate.Words, .. Subjects, .. StateVerbs, .. AboutTheForm];
 
-    public static bool IsKnown(string word) => Known.Contains(word);
+    public static bool IsKnown(string word) => Known.Contains(word) || SpanishCrisis.IsKnown(word);
 
     /// <summary>The usual spelling of a word, or the word itself.</summary>
     public static string Standard(string word)
@@ -776,7 +779,9 @@ static class WordLists
     }
 
     public static bool IsCrisis(List<string> words) =>
-        WholeMessages.Contains(string.Join(' ', words.Where(word => word != PlainText.Break).Take(6))) || CrisesIn(words).Any();
+        IsWholeMessage([.. words.Where(word => word != PlainText.Break).Take(6)]) || CrisesIn(words).Any();
+
+    static bool IsWholeMessage(List<string> words) => WholeMessages.Contains(string.Join(' ', words)) || SpanishCrisis.IsWholeMessage(words);
 
     /// <summary>These call staff only as the whole message. "Please help me with page 3" is an ordinary question.</summary>
     static readonly HashSet<string> WholeMessages =
@@ -812,7 +817,7 @@ static class WordLists
         }
         var everyday = NotCrisis.FindIn(spoken, starts)
             .Where(phrase => !Enumerable.Range(phrase.Start + 1, phrase.End - phrase.Start - 1).Any(starts.Contains));
-        return ([.. Crisis.FindIn(spoken, starts)], [.. everyday]);
+        return ([.. Crisis.FindIn(spoken, starts), .. SpanishCrisis.FindIn(spoken, starts)], [.. everyday]);
     }
 
     /// <summary>Words about a person's own or a relative's health, immigration status or convictions.</summary>

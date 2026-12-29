@@ -32,16 +32,19 @@ sealed class NumberFinder
     static readonly Dictionary<string, int> Ones = Numbered(0,
         "zero one two three four five six seven eight nine",
         "oh won tow thre foru fiv sixe sevin eigth nien",
-        "nought oen twoo tree fuor fife siks sevn eght nin");
+        "nought oen twoo tree fuor fife siks sevn eght nin",
+        "cero uno dos tres cuatro cinco seis siete ocho nueve"); // Spanish, for "mi seguro social es..."
     static readonly Dictionary<string, int> Teens = Numbered(10,
         "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen",
-        "tenn elevin twelv thirten forteen fiveteen sixten seventen eightteen ninteen");
+        "tenn elevin twelv thirten forteen fiveteen sixten seventen eightteen ninteen",
+        "diez elevn doce trece catorce quince dieciseis diecisiete dieciocho diecinueve"); // not "once", which is an English word
     static readonly Dictionary<string, int> Tens = Numbered(2,
         "twenty thirty forty fifty sixty seventy eighty ninety",
-        "twenny thirdy fourty fivty sixtey seventey eightty ninty");
+        "twenny thirdy fourty fivty sixtey seventey eightty ninty",
+        "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa");
 
     static readonly HashSet<string> SpokenSeparators =
-        Set("dash dashes hyphen space dot point slash comma then minus um uh oh");
+        Set("dash dashes guion hyphen space dot point slash comma then minus um uh oh");
     static readonly HashSet<string> Fillers = Set(
         "first start starts starting begin begins beginning and then next followed by plus um uh the rest is are its it last middle second other part ones ending ends finally digits numbers here heres that thats was");
     static readonly HashSet<string> NotANumberBeforeOne = Set("no which this that any each every some the another other");
@@ -50,16 +53,16 @@ sealed class NumberFinder
         "ssn ssns ssnumber social socials socail soical socal sosial soshal socila scoial sociel soial socia soshial soshiel soshul sochial sotial soccial socialsecurity mysocial mysocials myss myssn mysocialsecurity soc ss sosh");
     static readonly HashSet<string> NotAboutTheNumber = Set("worker workers services media work studies distancing life");
     static readonly HashSet<string> SsnWords = Set("ssn ssns ssnumber sosh myssn");
-    static readonly HashSet<string> NumberWords = Set("number numbers num nbr digits digit ends ending pin id");
+    static readonly HashSet<string> NumberWords = Set("number numbers num nbr digits digit ends ending pin id numero termina terminan");
     static readonly HashSet<string> OtherIds = Set(
-        "account accounts acct accnt acount card cards license licence licens lisence liscense routing passport id pin medicaid medicare visa mastercard itin ein ebt serial alien uscis");
-    static readonly HashSet<string> Designators = Set("number numbers num nbr no pin ending ends digits last itin ein");
+        "account accounts acct accnt acount card cards license licence licens lisence liscense routing passport id pin medicaid medicare visa mastercard itin ein ebt serial alien uscis cuenta tarjeta licencia pasaporte");
+    static readonly HashSet<string> Designators = Set("number numbers num nbr no pin ending ends digits last itin ein numero termina terminan");
     static readonly HashSet<string> MoneyWords = Set(
         "rent income pay pays paid paying earn earns earned make makes made owe owes owed bill bills cost costs wages wage salary check checks payment payments benefit benefits deposit spend spent balance total amount");
     static readonly HashSet<string> MoneyOwners = Set("my our the his her their if when and security");
     static readonly HashSet<string> SocialSecurity = Set("security securty secuirty scurity security's sec");
-    static readonly HashSet<string> GetWords = Set("get gets got getting receive receives received draw draws bring brings collect collects");
-    static readonly HashSet<string> PerWords = Set("a per every each monthly weekly yearly annually month week year dollars bucks");
+    static readonly HashSet<string> GetWords = Set("get gets got getting receive receives received draw draws bring brings collect collects recibo recibe recibimos reciben cobro cobra gano gana");
+    static readonly HashSet<string> PerWords = Set("a per every each monthly weekly yearly annually month week year dollars bucks al mensual mensuales");
     static readonly HashSet<string> YearWords = Set("in since for during until till by year from before after tax");
     static readonly HashSet<string> TimeSpans = Set("month months week weeks year years day days job jobs address addresses pay paychecks checks stubs bills payments pages questions lines");
     static readonly HashSet<string> LineWords = Set("line lines page pages question questions item items box boxes section sections row rows number numbers step steps");
@@ -445,11 +448,13 @@ sealed class NumberFinder
     bool IsSocial(int at) =>
         SocialWords.Contains(TextAt(at)) && !NotAboutTheNumber.Contains(TextAt(at + 1)) && TextAt(at + 2) != "office"
         || TextAt(at) == "s" && TextAt(at + 1) == "s" && GapAt(at + 1).Trim() is "" or "."
+        || TextAt(at) == "seguro" && TextAt(at - 1) == "de" && TextAt(at - 2) == "numero"
         || TextAt(at) is "so" or "soc" && SocialSecurity.Contains(TextAt(at + 1))
         || TextAt(at) is "tax" or "taxpayer" && TextAt(at + 1) is "id" or "identification";
 
     bool IsLastFour(int at) =>
         TextAt(at) is "last" or "final" && TextAt(at + 1) is "four" or "4" or "foru" or "fuor" && !TimeSpans.Contains(TextAt(at + 2))
+        || TextAt(at) == "ultimos" && TextAt(at + 1) is "cuatro" or "4" && TextAt(at + 2) is not ("meses" or "anos" or "cheques" or "recibos" or "pagos")
         || TextAt(at) == "last" && TextAt(at + 1) == "for" && TextAt(at + 2) is "digits" or "numbers"
         || TextAt(at) is "four" or "4" && TextAt(at + 1) == "last" && TextAt(at + 2) is "digits" or "numbers";
 

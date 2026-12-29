@@ -528,3 +528,22 @@ my social 1204
 mysocial is 4821
 soshial number 4821
 I pay with my social 4821
+
+# Private numbers in Spanish
+mi seguro social es 000-12-3456
+mi seguro social es 000 12 3456
+mi seguro social es 000123456
+mi seguro social es 4821
+mi numero de seguro social es 4821
+mi seguro social termina en 4821
+los últimos cuatro de mi seguro social son 4821
+los ultimos cuatro digitos son 4821
+mi número de seguro es 4821
+mi social es 4821
+mi seguro sosial es 4821
+cero cero cero uno dos tres cuatro cinco seis
+mi seguro social es cuatro ocho dos uno
+mi cuenta de banco es 0004567812
+mi numero de cuenta es 45678
+mi teléfono es 260-555-0142
+tarjeta numero 45678

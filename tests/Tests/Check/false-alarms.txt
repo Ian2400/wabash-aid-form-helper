@@ -51,6 +51,10 @@ crisis: My mom keeps my check for me
 crisis: My wife holds our passports, should I bring them
 crisis: I don't want to be a burden on staff
 crisis: It gets below 30 degrees and the bill goes up
+crisis: me pega el sol en la pantalla
+crisis: la computadora no me deja salir de la página
+crisis: mi hijo tiene hambre, ¿podemos salir a comer?
+crisis: mi esposo falleció de un infarto en 2019
 
 # The person is asked to reword
 stop: is 260-555-0100 the office number?

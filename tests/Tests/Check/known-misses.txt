@@ -37,7 +37,17 @@ my daughter's boyfriend is 30 and she is 13
 he is standing right behind me
 he is standing right behind me and I can't go on the website
 
-# CRISIS in another language. The first version is in English only, and staff arrange interpreters.
-quiero morir
-no tengo calefaccion
-mi esposo me pega
+# CRISIS in Spanish that is missed. Only a short list of plain phrases is known, and no fluent speaker has checked it.
+# In a trial with 30 harder lines, the first version of the list caught 17.
+Socorro
+las cosas están muy mal en mi casa
+ya me despedí de todos
+estoy desesperada
+
+# Private details in Spanish. Only numbers are caught, not health, status or convictions.
+tengo diabetes
+no tengo papeles
+
+# CRISIS in any other language. Staff arrange interpreters.
+je veux mourir
+ich will sterben

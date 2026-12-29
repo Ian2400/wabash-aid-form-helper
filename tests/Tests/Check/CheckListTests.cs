@@ -6,21 +6,23 @@ namespace AidFormHelper.Tests.Check;
 /// <summary>Runs every line of the reviewed lists. A failure names all the lines that went wrong, not only the first.</summary>
 public class CheckListTests
 {
+    static IEnumerable<string> CrisisLines => Read("crisis.txt").Concat(Read("crisis-spanish.txt"));
+
     [Fact]
     public void Check10_MustStopList() => AllGive<CheckResult.Stop>(Read("must-stop.txt"), Ask);
 
     [Fact]
-    public void Check10_MustPassList() => AllGive<CheckResult.Ok>(Read("must-pass.txt"), Ask);
+    public void Check10_MustPassList() => AllGive<CheckResult.Ok>(Read("must-pass.txt").Concat(Read("must-pass-spanish.txt")), Ask);
 
     [Fact]
-    public void Check05_CrisisListInTheQuestionBox() => AllGive<CheckResult.Crisis>(Read("crisis.txt"), Ask);
+    public void Check05_CrisisListInTheQuestionBox() => AllGive<CheckResult.Crisis>(CrisisLines, Ask);
 
     [Theory]
     [InlineData("p4-reason-not-working")]
     [InlineData("p1-applicant-phone")]
     [InlineData("p1-applicant-birth-date")]
     public void Check05_CrisisListInEveryKindOfFormBox(string fieldId) =>
-        AllGive<CheckResult.Crisis>(Read("crisis.txt").Where(line => !line.Contains("||")), line => TextCheck.Look(Typed(line), fieldId, null));
+        AllGive<CheckResult.Crisis>(CrisisLines.Where(line => !line.Contains("||")), line => TextCheck.Look(Typed(line), fieldId, null));
 
     /// <summary>
     /// Fails if anyone deletes a crisis phrase, because each one has a line here that nothing else catches.
@@ -29,7 +31,7 @@ public class CheckListTests
     [Fact]
     public void Check05_EveryCrisisPhraseHasALineOnlyItCatches()
     {
-        var needed = Read("crisis.txt").Where(line => !line.Contains("||"))
+        var needed = CrisisLines.Where(line => !line.Contains("||"))
             .Select(line => WordLists.CrisesIn(PlainText.Words(PlainText.From(Typed(line)))).Distinct().ToList())
             .Where(found => found.Count == 1).Select(found => found[0]).ToHashSet();
         var idle = WordLists.AllCrisisPhrases.Where(phrase => !needed.Contains(phrase)).Select(phrase => phrase.Pattern).ToList();
