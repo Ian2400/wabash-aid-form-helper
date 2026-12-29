@@ -79,8 +79,8 @@ static partial class Lettering
     /// <summary>
     /// Exactly two lines of small print, or null if the words do not fit that way. The break is where the person made
     /// theirs, or else after the first comma that leaves more than a word like "No," on the first line, or else as late
-    /// as there is room. Except where the person broke the line, it avoids breaks after which either line alone could be
-    /// read as a different number.
+    /// as there is room. Except where the person broke the line, it avoids the common breaks after which either line
+    /// alone could be read as a different number.
     /// </summary>
     public static List<Line>? WriteTwoSmall(string text, IReadOnlyList<XRect> places)
     {
@@ -237,7 +237,7 @@ static partial class Lettering
 
     // The line break \n stands where the words would be parted.
     [GeneratedRegex("""
-        [0-9][.,]?\n[0-9]{3}(?![0-9])                 # $1 / 200
+        (?<![0-9])[0-9]{1,3}[.,]?\n[0-9]{3}(?![0-9]) # $1 / 200, but not two phone numbers
         | (?<![0-9])[0-9]{3}\.?\n[0-9]{4}(?![0-9])    # 555 / 0142
         | \([0-9]{3}\)\n                              # (765) / 555-0142
         | (?<![0-9/])[0-9]+\n[0-9]/[0-9](?![0-9/])    # 3 / 1/2, but not the dates 12/1 / 12/8

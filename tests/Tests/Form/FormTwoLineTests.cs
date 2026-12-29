@@ -215,6 +215,18 @@ public class FormTwoLineTests
     [InlineData("payment.amount", 0, "it came to $1. 200", "it came to")]
     [InlineData("relative.contact", 1, "765 555. 0142 or 765 555. 0187", "765 555. 0142 or")]
     // These may be parted.
+    [InlineData("relative.contact", 0, "765-555-0142, 765-555-0187", "765-555-0142,")]
+    [InlineData("relative.contact", 0, "765-555-0142 765-555-0187", "765-555-0142")]
+    [InlineData("relative.contact", 0, "765 555 0142, 765 555 0187", "765 555 0142,")]
+    [InlineData("relative.contact", 0, "765 555 0142 765 555 0187", "765 555 0142")]
+    [InlineData("relative.contact", 0, "765.555.0142, 765.555.0187", "765.555.0142,")]
+    [InlineData("relative.contact", 0, "home 765-555-0142, 765-555-0187", "home 765-555-0142,")]
+    [InlineData("relative.contact", 3, "765-555-0142, 765-555-0187", "765-555-0142,")]
+    [InlineData("relative.contact", 3, "765-555-0142 765-555-0187", "765-555-0142")]
+    [InlineData("relative.contact", 3, "765 555 0142, 765 555 0187", "765 555 0142,")]
+    [InlineData("relative.contact", 3, "765 555 0142 765 555 0187", "765 555 0142")]
+    [InlineData("relative.contact", 3, "765.555.0142, 765.555.0187", "765.555.0142,")]
+    [InlineData("relative.contact", 3, "home 765-555-0142, 765-555-0187", "home 765-555-0142,")]
     [InlineData("debt.purchased", 0, "December 15, 2026", "December 15,")]
     [InlineData("debt.last-paid", 0, "12/1, 12/8, 12/15, 12/22", "12/1,")]
     [InlineData("debt.last-paid", 0, "12/1 12/8 12/15 12/22", "12/1 12/8 12/15")]
@@ -232,7 +244,7 @@ public class FormTwoLineTests
 
     [Theory]
     [InlineData("payment.amount", "$1 200 000 000 000 000")]
-    [InlineData("relative.contact", "765 555 0142 765 555 0187")]
+    [InlineData("relative.contact", "$1 200 300 400 500 600 700 800")]
     [InlineData("debt.purchased", "12 / 15 / 2026 / 12 / 16")]
     [InlineData("property.years-owned", "about 3 1/2 years")] // too narrow for "3 1/2 years"
     public void Check08_NothingCutOff_WithNoOtherBreakANumberIsReported(string id, string text) =>
