@@ -85,14 +85,14 @@ static class FormReader
     /// <summary>True if the instructions put any ink on the page: a line, a filled shape or words.</summary>
     public static bool Draws(string added) => Regex.IsMatch(added, @"(^|\s)(S|s|f|F|B|b|f\*|B\*|b\*|Tj|TJ|Do)(\s|$)");
 
-    /// <summary>One page as Windows shows it. Same as FormCheck.Look, for tests that look at hundreds of forms.</summary>
-    public static async Task<FormCheck.Picture> LookAt(byte[] pdf, int page)
+    /// <summary>One page as Windows shows it. Same as FormCheck.Look, for tests that look at hundreds of forms or need smaller dots.</summary>
+    public static async Task<FormCheck.Picture> LookAt(byte[] pdf, int page, int dotsPerPoint = PixelsPerPoint)
     {
         using var file = new InMemoryRandomAccessStream();
         await file.WriteAsync(pdf.AsBuffer());
         using var shown = (await Windows.Data.Pdf.PdfDocument.LoadFromStreamAsync(file)).GetPage((uint)page - 1);
         using var image = new InMemoryRandomAccessStream();
-        await shown.RenderToStreamAsync(image, new() { DestinationWidth = (uint)Math.Round(shown.Size.Width * 72 / 96 * PixelsPerPoint) });
+        await shown.RenderToStreamAsync(image, new() { DestinationWidth = (uint)Math.Round(shown.Size.Width * 72 / 96 * dotsPerPoint) });
         var decoder = await BitmapDecoder.CreateAsync(image);
         var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, new(),
             ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);

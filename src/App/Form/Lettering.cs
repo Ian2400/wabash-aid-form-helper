@@ -78,30 +78,37 @@ static partial class Lettering
 
     /// <summary>
     /// Exactly two lines of small print, or null if the words do not fit that way. The break is where the person made
-    /// theirs, or else after a comma, or else as late as there is room.
+    /// theirs, or else after the first comma that leaves more than a word like "No," on the first line, or else as late
+    /// as there is room. Only the person's own break may part a sum, a date or a phone number.
     /// </summary>
     public static List<Line>? WriteTwoSmall(string text, IReadOnlyList<XRect> places)
     {
         var words = Words(text);
         var typed = text.Split('\n').Select(line => Words(line).Length).Where(count => count > 0).ToArray();
-        string First(int count) => string.Join(' ', words[..count]);
-        string Second(int count) => string.Join(' ', words[count..]);
-        var breaks = Enumerable.Range(1, Math.Max(0, words.Length - 1))
-            .TakeWhile(count => Width(First(count), Small) <= places[0].Width - Overhang)
-            .Where(count => Width(Second(count), Small) <= places[1].Width - Overhang).ToList();
-        if (breaks.Count == 0) return null;
-        var at = typed.Length == 2 && breaks.Contains(typed[0]) ? typed[0]
-            : breaks.Find(count => words[count - 1].EndsWith(',')) is > 0 and var comma ? comma : breaks[^1];
+        var fits = new List<List<Line>>();
+        for (var count = 1; count < words.Length; count++)
+        {
+            var (first, second) = (string.Join(' ', words[..count]), string.Join(' ', words[count..]));
+            if (Width(first, Small) > places[0].Width - Overhang) break;
+            if (TwoSmall(first, second, places) is not { } lines) continue;
+            if (typed.Length == 2 && typed[0] == count) return lines;
+            if (!PartsANumber().IsMatch($"{first}\n{second}")) fits.Add(lines);
+        }
+        return fits.Find(lines => lines[0].Text is { Length: > 4 } first && first.EndsWith(',')) ?? fits.LastOrDefault();
+    }
 
-        var (up, down) = Reach(First(at));
-        var (nextUp, nextDown) = Reach(Second(at));
+    static List<Line>? TwoSmall(string first, string second, IReadOnlyList<XRect> places)
+    {
+        if (Width(second, Small) > places[1].Width - Overhang) return null;
+        var (up, down) = (first.Max(SmallUp), first.Max(Down));
+        var (nextUp, nextDown) = (second.Max(SmallUp), second.Max(Down));
         var next = places[1].Bottom - nextDown * Small.Size;
-        // The first line sits at the bottom of its place, and moves only if an accent needs the room.
+        // The first line sits at the bottom of its place, and moves only if an accent or a tail needs the room.
         var highest = places[0].Y + up * Small.Size;
         var lowest = next - (nextUp + down) * Small.Size;
         if (highest > lowest) return null;
-        var first = Math.Clamp(places[0].Bottom - down * Small.Size, highest, lowest);
-        return [new(First(at), places[0].X + Overhang, first, Small), new(Second(at), places[1].X + Overhang, next, Small)];
+        var line = Math.Clamp(places[0].Bottom - down * Small.Size, highest, lowest);
+        return [new(first, places[0].X + Overhang, line, Small), new(second, places[1].X + Overhang, next, Small)];
     }
 
     /// <summary>Short number parts, each centered in its own space between the form's slashes or dashes.</summary>
@@ -203,6 +210,14 @@ static partial class Lettering
         _ => 0.985,
     };
 
+    /// <summary>
+    /// The same from the font's own outlines, for two lines in a low row: most accented small letters are no taller than
+    /// h. The first five listed are, and the last two are taller than other capitals. Print at 9 point and up keeps the rounder numbers, so that it never moves.
+    /// </summary>
+    internal static double SmallUp(char letter) =>
+        letter > '\u017F' || "\u00E5\u0123\u0125\u013A\u016F\u015A\u016E".Contains(letter) ? Up(letter)
+        : char.IsLower(letter) ? 0.745 : Math.Min(Up(letter), 0.885);
+
     // The last is for tails such as the one on \u00E7, which Windows draws a little lower than the font says.
     static double Down(char letter) =>
         letter < 0x80 || (letter <= 0xFF && !"\u00A6\u00B8\u00C7\u00E7\u00B5\u00FD\u00FE\u00FF".Contains(letter)) ? 0.215 : 0.27;
@@ -218,6 +233,11 @@ static partial class Lettering
 
     [GeneratedRegex(@"^(\(?(?<area>[0-9]{3})\)?[\s.-]*)?(?<first>[0-9]{3})[\s.-]*(?<last>[0-9]{4})$")]
     private static partial Regex Phone();
+
+    // The line break stands where the words would be parted: "$1 / 200" or "2, / 450", "555 / 0142", "3 - / 1" or
+    // "3 / - 1", "$ / 200", beside a slash that stands alone, and "(765) / 555-0142".
+    [GeneratedRegex(@"[0-9],?\n[0-9]{3}(?![0-9])|(?<![0-9])[0-9]{3}\n[0-9]{4}(?![0-9])|(?<![0-9/])[0-9]{1,3}( -\n|\n- )[0-9]|\$\n|(^| )/\n|\n/( |$)|\([0-9]{3}\)\n")]
+    private static partial Regex PartsANumber();
 
     [GeneratedRegex("^[0-9]+([.][0-9]+)?$")]
     private static partial Regex Number();
