@@ -412,6 +412,132 @@ public class StartTests
         }
     }
 
+    [Fact]
+    public async Task Check26_StaffPagesShown_WhenALinkInTheMaterialLeadsBackOrElsewhere()
+    {
+        var place = Directory.CreateTempSubdirectory("helper-test-");
+        var links = new List<string>();
+        string Link(string link, DirectoryInfo target)
+        {
+            Cmd($"mklink /J \"{link}\" \"{target.FullName}\"");
+            links.Add(link);
+            return link;
+        }
+
+        try
+        {
+            async Task<HttpStatusCode> StaffPage(string materialFolder)
+            {
+                await using var helper = await Helper.StartAsync(TestParts, materialFolder);
+                using var window = NewWindow();
+                Assert.Equal(HttpStatusCode.OK, await Get(window, helper.OpeningAddress));
+                return await Get(window, helper.Address + "/staff-test");
+            }
+
+            var me = WindowsIdentity.GetCurrent().User!;
+            var material = place.CreateSubdirectory("material");
+            var inner = material.CreateSubdirectory("documents");
+            File.WriteAllText(Path.Combine(inner.FullName, "approved.txt"), "approved words");
+
+            // One link leads back into the folder and never ends. The other leads to a file this account cannot change.
+            var elsewhere = place.CreateSubdirectory("elsewhere");
+            var outside = new FileInfo(Path.Combine(elsewhere.FullName, "outside.txt"));
+            File.WriteAllText(outside.FullName, "not material");
+            var loop = Link(Path.Combine(inner.FullName, "loop"), material);
+            Link(Path.Combine(material.FullName, "away"), elsewhere);
+            using (Deny(outside, FileSystemRights.WriteData, me))
+                Assert.Equal(HttpStatusCode.OK, await StaffPage(material.FullName));
+            Assert.Equal(["approved.txt", "loop"], inner.GetFileSystemInfos().Select(entry => entry.Name).Order());
+
+            // The visit account may change nothing, and a link must not help it.
+            using (Deny(inner, FileSystemRights.CreateFiles, me))
+                Assert.Equal(HttpStatusCode.NotFound, await StaffPage(material.FullName));
+            using (Deny(new FileInfo(Path.Combine(inner.FullName, "approved.txt")), FileSystemRights.WriteData, me))
+                Assert.Equal(HttpStatusCode.NotFound, await StaffPage(material.FullName));
+
+            // Nothing but a link is no material, even if this account may change what it leads to.
+            var onlyLink = place.CreateSubdirectory("only-link");
+            Link(Path.Combine(onlyLink.FullName, "documents"), elsewhere);
+            Assert.Equal(HttpStatusCode.NotFound, await StaffPage(onlyLink.FullName));
+
+            // The material folder is itself a link, so what it holds cannot be judged.
+            var asLink = Link(Path.Combine(place.FullName, "as-link"), elsewhere);
+            Assert.Equal(HttpStatusCode.NotFound, await StaffPage(asLink));
+
+            // A link this account may not take away. Windows also allows that through the folder, so both ways are closed.
+            using (Deny(inner, FileSystemRights.DeleteSubdirectoriesAndFiles, me))
+            {
+                Assert.Equal(HttpStatusCode.OK, await StaffPage(material.FullName));
+                Cmd($"icacls \"{loop}\" /deny *{me}:(D) /L");
+                try
+                {
+                    Assert.Equal(HttpStatusCode.NotFound, await StaffPage(material.FullName));
+                }
+                finally
+                {
+                    Cmd($"icacls \"{loop}\" /reset /L");
+                }
+            }
+        }
+        finally
+        {
+            links.ForEach(Directory.Delete); // the links only, first, because .NET cannot remove a folder that holds one
+            place.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Check26_StaffPagesHidden_WhenTheOnlyFileIsALink()
+    {
+        var place = Directory.CreateTempSubdirectory("helper-test-");
+        try
+        {
+            async Task<HttpStatusCode> StaffPage()
+            {
+                await using var helper = await Helper.StartAsync(TestParts, Path.Combine(place.FullName, "material"));
+                using var window = NewWindow();
+                await Get(window, helper.OpeningAddress);
+                return await Get(window, helper.Address + "/staff-test");
+            }
+
+            var material = place.CreateSubdirectory("material");
+            var outside = new FileInfo(Path.Combine(place.FullName, "outside.txt"));
+            File.WriteAllText(outside.FullName, "not material");
+            try
+            {
+                File.CreateSymbolicLink(Path.Combine(material.FullName, "link.txt"), outside.FullName);
+            }
+            catch (IOException)
+            {
+                Assert.Skip("This Windows account may not make links to files.");
+            }
+
+            Assert.Equal(HttpStatusCode.NotFound, await StaffPage());
+
+            // With a real file beside it, only the link itself has to be changeable, not the file it leads to.
+            File.WriteAllText(Path.Combine(material.FullName, "approved.txt"), "approved words");
+            using (Deny(outside, FileSystemRights.WriteData, WindowsIdentity.GetCurrent().User!))
+                Assert.Equal(HttpStatusCode.OK, await StaffPage());
+        }
+        finally
+        {
+            place.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>Windows' own commands, for what .NET cannot do: links that need no special rights, and rights on a link itself.</summary>
+    static void Cmd(string command)
+    {
+        using var run = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/d /c {command}")
+        {
+            RedirectStandardOutput = true,
+            CreateNoWindow = true,
+        })!;
+        run.StandardOutput.ReadToEnd();
+        run.WaitForExit();
+        Assert.Equal(0, run.ExitCode);
+    }
+
     /// <summary>
     /// What Windows often gives ordinary accounts in a new folder: add files and do anything with one's own,
     /// but only read what others put there.

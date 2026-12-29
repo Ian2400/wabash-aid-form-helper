@@ -19,3 +19,8 @@ calibration-draft.md
 
 # Made on the office computer, not published
 go-live-record.json
+# Approval records and copies hold names: any name with "approval" and then ".json" in it,
+# unless a letter comes right after ".json" or the name ends in ".cs"
+*approval*.json
+*approval*.json[!a-z]*
+!*approval*.json*.cs
