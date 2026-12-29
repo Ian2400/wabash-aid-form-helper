@@ -1,0 +1,13 @@
+# Exact items that may appear in this public repository. RepoTests.cs reads this file.
+# To allow another one, add a line: kind | the exact item | why it is already public
+# - email address: public office addresses only, never one person's own address.
+# - key: only the name of a setting, never a key itself.
+# - local path: the whole path. It allows nothing beneath it. A page address that holds /home/ goes here too.
+# - old version: one past version of one file, by its full git id, after someone has read it. Never for a real leak.
+email address | ta@wabashtownship79.in.gov | township assistance office, printed on the township's January 2025 checklist
+email address | trustee@wabashtownship79.in.gov | the trustee's office, printed on the township's January 2025 checklist
+key | ANTHROPIC_API_KEY | the usual name of the setting that holds the AI service's key
+local path | C:\Windows\System32\spool\PRINTERS | where every Windows computer keeps waiting print copies
+local path | C:\Program Files\dotnet | where .NET is installed on every Windows computer
+local path | C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe | where Edge is installed on most Windows computers
+old version | 54f1c2fd077619afd442128c3aa3f85b2053eb87 | tests/Tests/RepoTests.cs before the rules got stricter; it holds only made-up examples

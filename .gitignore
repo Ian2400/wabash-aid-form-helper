@@ -4,13 +4,18 @@ obj/
 *.user
 .vs/
 TestResults/
+publish/
+trial.pdf
 
 # Secrets never belong here
 *.key
 .env
 secrets.json
 
-# Planning papers: legal questions and pre-decision Board material, kept private for now
+# Local working files, not published
 specs/
 docs/decisions/
 calibration-draft.md
+
+# Made on the office computer, not published
+go-live-record.json
