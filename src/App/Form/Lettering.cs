@@ -87,7 +87,8 @@ static partial class Lettering
         return null;
     }
 
-    /// <summary>Month, day and year as given, any of them blank. Null if the text is not a date in numbers, or no such day exists.</summary>
+    /// <summary>Month, day and year as given, any of them blank. Null if the text is not
+    /// a date in numbers, not a real date, or not in an order this program reads.</summary>
     public static string[]? DateParts(string text)
     {
         var match = MonthDayYear().Match(text);
@@ -96,7 +97,10 @@ static partial class Lettering
         return match.Success && parts.Any(part => part.Length > 0) && Exists(parts) ? parts : null;
     }
 
-    /// <summary>True for three numbers written like a date when there is no such day, such as 31/12/1985.</summary>
+    /// <summary>
+    /// True for three numbers written like a date that are not a real date, or not in an order this program reads,
+    /// such as 31/12/1985 or 2026/12/01.
+    /// </summary>
     public static bool IsImpossibleDate(string text) => ThreeNumbers().IsMatch(text) && DateParts(text.Replace('.', '/')) is null;
 
     static bool Exists(string[] parts)

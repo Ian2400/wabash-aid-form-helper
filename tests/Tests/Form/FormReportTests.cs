@@ -249,6 +249,34 @@ public class FormReportTests
         Assert.Equal(("Second", "Quit"), (Words(filled)[3], Words(filled)[2]));
     }
 
+    [Fact]
+    public void Check08_NothingCutOff_StaffAreToldWhoseAnswersHoldTheSharedLines()
+    {
+        // Three adults are on page 4. Adult 1 answered other questions, so adult 2 holds the lines, not the first adult on the page.
+        var filled = Fill(With(("name.last", 0, "One"), ("property.address", 1, "Second"), ("property.address", 2, "Third"),
+            ("property.years-owned", 2, "9"), ("request", 0, string.Join(' ', Enumerable.Repeat("endless", 200)))));
+        Assert.Equal("Second", Words(filled)[3]);
+        Assert.Equal([("property.address", 2, Reason.SharedLinesTaken, (int?)1), ("property.years-owned", 2, Reason.SharedLinesTaken, 1), ("request", 0, Reason.TooLong, null)],
+            filled.NotPrinted.Select(left => (left.FieldId, left.Row, left.Reason, left.LinesHeldByRow)));
+    }
+
+    [Fact]
+    public void Check08_NothingCutOff_TheScreenIsToldWhichAnswersAreBeingPushedOff()
+    {
+        var answers = With(("property.address", 1, "Second"), ("employment-status.explanation", 1, "Quit"));
+        Assert.Empty(FormFiller.WouldNotPrint(Map, answers));
+
+        answers.Write("property.years-owned", "9", 0); // adult 1 begins to type
+        Assert.Equal([("property.address", 1, (int?)0)],
+            FormFiller.WouldNotPrint(Map, answers, "property.years-owned", 0).Select(left => (left.FieldId, left.Row, left.LinesHeldByRow)));
+
+        // Only for lines in the same group, and only for the adult who holds them.
+        answers.Write("employment-status.explanation", "Fired", 0);
+        Assert.Equal(["property.address"], FormFiller.WouldNotPrint(Map, answers, "property.years-owned", 0).Select(left => left.FieldId));
+        Assert.Empty(FormFiller.WouldNotPrint(Map, answers, "employment-status.laid-off-date", 0));
+        Assert.Empty(FormFiller.WouldNotPrint(Map, answers, "property.years-owned", 2));
+    }
+
     // ---- Gaps
 
     [Fact]

@@ -10,10 +10,14 @@ public enum Reason
     /// <summary>It has a letter that the program's font cannot print properly.</summary>
     LetterNotAvailable,
 
-    /// <summary>The form's print calls for a date, phone number or number in figures, and this is something else, or a date that does not exist.</summary>
+    /// <summary>The form's print calls for a date, phone number or number in figures, and this is something else:
+    /// words, not a real date, or not in an order this program reads.</summary>
     WrongShape,
 
-    /// <summary>All the adults on the page share these lines, and an adult listed before this one has answered.</summary>
+    /// <summary>
+    /// The adults on the page share these lines, and they went to another adult, given in <see cref="NotPrinted.LinesHeldByRow"/>.
+    /// See <see cref="FieldInfo.Shared"/> for the rule.
+    /// </summary>
     SharedLinesTaken,
 }
 
@@ -27,6 +31,9 @@ public sealed record NotPrinted(string FieldId, int Row, string Label, int PdfPa
 
     /// <summary>Where on that page it belongs, such as "second line". Null for an item asked only once.</summary>
     public string? Place { get; init; }
+
+    /// <summary>For SharedLinesTaken only, the row of the adult whose answers hold the lines. Otherwise null.</summary>
+    public int? LinesHeldByRow { get; init; }
 
     /// <summary>For a name that is repeated from page 1, the items it is made of. Otherwise empty.</summary>
     public IReadOnlyList<string> FilledFrom { get; init; } = [];

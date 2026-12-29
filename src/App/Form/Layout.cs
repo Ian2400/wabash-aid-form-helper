@@ -123,17 +123,18 @@ sealed class Layout
         }
 
         // One adult gets the whole group of shared lines, so that one adult's address never stands beside another's mortgage.
-        var group = map.Items.Where(other => other.Block == item.Block && Group(other) == Group(item)).ToList();
+        var group = map.Items.Where(other => other.Block == item.Block && GroupOf(other.Id) == GroupOf(item.Id)).ToList();
         int? owner = null;
         foreach (var row in RowsOn(block.SharedBy, copy).Where(row => group.Any(other => answers[other.Id, row].Count > 0)))
         {
             owner ??= row;
             if (row == owner) Place(item, row, 0, pdfPage);
-            else if (answers[item.Id, row].Count > 0) Leave(item, row, pdfPage, Reason.SharedLinesTaken);
+            else if (answers[item.Id, row].Count > 0) Leave(item, row, pdfPage, Reason.SharedLinesTaken, owner);
         }
-
-        static string Group(FormMap.Item item) => item.Id.Split('.')[0];
     }
+
+    /// <summary>The group of shared lines an item is in, by the first part of its id.</summary>
+    public static string GroupOf(string fieldId) => fieldId.Split('.')[0];
 
     void Place(FormMap.Item item, int row, int place, int pdfPage)
     {
@@ -172,10 +173,11 @@ sealed class Layout
         return text.Length == 0 ? (null, Reason.WrongShape) : (Lettering.Write(text, areas, item.AtBottom), Reason.TooLong);
     }
 
-    void Leave(FormMap.Item item, int row, int pdfPage, Reason reason) => notPrinted.Add(new(item.Id, row, item.Label, pdfPage, reason)
+    void Leave(FormMap.Item item, int row, int pdfPage, Reason reason, int? heldBy = null) => notPrinted.Add(new(item.Id, row, item.Label, pdfPage, reason)
     {
         RowName = item.Block is null ? null : RowName(RowsOf(item.Block), row),
         Place = item.Block is null ? null : PlaceName(item.Block, row),
+        LinesHeldByRow = heldBy,
         FilledFrom = item.FilledFrom ?? [],
     });
 

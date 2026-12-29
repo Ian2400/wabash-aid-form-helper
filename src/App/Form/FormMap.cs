@@ -24,7 +24,9 @@ public sealed record FieldInfo(string Id, int Page, string Kind, string Label, i
 
     /// <summary>
     /// True for lines that all the adults on a page share. Give the answer under the number of the adult who answers.
-    /// If two adults on one page answer, only the first adult's answers print, and the others are reported.
+    /// Lines whose ids begin alike, such as all of "property.", are one group. On each page the whole group goes to the
+    /// lowest-numbered adult on that page who answered any line of it. Every other adult's answers in the group are left
+    /// off and reported, even for lines the first adult left blank.
     /// </summary>
     public bool Shared { get; init; }
 

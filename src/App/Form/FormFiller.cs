@@ -52,10 +52,13 @@ public static class FormFiller
 
     /// <summary>
     /// The same for one answer, given the others so far. For a first or last name it includes the name lines on pages 3
-    /// and 4, which repeat it.
+    /// and 4, which repeat it. For a shared line it includes other adults' answers that this adult's answers push off the
+    /// same group of lines, so look at each result's Row.
     /// </summary>
     public static IReadOnlyList<NotPrinted> WouldNotPrint(FormMap map, AnswerSet answers, string fieldId, int row = 0) =>
-        [.. WouldNotPrint(map, answers).Where(left => left.Row == row && (left.FieldId == fieldId || left.FilledFrom.Contains(fieldId)))];
+        [.. WouldNotPrint(map, answers).Where(left =>
+            left.Row == row && (left.FieldId == fieldId || left.FilledFrom.Contains(fieldId))
+            || left.LinesHeldByRow == row && map.Find(fieldId) is { Shared: true } && Layout.GroupOf(left.FieldId) == Layout.GroupOf(fieldId))];
 
     /// <summary>
     /// Adds a copy of one of the blank form's pages. PDFsharp copies the page's layer along with it, but does not add
