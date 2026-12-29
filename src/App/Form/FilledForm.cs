@@ -4,7 +4,7 @@ namespace AidFormHelper.Form;
 
 public enum Reason
 {
-    /// <summary>There is not enough room, even at 9 point.</summary>
+    /// <summary>There is not enough room, even at 9 point, or on two lines at 8 point where the form has room for them.</summary>
     TooLong,
 
     /// <summary>It has a letter that the program's font cannot print properly.</summary>

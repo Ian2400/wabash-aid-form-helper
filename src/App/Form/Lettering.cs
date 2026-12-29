@@ -10,10 +10,12 @@ namespace AidFormHelper.Form;
 /// <summary>Words ready to draw: where each piece starts, in points.</summary>
 sealed record Line(string Text, double X, double Baseline, XFont Font);
 
-/// <summary>Works out whether an answer can be printed whole in its place. It never cuts one or goes below 9 point.</summary>
+/// <summary>Works out whether an answer can be printed whole in its place. It never cuts one. Print is 10 to 9 point,
+/// or 8 point for an answer that then takes exactly two lines.</summary>
 static partial class Lettering
 {
     static readonly XFont[] Sizes = [HelperFont.Create(10), HelperFont.Create(9.5), HelperFont.Create(9)];
+    static readonly XFont Small = HelperFont.Create(8);
 
     // Measuring needs a drawing surface, and this one is never saved.
     static readonly XGraphics Ruler = XGraphics.CreateMeasureContext(new XSize(612, 792), XGraphicsUnit.Point, XPageDirection.Downwards);
@@ -72,6 +74,34 @@ static partial class Lettering
             if (!tooTall) return drawn;
         }
         return null;
+    }
+
+    /// <summary>
+    /// Exactly two lines of small print, or null if the words do not fit that way. The break is where the person made
+    /// theirs, or else after a comma, or else as late as there is room.
+    /// </summary>
+    public static List<Line>? WriteTwoSmall(string text, IReadOnlyList<XRect> places)
+    {
+        var words = Words(text);
+        var typed = text.Split('\n').Select(line => Words(line).Length).Where(count => count > 0).ToArray();
+        string First(int count) => string.Join(' ', words[..count]);
+        string Second(int count) => string.Join(' ', words[count..]);
+        var breaks = Enumerable.Range(1, Math.Max(0, words.Length - 1))
+            .TakeWhile(count => Width(First(count), Small) <= places[0].Width - Overhang)
+            .Where(count => Width(Second(count), Small) <= places[1].Width - Overhang).ToList();
+        if (breaks.Count == 0) return null;
+        var at = typed.Length == 2 && breaks.Contains(typed[0]) ? typed[0]
+            : breaks.Find(count => words[count - 1].EndsWith(',')) is > 0 and var comma ? comma : breaks[^1];
+
+        var (up, down) = Reach(First(at));
+        var (nextUp, nextDown) = Reach(Second(at));
+        var next = places[1].Bottom - nextDown * Small.Size;
+        // The first line sits at the bottom of its place, and moves only if an accent needs the room.
+        var highest = places[0].Y + up * Small.Size;
+        var lowest = next - (nextUp + down) * Small.Size;
+        if (highest > lowest) return null;
+        var first = Math.Clamp(places[0].Bottom - down * Small.Size, highest, lowest);
+        return [new(First(at), places[0].X + Overhang, first, Small), new(Second(at), places[1].X + Overhang, next, Small)];
     }
 
     /// <summary>Short number parts, each centered in its own space between the form's slashes or dashes.</summary>

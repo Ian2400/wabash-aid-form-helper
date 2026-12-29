@@ -45,7 +45,7 @@ public sealed class FormMap
     /// file, even one moved box, could put a true answer in the wrong place. After changing the map on purpose, run the
     /// tests: the one about this fingerprint shows the new value.
     /// </summary>
-    const string CheckedMap = "BDF6FB1CED2ECC27DFAC3CBD8592542FAB94015E69BA9E590B4C01ACAFA06CFE";
+    const string CheckedMap = "12A429104674D2C93B929BAC1DD476F2B2CD6424C98F92043C493A92920BBD6D";
 
     readonly byte[] blank;
 
@@ -124,10 +124,12 @@ public sealed class FormMap
     /// <param name="FilledFrom">Items this one repeats, such as an adult's name at the top of a later page. Nobody is asked for it again.</param>
     /// <param name="AtBottom">A box with room for more lines than it needs, whose words sit at the bottom, by its label.</param>
     /// <param name="Places">For each row, the lines to write on, or the parts of a date or phone number.</param>
+    /// <param name="TwoLines">For each row, the clear paper that also holds two lines of small print. Null where the form has no room for them.</param>
     /// <param name="Choices">For each choice, its place in each row. Null where the form does not offer it.</param>
     internal sealed record Item(
         string Id, int Page, string Kind, string Label, string? Block = null, bool OneOnly = false, string? Format = null,
-        string[]? FilledFrom = null, bool AtBottom = false, double[][]?[]? Places = null, Dictionary<string, double[]?[]>? Choices = null);
+        string[]? FilledFrom = null, bool AtBottom = false, double[][]?[]? Places = null, double[]?[]? TwoLines = null,
+        Dictionary<string, double[]?[]>? Choices = null);
 
     internal static XRect Area(double[] place) => new(place[0], place[1], place[2], place[3]);
 }

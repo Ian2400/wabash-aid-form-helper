@@ -77,7 +77,7 @@ public class FormTests
         var blanks = await FormCheck.Look(Blank);
         foreach (var item in Map.Items.Where(item => item.Places is not null))
         {
-            foreach (var place in item.Places!.SelectMany(lines => lines ?? []))
+            foreach (var place in item.Places!.SelectMany(lines => lines ?? []).Concat((item.TwoLines ?? []).OfType<double[]>()))
             {
                 var page = blanks[item.Page - 1];
                 Assert.False(page.PixelsIn(FormMap.Area(place)).Any(page.IsPrinted), $"{item.Id} has a space with print in it.");
@@ -140,6 +140,19 @@ public class FormTests
                 Assert.All(places.Select((lines, row) => (lines, row)), place => Assert.Equal(item.FilledFrom is not null && place.row == 0, place.lines is null));
                 if (item.Format is "date" or "phone") Assert.All(places, parts => Assert.Equal(3, parts!.Length));
             }
+            // Room for two lines goes up from the one line it stands in for.
+            if (item.TwoLines is { } rooms)
+            {
+                // Not after a printed dollar sign, which would stand beside the second line and change what the answer says.
+                Assert.Contains(item.Format, new[] { null, "date-text" });
+                Assert.Equal(rows, rooms.Length);
+                Assert.All(rooms.Zip(item.Places!).Where(row => row.First is not null), row =>
+                {
+                    var (room, line) = (FormMap.Area(row.First!), FormMap.Area(Assert.Single(row.Second!)));
+                    Assert.True(room.Contains(line) && (room.X, room.Right, room.Bottom) == (line.X, line.Right, line.Bottom), item.Id);
+                    Assert.InRange(room.Height, 15.5, 18);
+                });
+            }
             foreach (var (choice, areas) in item.Choices ?? [])
             {
                 Assert.Equal(rows, areas.Length);
@@ -151,7 +164,7 @@ public class FormTests
         // No two places on a page overlap, so no answer can land on another.
         foreach (var page in Map.Items.GroupBy(item => item.Page))
         {
-            var areas = page.SelectMany(item => (item.Places ?? []).SelectMany(lines => lines ?? []).Concat((item.Choices ?? []).Values.SelectMany(all => all).OfType<double[]>())
+            var areas = page.SelectMany(item => (item.Places ?? []).SelectMany((lines, row) => item.TwoLines?[row] is { } room ? [room] : lines ?? []).Concat((item.Choices ?? []).Values.SelectMany(all => all).OfType<double[]>())
                 .Select(area => (item.Id, Area: FormMap.Area(area)))).ToList();
             Assert.All(areas, one => Assert.True(new XRect(0, 0, 612, 792).Contains(one.Area), one.Id));
             for (var i = 0; i < areas.Count; i++)
@@ -408,7 +421,7 @@ public class FormTests
     [InlineData("name.last", "x\u0323\u0302", Reason.LetterNotAvailable)]
     [InlineData("name.last", "Sample \U0001F600", Reason.LetterNotAvailable)]
     [InlineData("address.street", "Apartment 12, Building C, The Very Long Made-up Name Memorial Residences, 1200 North Imaginary Street", null)]
-    [InlineData("address.street", "Apartment 12, Building C, The Very Long Made-up Name Memorial Residences, 1200 North Imaginary Street, behind the pretend garage", Reason.TooLong)]
+    [InlineData("address.street", "Apartment 12, Building C, The Very Long Made-up Name Memorial Residences, 1200 North Imaginary Street, behind the pretend garage, beside the painted shed", Reason.TooLong)]
     [InlineData("birthdate", "1985-05-04", null)]
     [InlineData("birthdate", "spring of 1985", Reason.WrongShape)]
     [InlineData("birthdate", "٠٤/٠٥/١٩٨٥", Reason.LetterNotAvailable)]

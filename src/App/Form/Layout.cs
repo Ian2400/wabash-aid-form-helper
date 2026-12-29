@@ -63,7 +63,7 @@ sealed class Layout
     }
 
     /// <summary>A written answer that fits, as lines ready to draw.</summary>
-    public sealed record Written(int PdfPage, FormMap.Item Item, IReadOnlyList<Line> Lines, IReadOnlyList<XRect> Areas);
+    public sealed record Written(int PdfPage, FormMap.Item Item, int Place, IReadOnlyList<Line> Lines, IReadOnlyList<XRect> Areas);
 
     /// <summary>A box to check or a word to circle.</summary>
     public sealed record Chosen(int PdfPage, FormMap.Item Item, XRect Area);
@@ -148,12 +148,20 @@ sealed class Layout
         if (text.Length == 0 || item.Places![place] is not { } places) return;
 
         var areas = places.Select(FormMap.Area).ToList();
-        var (lines, reason) = Fit(item, text, areas);
+        var (lines, reason) = Fit(item, text, small: false, areas);
+        if (lines is null && reason == Reason.TooLong)
+        {
+            if (item.TwoLines?[place] is { } room) areas = Halves(FormMap.Area(room));
+            if (areas.Count == 2) (lines, reason) = Fit(item, text, small: true, areas);
+        }
         if (lines is null) Leave(item, row, pdfPage, reason);
-        else written.Add(new(pdfPage, item, lines, areas));
+        else written.Add(new(pdfPage, item, place, lines, areas));
     }
 
-    static (List<Line>?, Reason) Fit(FormMap.Item item, string answer, List<XRect> areas)
+    static List<XRect> Halves(XRect room) =>
+        [new(room.X, room.Y, room.Width, room.Height / 2), new(room.X, room.Y + room.Height / 2, room.Width, room.Height / 2)];
+
+    static (List<Line>?, Reason) Fit(FormMap.Item item, string answer, bool small, List<XRect> areas)
     {
         var text = Lettering.Tidy(answer);
         if (text is null || !Lettering.CanPrint(text)) return (null, Reason.LetterNotAvailable);
@@ -170,7 +178,8 @@ sealed class Layout
         if (item.Format == "date-text" && Lettering.IsImpossibleDate(text)) return (null, Reason.WrongShape);
         // The form already prints the dollar sign in front of these.
         if (item.Format == "money") text = text.TrimStart('$', ' ');
-        return text.Length == 0 ? (null, Reason.WrongShape) : (Lettering.Write(text, areas, item.AtBottom), Reason.TooLong);
+        if (text.Length == 0) return (null, Reason.WrongShape);
+        return (small ? Lettering.WriteTwoSmall(text, areas) : Lettering.Write(text, areas, item.AtBottom), Reason.TooLong);
     }
 
     void Leave(FormMap.Item item, int row, int pdfPage, Reason reason, int? heldBy = null) => notPrinted.Add(new(item.Id, row, item.Label, pdfPage, reason)
@@ -209,7 +218,7 @@ sealed class Layout
     {
         bool IsIn(FormMap.Item item, IEnumerable<double[]?> places, XRect area) =>
             item.Block == Adults && places.Any(one => one is not null && FormMap.Area(one) == area);
-        return written.Any(one => one.PdfPage == pdfPage && one.Item.Block == Adults && IsIn(one.Item, one.Item.Places![place] ?? [], one.Areas[0]))
+        return written.Any(one => one.PdfPage == pdfPage && one.Item.Block == Adults && one.Place == place)
             || chosen.Any(one => one.PdfPage == pdfPage && one.Item.Block == Adults && IsIn(one.Item, one.Item.Choices!.Values.Select(places => places[place]), one.Area));
     }
 
