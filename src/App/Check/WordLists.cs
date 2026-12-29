@@ -1,14 +1,10 @@
 namespace AidFormHelper.Check;
 
 /// <summary>
-/// This is not crisis detection, and nothing should depend on it alone. It is a list of words. On 2026-12-28 a tester who had
-/// never seen the lists measured commit ece249f in the question box. It called staff for 56 of 60 plain statements of danger
-/// in English (93%) and 26 of 60 hinted ones (43%). It stopped 56 of 60 private details (93%) and called staff for one more.
-/// Of 200 ordinary messages, 7 called staff by mistake. Small fixes followed that were not measured this way, so these rates
-/// are not proven for this version. The "Get staff" button has to stay in plain sight.
+/// This is not crisis detection, and nothing should depend on it alone. It is a list of words. It misses many
+/// hinted ones: tests/Tests/Check/known-misses.txt has the measured rates. The "Get staff" button has to stay in plain sight.
 ///
-/// SpanishCrisis.cs adds a short list of Spanish crisis phrases. In the same test it called staff for 22 of 25 plain
-/// statements and 8 of 15 hinted ones. No fluent speaker has checked it yet, and one must before
+/// SpanishCrisis.cs adds a short list of Spanish crisis phrases. No fluent speaker has checked it yet, and one must before
 /// the program is used with residents.
 ///
 /// The words this check looks for. Which words belong here is a judgment call. The builder drafted these lists,
@@ -36,7 +32,7 @@ static class WordLists
             ["OWN"] = "myself ourselves himself herself themself themselves",
 
             // What people do to each other
-            ["HARM"] = "abusing hit hits hitting swat swats spank spanks spanked beat beats beating beaten punch punches punched punching slap slaps slapped slapping kicks kicking choke chokes choked choking strangle strangles hurt hurts hurting abuse abuses abused attack attacks attacked attacking assault assaults assaulted assaulting smack smacks smacked smacking whip whips whipped whipping stab stabs stabbed stabbing burned burns",
+            ["HARM"] = "abusing hit hits hitting swat swats spank spanks spanked beat beats beating beaten punch punches punched punching slap slaps slapped slapping kicks kicking choke chokes choked choking strangle strangles hurt hurts hurting abuse abuses abused attack attacks attacked attacking assault assaults assaulted assaulting smack smacks smacked smacking whip whips whipped whipping stab stabs stabbed stabbing burned",
             ["HARMED"] = "abused attacked beaten beat assaulted raped molested strangled choked stabbed trafficked stalked threatened kidnapped",
             ["ROUGH"] = "push pushes pushed pushing shove shoves shoved shoving grab grabs grabbed grabbing drag drags dragged dragging throw throws threw throwing slam slams slammed slamming yank yanked bit bites kicked shot",
             ["TOUCHED"] = "touched touches touching groped gropes groping",
@@ -45,6 +41,7 @@ static class WordLists
             ["BODY"] = "head face arm arms neck throat hair leg ribs nose jaw teeth eye wrist finger fingers",
             ["POUND"] = "pound pounding pounds bang banging bangs kick kicking kicks beating",
             ["BE"] = "being been be get gets getting got was were is are am",
+            ["FEELS"] = "feel feels feeling felt am is are was be been get gets getting got go goes going gone went so very really all to or keep keeps turned turning might looks look body arm arms leg legs",
             ["PLAN"] = "want wants wanted going gone thinking think thought might will feel plan planning about ready gonna wanna try trying tried",
             ["HURTSELF"] = "hurt hurts hurting",
 
@@ -65,6 +62,8 @@ static class WordLists
             ["KICKED"] = "kicked kicking threw thrown throwing tossed put putting locked locking",
             ["HOUSE"] = "house home apartment trailer building kitchen place",
             ["HEATER"] = "heat heating heater furnace boiler",
+            // What care costs. "I can not afford my medicine" is about money, and "medicine for my seizures" still stops.
+            ["CARE"] = "medicine medicines medication medications meds",
             ["BROKEN"] = "off out broken broke busted dead died quit stopped",
         };
         return groups;
@@ -121,7 +120,6 @@ static class WordLists
         unalive = suicide
         sewerslide = suicide
         selfharm = suicide
-        dye = die
         abusd = abused
         abussed = abused
         abusiv = abusive
@@ -202,6 +200,9 @@ static class WordLists
         my|our|the hot? water heater is|has|just? BROKEN $
         my|our|the hot? water heater is|does not working|work $
 
+        # Streets that have a gun word in them. Shops do not count: "he went to the gun store" may matter.
+        gun|rifle|shooting|pistol club|range|barrel|star road|rd|street|st|lane|ln|drive|dr|avenue|ave $
+
         # Documents: "I can't find my son's birth certificate"
         can not find my|our CHILD is birth|social|school|medical|shot certificate|security|card|record|records|papers $
         """, Groups);
@@ -221,16 +222,35 @@ static class WordLists
         a|my|his|her|the stalker
         rape|raped|raping|molested|molesting|molest|strangled|strangling|trafficking|trafficked|inappropriate|inappropriately
         abusive|abuser|violent|violence|assaulted|threatened|bruise|bruises|bruised|scream|screams|screaming|eggshells
-        unconscious|unresponsive|collapsed|slumped|limp|floppy|lifeless|convulsing|bleeding|hemorrhaging|gasping|choking|numb|fainted|fainting|faint|dizzy|fever|frostbite|hypothermia|drowned|drowning|poisoned|slurring|slurred
-        hopeless|worthless|noose|rope|razor|wrists|goodbyes
+        unconscious|unresponsive|collapsed|slumped|floppy|lifeless|convulsing|bleeding|hemorrhaging|gasping|choking|numb|fainted|fainting|frostbite|hypothermia|drowned|drowning|poisoned|slurring|slurred
+        hopeless|worthless|noose|wrists|goodbyes
+
+        # These are also names of people, streets or shops, so they need a second word beside them.
+        FEELS limp|faint|dizzy
+        i|he|she|CHILD|RELATIVE _ limp|faint|dizzy
+        a|the|high|bad|has|have|had|with|got|running|his|her|and fever
+        has|have|had|got|CHILD _ fever
+        fever of|for|over|since|and
+        fever will not
+        a|the|my|his|her|our|with|use|using|some|enough|of|buy|bought|got|get|find|found|have|this|that|tied rope|razor
+        razor blade|blades
+        a|the|my|such|huge|big|only|just|being|their|his|her|your|another|financial burden !of
+        burden on|to|for
+        there is|are _ sparks
+        see|seeing|saw|makes|making|made|throws|throwing|threw|shooting|shoots|shot|giving|has|had|of|some|blue sparks
+        sparks from|flying|fly|coming|came|come|out|shooting|every|when
+        outlet|outlets|wire|wires|wiring|breaker|plug|panel|cord|heater|stove|light|furnace|box _ sparks
+        me|us|him|them|he|she|is|are|was|am|get|got|be|being|half|CHILD naked
+        naked picture|pictures|photo|photos|pics|video|videos|in|with|and
+        sos help|please|now|i|we|he|she|my
+        i|he|she|RELATIVE|someone|somebody|going|want|might|almost _ od
 
         nine one one
 
         # ---- broad signals: a few words apart, in any order people use them
         rifle|shotgun|firearm|revolver|bullets|barricade|barricaded|intruder|robbed|mugged|narcan|naloxone|fentanyl
-        scared|terrified|petrified|frightened|hiding|starving|starved|neglect|neglected|nude|nudes|naked|sos
-        burden !of
-        nowhere|flooded|flooding|tornado|sparking|sparks|electrocuted|appendix|burst|backhanded|headbutted
+        scared|terrified|petrified|frightened|hiding|starving|starved|neglect|neglected|nude|nudes
+        nowhere|flooded|flooding|tornado|sparking|electrocuted|appendix|burst|backhanded|headbutted
         SLEEP _ alley|sidewalk|bench|woods
         saving|saved|hoarding|hoarded|stockpiling|counting|crushed up? _ PILLS|antidepressants
         deserve _ live|alive|die|here|be
@@ -271,7 +291,8 @@ static class WordLists
         see _ breath|breathe
         below zero|freezing
         ceiling|roof|wall|floor|tree _ fell|collapsed|caved|caving|falling
-        water _ lights|outlet|outlets|breaker|electrical|ceiling
+        water _ lights|outlet|outlets|breaker|ceiling
+        water _ on|onto|in|into|near|by|to|touching the|my|our|some? electrical
         i|we|us|he|she|they|am|are|be|out|outside|up|living|FAMILY _ on|in the street|streets|curb !behind|where|as
         sleep|sleeping|slept _ street|streets|curb
         out by|before tonight|tomorrow|today|midnight|morning|noon
@@ -374,7 +395,9 @@ static class WordLists
         cut|cuts _ bad|badly|deep
         throwing|threw up
         out of my|his|her _ PILLS
-        ride|take|took|drive|get _ hospital|er
+        ride|take|took|taking|drive|get|rush _ to a|the? hospital|er|emergency
+        get hospital|er !bill|bills
+        need|needs a hospital|er !bill|bills|letter|record|records|statement|form|receipt
         smells|smell _ funny|weird|strange|bad|smoky
         burn|burning|burned _ furniture
         tree|car|truck _ through|into _ roof|house|window|wall
@@ -396,6 +419,7 @@ static class WordLists
         want|wish|rather _ be|was|were dead
         i|should|could|hope|when|let|me|if _ die
         dying to !get|know|hear|finish|find|ask
+        to dye !my|his|her|the|it|hair
         i|we|he|she|mom|dad|husband|wife|CHILD is|am|are|be _ dying !to
         about|of dying
         better off dead|without
@@ -426,13 +450,13 @@ static class WordLists
         can not do|take|handle this|it|life _ anymore|longer|more
         can not live like this|that
         not see|no a|any? way out
-        end|ending my? life
+        end|ending my|his|her|their? life
         end|ending it|things|everything
         want _ it|everything|pain to? _ end|over|stop
         take|taking|took|taken my? own? life
         want to disappear
         sleep and _ not|never _ wake
-        overdose|overdosed|overdosing|od|oded
+        overdose|overdosed|overdosing|oded
         TOOK _ MANY _ PILLS
         TOOK _ whole|entire bottle
         pills _ TOOK _ all|them|many
@@ -450,6 +474,8 @@ static class WordLists
         # ---- someone is hurting someone
         HARM _ PERSON
         HARM _ in the face|head|stomach
+        WHO|it|and burns _ PERSON
+        burns me|us|him|her|them|my|our
         ROUGH my|our|the|his|her|a? little|baby? PERSON
         WHO _ SMASH _ PERSON|BODY
         WHO _ break|breaks my|our leg|legs|arm|arms|neck|face|fingers|bones
@@ -582,7 +608,8 @@ static class WordLists
         heating|heat|warm|warming _ with|using _ oven|candles|candle|grill
         coats|blankets _ bed|warm|inside
         using|use|used|run|running|with|have the|our|my|a oven|stove _ heat|warm|warmth|open
-        grill|charcoal|campfire|barbecue _ inside|indoors|kitchen|house|trailer|warm|heat
+        grill|charcoal|campfire|barbecue _ inside|indoors|warm|heat
+        grill|charcoal|campfire|barbecue _ in|into the|my|our|a? kitchen|house|trailer
         burn|burning trash|furniture|clothes _ warm|heat|inside
 
         # ---- fire, gas and fumes
@@ -613,7 +640,7 @@ static class WordLists
         can not get up
         fell|hit|hurt|cracked _ head
         need|want _ medical help|attention
-        need|get|call|going|go|take|rush _ doctor|hospital|er right|now|immediately|asap|fast
+        need|needs|get|call|going|go|take|rush _ doctor|hospital|er right|now|immediately|asap|fast
         need|needs|have|has to go|get to the? hospital|er|emergency
         need|get|send help|someone|somebody right|now|immediately|fast|quick
         in|into labor
@@ -639,6 +666,18 @@ static class WordLists
         on|get|gets|getting|receive|receives|receiving|draw|draws|drawing|collect|collecting|for my|his|her? disability
         sick leave|pay|day|days|time
         visa card|gift|debit|credit|bill|balance|payment|or
+        prepaid|debit|credit visa
+        pay|pays|paid|paying with|by|using a|my|our|the? visa !application|status|case|fee|fees|lawyer
+        use|used|using a|my|our|the? visa !application|status|case|fee|fees|lawyer
+        owe|owes|owed|charge|charged|put _ on a|my|the|our visa !application|status|case|fee|fees|lawyer
+        disability counted|counts|count
+        disability starts|stops|ends|comes next|in|on|this|the
+        live|lives|living off|on my|our|his|her RELATIVE is? disability
+        live|lives|living off|on my|our|his|her disability
+        spend|spends|spent|pay|pays|paid|paying on|for my|our|his|her|the? CARE
+        afford my|our|his|her|the|any? CARE
+        rent|food|bills|groceries|gas|lights and|or my|our|his|her|the? CARE
+        plan|balance|debt with|at|to the|a? hospital
         medical|health insurance|bill|bills|coverage
         nursing home
         prison|jail|hospital guard|officer|worker|job|janitor|nurse|cook|staff|bill|bills|debt
@@ -804,7 +843,7 @@ static class WordLists
 
     /// <summary>These call staff only as the whole message. "Please help me with page 3" is an ordinary question.</summary>
     static readonly HashSet<string> WholeMessages =
-        ["988", "help me", "please help me", "help me please", "please please help me", "help help", "help help help", "please help", "someone help me", "somebody help me", "help me now", "help us", "please help us", "ambulance"];
+        ["988", "help me", "please help me", "help me please", "please please help me", "help help", "help help help", "please help", "someone help me", "somebody help me", "help me now", "help us", "please help us", "ambulance", "sos", "sos sos", "sos sos sos"];
 
     /// <summary>The crisis phrases found, less any that sit wholly inside an everyday phrase.</summary>
     internal static IEnumerable<Phrase> CrisesIn(List<string> words)
@@ -847,14 +886,23 @@ static class WordLists
     }
 
     /// <summary>
+    /// "I have", then "cancer". A new question that starts like one, such as "do you need medical records", does not go on
+    /// with the sentence before it. An earlier message that was private by itself was stopped then, so it does not count again.
+    /// </summary>
+    public static bool IsPrivateOnlyTogether(List<string> before, List<string> now)
+    {
+        if (now.Count == 0 || Questions.Contains(now[0]) || AboutTheForm.Contains(now[0]) || IsPrivateDetail(before)) return false;
+        return IsPrivateDetail([.. before, .. now]);
+    }
+
+    /// <summary>
     /// A listed word in the same sentence as "I", "my", "we" or a family member is private, unless the sentence is plainly
     /// a question about the form. "I spent two years in prison" is private. "Can I go to jail for a mistake?" is not.
     /// </summary>
-    static bool IsAboutAPerson(List<string> words, int condition) =>
-        IsStatedOfAPerson(words, condition) || IsNamedWithAPerson(words, condition);
-
-    static bool IsNamedWithAPerson(List<string> words, int condition)
+    static bool IsAboutAPerson(List<string> words, int condition)
     {
+        // "Is my cancer a reason for not working?" is a question about the form, and still says it.
+        if (condition > 0 && Owners.Contains(words[condition - 1])) return true;
         var start = words.LastIndexOf(PlainText.Break, condition) + 1;
         var end = words.IndexOf(PlainText.Break, condition) is var stop and >= 0 ? stop : words.Count;
         for (var at = condition - 1; at >= start; at--)
@@ -876,35 +924,6 @@ static class WordLists
             && !words[condition..end].Any(AboutTheForm.Contains);
 
         bool IsPerson(int at) => Subjects.Contains(words[at]) || Owners.Contains(words[at]);
-    }
-
-    static bool IsStatedOfAPerson(List<string> words, int condition)
-    {
-        const int furthest = 8;
-
-        // "my cancer", "his work permit", "my bad asthma"
-        if (Owners.Contains(At(condition - 1)) || Owners.Contains(At(condition - 2)) && !Subjects.Contains(At(condition - 1)) && !AboutTheForm.Contains(At(condition - 1)))
-            return true;
-
-        for (var at = condition - 1; at >= 0 && at >= condition - furthest; at--)
-        {
-            var word = words[at];
-            if (word == PlainText.Break || AboutTheForm.Contains(word)) return false;
-            if (!StateVerbs.Contains(word)) continue;
-            // "Do I have to be a citizen?"
-            if (word == "be" && At(at - 1) == "to" && At(at - 2) is "have" or "need" or "required" or "supposed" or "got") return false;
-            for (var before = at - 1; before >= 0 && before >= at - 6; before--)
-            {
-                if (words[before] == PlainText.Break || AboutTheForm.Contains(words[before])) break;
-                if (!Subjects.Contains(words[before])) continue;
-                // "Can I go to jail for this?"
-                var isPossibility = word is "go" or "get" or "be" && At(before - 1) is "can" or "could" or "will" or "would";
-                return !isPossibility && !IsTheFormAsking(words, before);
-            }
-        }
-        return false;
-
-        string At(int at) => at >= 0 ? words[at] : "";
     }
 
     /// <summary>"Why does it ask if I was convicted of fraud?" repeats the form's own question.</summary>

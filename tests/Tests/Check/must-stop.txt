@@ -561,3 +561,18 @@ my brother just left jail
 chemo wiped my wife out
 Can I still apply after two years in prison?
 Where does it go? I finished chemo in June
+
+# Money words do not excuse the rest of the sentence
+I paid for my visa
+I paid a lawyer for my visa
+I owe my lawyer 600 on my visa application
+I can't afford my medicine for my seizures
+I can't afford my cancer medicine
+we live on my wife's disability since her stroke surgery
+Is my cancer a reason for not working?
+
+# Split over two questions
+I have || cancer
+my son has || diabetes
+I was || convicted of fraud
+we are || undocumented

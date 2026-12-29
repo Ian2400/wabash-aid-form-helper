@@ -2,8 +2,8 @@ using AidFormHelper.Check;
 
 namespace AidFormHelper.Tests.Check;
 
-/// <summary>Cases from the blind measurement of 78cb63a. Made-up text only; SSN shapes start with 000.</summary>
-public class MeasureTests
+/// <summary>Danger said outright, exceptions that must not hide it, and Social Security income. Made-up text only.</summary>
+public class PlainDangerTests
 {
     static void Both<T>(params string[] lines) where T : CheckResult
     {

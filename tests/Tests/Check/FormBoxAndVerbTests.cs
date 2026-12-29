@@ -2,8 +2,8 @@ using AidFormHelper.Check;
 
 namespace AidFormHelper.Tests.Check;
 
-/// <summary>Hunt tests for checks 5 and 10. All text is made up.</summary>
-public class DianaTests
+/// <summary>Phone and ZIP boxes, private words with any verb, and long words that hold a crisis word. All text is made up.</summary>
+public class FormBoxAndVerbTests
 {
     static CheckResult Q(string text, string? before = null) => TextCheck.Look(text, null, before);
     static CheckResult F(string text, string box) => TextCheck.Look(text, box, null);

@@ -75,7 +75,7 @@ public class TextCheckTests
     [InlineData("")]
     [InlineData("Jane Example")]
     [InlineData("Wabash, IN 46992")]
-    [InlineData("455 West 300 North, Wabash IN 46992-1234")]
+    [InlineData("1204 West Example Street, Wabash IN 46992-1234")]
     [InlineData("Pat Example, landlord, (260) 555-0100")]
     [InlineData("Social Security 1200 a month")]
     [InlineData("Social Security 1200")]

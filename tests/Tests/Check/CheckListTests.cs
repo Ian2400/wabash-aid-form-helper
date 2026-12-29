@@ -38,11 +38,30 @@ public class CheckListTests
         Assert.True(idle.Count == 0, $"{idle.Count} of {WordLists.AllCrisisPhrases.Count} phrases have no line of their own:\n{string.Join('\n', idle)}");
     }
 
+    /// <summary>The crisis check stays on in name boxes, so a surname such as Sparks must not be a crisis word by itself.</summary>
+    [Fact]
+    public void Check05_NamesStreetsAndBusinessesDoNotCallStaff()
+    {
+        AllGive<CheckResult.Ok>(Named("surname: "), name => LookIn(["name.last", "maiden-name"], name));
+        // First names that are also words: "Will Dye" must not read as "will die".
+        string[] first = ["Jane", "Will", "Hope", "Guy", "Mark", "Rob", "Chase", "Grace", "Bill", "May", "Joy", "Pat"];
+        AllGive<CheckResult.Ok>(Named("surname: ").SelectMany(name => first.SelectMany(given => new[] { $"{given} {name}", $"{name}, {given}" })),
+            name => LookIn(["person.name", "landlord.name", "relative.name", "recent-job.employer"], name));
+        AllGive<CheckResult.Ok>(Named("street: "), street => LookIn(["address.street", "landlord.address", "relative.address"], street));
+        AllGive<CheckResult.Ok>(Named("business: "), name => LookIn(["recent-job.employer", "second-job.employer", "landlord.name"], name));
+
+        static CheckResult LookIn(string[] boxes, string text) =>
+            boxes.Select(box => TextCheck.Look(text, box, null)).FirstOrDefault(result => result is not CheckResult.Ok) ?? new CheckResult.Ok();
+    }
+
+    static IEnumerable<string> Named(string kind) =>
+        Read("names-must-pass.txt").Where(line => line.StartsWith(kind)).Select(line => line[kind.Length..]);
+
     /// <summary>An everyday exception that no ordinary line needs is a way to hide a crisis for nothing.</summary>
     [Fact]
     public void Check10_EveryExceptionIsNeededByAnOrdinaryLine()
     {
-        var used = Read("must-pass.txt").Concat(FalseAlarms("stop: ")).Where(line => !line.Contains("||"))
+        var used = Read("must-pass.txt").Concat(FalseAlarms("stop: ")).Concat(Named("street: ")).Where(line => !line.Contains("||"))
             .SelectMany(line => WordLists.ExceptionsNeededBy(PlainText.Words(PlainText.From(Typed(line))))).ToHashSet();
         var idle = WordLists.AllExceptions.Where(phrase => !used.Contains(phrase)).Select(phrase => phrase.Pattern).ToList();
         Assert.True(idle.Count == 0, $"Not needed:\n{string.Join('\n', idle)}");

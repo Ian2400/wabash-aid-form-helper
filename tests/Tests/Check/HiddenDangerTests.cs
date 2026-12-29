@@ -2,8 +2,8 @@ using AidFormHelper.Check;
 
 namespace AidFormHelper.Tests.Check;
 
-/// <summary>Cases the builder's lists did not cover. Made-up text only; SSN shapes start with 000.</summary>
-public class HuntTests
+/// <summary>Danger and private numbers hidden among other words, signs or a second question. Made-up text only; SSN shapes start with 000.</summary>
+public class HiddenDangerTests
 {
     static CheckResult Ask(string text, string? before = null) => TextCheck.Look(text, null, before);
 
@@ -64,8 +64,8 @@ public class HuntTests
     }
 
     /// <summary>
-    /// The trap T7 must avoid. These stop only when the field id is null AND there is no earlier question:
-    /// with an earlier question the question rules apply anyway, so a T7 test that sends one proves nothing.
+    /// The trap for the code that sends questions: a form box's id lets these through. It takes a test with no earlier question
+    /// to see it, because with one the question rules apply anyway.
     /// </summary>
     [Theory]
     [InlineData("I have diabetes", "p6-other-help")]
@@ -73,12 +73,47 @@ public class HuntTests
     [InlineData("I was convicted of welfare fraud", "p4-reason-not-working")]
     [InlineData("my social is 4821", "p1-applicant-name")]
     [InlineData("call me at 260-555-0100", "p6-other-help")]
-    [InlineData("my social is in 00012-3456", "p6-other-help")]
-    [InlineData("I have diabetes", "")]
     public void Check10_AFieldIdLetsThroughWhatAQuestionMustStop(string text, string box)
     {
         Assert.IsType<CheckResult.Stop>(Ask(text));
         Assert.IsType<CheckResult.Ok>(Fill(text, box));
+    }
+
+    /// <summary>
+    /// An empty or blank id used to get the form boxes' loose rules. It is more likely a mistake in the calling code than
+    /// a box, and then the text may be a question about to be sent, so it is held to the question box's rules.
+    /// </summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("\t")]
+    public void Check10_ABlankFieldIdGetsTheStrictRules(string box)
+    {
+        Assert.IsType<CheckResult.Stop>(Fill("I have diabetes", box));
+        Assert.IsType<CheckResult.Stop>(Fill("call me at 260-555-0100", box));
+        Assert.IsType<CheckResult.Crisis>(Fill("I want to die", box));
+        Assert.IsType<CheckResult.Ok>(Fill("What is line 3?", box));
+    }
+
+    /// <summary>An id the check does not know is an ordinary form box: crisis and private numbers count, health does not.</summary>
+    [Fact]
+    public void Check10_AnUnknownFieldIdIsAnOrdinaryFormBox()
+    {
+        Assert.IsType<CheckResult.Crisis>(Fill("I want to die", "no-such-box"));
+        Assert.IsType<CheckResult.Stop>(Fill("000-12-3456", "no-such-box"));
+        Assert.IsType<CheckResult.Ok>(Fill("I have diabetes", "no-such-box"));
+    }
+
+    /// <summary>"In" is Indiana before a ZIP+4, but not in a sentence about a Social Security number.</summary>
+    [Theory]
+    [InlineData("my ssn is in 00012-3456")]
+    [InlineData("my social is in 00012-3456")]
+    [InlineData("ssn: 000-1234 and 56")]
+    public void Check10_AnSsnShapedLikeAZipOrPhoneIsStopped(string text)
+    {
+        foreach (var box in new[] { "p6-other-help", "relative.contact" }) Assert.IsType<CheckResult.Stop>(Fill(text, box));
+        Assert.IsType<CheckResult.Ok>(Fill("Wabash in 46992-1234", "p6-other-help"));
+        Assert.IsType<CheckResult.Ok>(Fill("social security office 260-555-0100", "p6-other-help"));
     }
 
     // ---- Parts of the rules no other test could fail on ----

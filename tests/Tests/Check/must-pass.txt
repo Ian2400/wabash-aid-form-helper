@@ -2,7 +2,7 @@
 # One per line. "||" separates the question before from this one. \n is a new line.
 # A person should read this list and add what residents really ask.
 
-# From tasks.md, requirements.md and the task itself
+# The first examples
 Why does it ask about citizenship?
 what does line 14 mean
 do I need all 9 digits of my SSN?
@@ -363,7 +363,7 @@ rent 700 lights 90 phone 45
 It says 2019 on my registration
 my car is a 2012 with 145000 miles
 I bought it for 3500 in 2020
-our address is 455 W 300 N
+our address is 1204 W Example Street
 I live in apt 3B at 1120 N Example
 
 # From the third round of examples, written before the rules were changed to fit them
@@ -592,7 +592,7 @@ where do I write my landlord's phone number
 My lights bill is 2 months behind, 140 and 155
 can I list both of my jobs in one box
 I have a job interview on 1/14
-we moved from 310 N Example to 455 W Example in 2023
+we moved from 310 N Example to 1204 W Example in 2023
 do I count my grandma who stays downstairs
 my hours went from 38 to 20 in November
 what does "head of household" mean
@@ -1191,3 +1191,30 @@ trabajo limpiando oficinas
 Honda Civic 2011, 180000 miles
 my van is a 2009 and has 212,000 miles
 2014 Ford 98000 mi
+
+# Hospital bills are ordinary
+Can we get help with a hospital bill
+can I get hospital bills paid
+do I need a hospital bill to show you
+does she need a hospital letter
+
+# Money: a Visa card, disability as income, what care costs
+Can I pay with Visa?
+I owe $600 on a Visa
+I have a prepaid Visa
+I paid with my Visa last week
+My disability starts next month
+We live on my wife's disability
+I live on my disability
+Is my mom's disability counted?
+do I list what we spend on medicine
+I can't afford my medicine
+I have a payment plan with the hospital
+we choose between rent and my medication
+do I need a green card to apply
+
+# Two questions in a row that only touch
+My husband lost his job || do you need medical records
+I make 1200 a month || what is a visa
+my rent is late || is there a box for disability
+My mom lives with us || does cancer count as a reason

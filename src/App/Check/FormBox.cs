@@ -64,6 +64,13 @@ static partial class FormBox
     [GeneratedRegex(@"^(\(?[0-9]{3}\)?[ \-.]?[0-9]{3}[ \-.]?[0-9]{4}( +(/ *)?|/ *|\z)){2,}\z")]
     private static partial Regex FullPhones();
 
+    /// <summary>
+    /// For the box "Relative's phone": a private number other than a phone number. Beside "ssn" or "social", nothing counts as
+    /// a phone number, because "ssn: 000-1234 and 56" would lose its first seven digits.
+    /// </summary>
+    public static bool HasPrivateNumberBesidePhones(string clean, NumberFinder numbers) =>
+        numbers.MentionsSocial ? numbers.HasPrivateNumber() : new NumberFinder(WithoutPhones(clean)).HasPrivateNumberForForm();
+
     /// <summary>One phone number, or several with a comma, "or" or "and" between them. Empty is fine.</summary>
     public static bool HoldsOnlyPhones(string clean) =>
         IsPhone(clean) || WithoutPhones(clean).Split([' ', ',', ';', '\n', '&'], StringSplitOptions.RemoveEmptyEntries).All(rest => rest is "or" or "and");

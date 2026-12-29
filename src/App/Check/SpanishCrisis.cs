@@ -86,7 +86,7 @@ static class SpanishCrisis
         oy = hoy
         """);
 
-    static readonly PhraseList Phrases = new(Left("""
+    const string Listed = """
         # ---- Suicide and self-harm
         quiero|quiere|quieren|queria morir|morirme|morirse = I want to die, or he or she wants to
         quiero estar|esta muerto|muerta = I want to be dead
@@ -150,7 +150,7 @@ static class SpanishCrisis
         me|nos esta|estan amenazando|siguiendo|persiguiendo|acosando = is threatening, following or stalking me
         me|nos persigue|persiguen|acosa|acosan = is chasing or stalking me
         me|nos va|van a pegar|golpear|lastimar = is going to hit or hurt me
-        tiene|tienen|trae|saco|con un|una|la|su pistola|arma|cuchillo|navaja|machete|rifle|escopeta = has a gun or a knife
+        tiene|tienen|trae|saco|con una|un|la|su pistola|arma|cuchillo|navaja|machete|rifle|escopeta = has a gun or a knife
         tengo miedo de|a|por mi|el|ella|volver|regresar|ir|mis = I am afraid of him, of her, to go back, or for my children
         tengo miedo de? que me|nos|le = I am afraid that he will ... me
         me|nos da|dan miedo !perder|que = he or she frightens me
@@ -231,11 +231,13 @@ static class SpanishCrisis
         necesito|necesitamos ayuda ahora|ya|urgente|urgentemente|rapido = I need help now
         ayuda|ayudeme|ayudenme|ayudame|socorro|auxilio me|nos|lo|la|se|esta|estan|viene|quiere|quieren = help, he or she is ...
         socorro|auxilio ayuda|ayudeme|ayudenme|ayudame = help, help me
-        """), None);
+        """;
+
+    static readonly PhraseList Phrases = new(Left(Listed), None);
 
     /// <summary>These call staff only as the whole message. "Ayúdeme con la página 3" is an ordinary question.
     /// "Socorro" and "Auxilio" alone are not here, because they are also first names that belong in a name box.</summary>
-    static readonly HashSet<string> WholeMessages = [.. Left("""
+    const string ListedWhole = """
         ayuda = help
         ayuda por favor = help, please
         por favor ayuda = please, help
@@ -252,7 +254,13 @@ static class SpanishCrisis
         ayuda ayuda = help, help
         socorro por favor = help, please
         auxilio por favor = help, please
-        """).Split('\n', StringSplitOptions.RemoveEmptyEntries)];
+        """;
+
+    static readonly HashSet<string> WholeMessages = [.. Left(ListedWhole).Split('\n', StringSplitOptions.RemoveEmptyEntries)];
+
+    /// <summary>Both lists as written, with the headings and meanings, for the sheet a fluent speaker reviews.</summary>
+    internal static IEnumerable<string> LinesToReview =>
+        (Listed + "\n# ---- Only when this is the whole message\n" + ListedWhole).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     public static IReadOnlyList<Phrase> All => Phrases.Phrases;
 

@@ -96,7 +96,7 @@ sealed class NumberFinder
     /// </summary>
     public bool HasPrivateNumberForForm() =>
         hasIdShape
-        || runs.Any(run => run.Length >= 7 && !IsPhoneOrZip(run) || IsNearIdWords(run, needsStrongWord: true))
+        || runs.Any(run => run.Length >= 7 && (!IsPhoneOrZip(run) || NamesSsn) || IsNearIdWords(run, needsStrongWord: true))
         || IsSpreadOut() || IsDressedUp(needsStrongWord: true);
 
     /// <summary>A number begun in one question and finished in the next.</summary>
@@ -133,7 +133,10 @@ sealed class NumberFinder
         return false;
     }
 
-    bool MentionsSocial => Enumerable.Range(0, tokens.Count).Any(at => IsSocial(at) || IsLastFour(at));
+    /// <summary>"SSN" or "social security number" is there, so a number that looks like a phone number may be one.</summary>
+    bool NamesSsn => Enumerable.Range(0, tokens.Count).Any(IsStrong);
+
+    public bool MentionsSocial => Enumerable.Range(0, tokens.Count).Any(at => IsSocial(at) || IsLastFour(at));
 
     bool TalksAboutDigits => talksAboutIds || tokens.Any(token => token.Text is "digits" or "digit" or "rest" or "starts" or "begins" or "ends");
 
@@ -646,7 +649,7 @@ sealed class NumberFinder
     bool IsPhoneOrZip(Run run)
     {
         var lengths = run.Items.Select(item => item.Last > item.First ? 0 : item.Digits.Length).ToList(); // 0 fits no shape
-        if (TextAt(run.First - 1) is "in" or "indiana" && lengths[0] == 5)
+        if (TextAt(run.First - 1) is "in" or "indiana" && lengths[0] == 5 && !MentionsSocial)
         {
             lengths.RemoveAt(0);
             if (lengths is [4, ..] && GapAt(run.Items[1].First) == "-") lengths.RemoveAt(0);

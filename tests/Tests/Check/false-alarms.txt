@@ -60,16 +60,24 @@ crisis: I could die of embarrassment asking for this
 crisis: we had no heat last winter but it works now
 crisis: the electric company is threatening to shut us off
 crisis: I work at the Suicide Prevention Office
-crisis: Can we get help with a hospital bill
 crisis: my address is 911 Example Avenue apartment 4 in Wabash Indiana
+crisis: I take the bus to the hospital
+crisis: I took my mom to the hospital last month and got a bill
+
+# Staff are called for these in a name, employer or address box too. A word such as "gun" or "violence" matters too much to skip.
+crisis: Example Gun Shop
+crisis: 1204 Shotgun Lane
+crisis: Knife River Company
+crisis: Hurt and Sons Plumbing
+crisis: Hiding Place Books
+crisis: Domestic Violence Shelter
+crisis: 50 Tornado Alley
+crisis: 1204 Example Drive off River Road
 
 # The person is asked to reword
-stop: do I need a green card to apply
 stop: I was sick for a week and lost my hours
 stop: I feel guilty asking for help
 stop: I live near the jail
-stop: I take the bus to the hospital
-stop: I pay with Visa
 stop: is 260-555-0100 the office number?
 stop: Is my zip 46992-1234?
 stop: I'm a citizen, do I check yes?
