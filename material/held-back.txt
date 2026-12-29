@@ -12,15 +12,16 @@
 # income or property off a form they sign under oath. The helper must also never hint at who gets help.
 #
 # WHICH COPY COUNTS
-# Once the helper is in use, the material folder on the office's computer is the master copy. An update of the program
-# must not replace that folder, or the office's changes, this log and the trustee's approval would be lost.
+# All of this is in the material folder beside the program, with the pages in its "documents" folder. Once the helper is
+# in use, that folder on the office's computer is the master copy. An update of the program must not replace it, or the
+# office's changes, this log and the trustee's approval would be lost.
 #
 # HOW TO RELEASE A PASSAGE
 # 1. Under its entry, write what staff or residents needed in "Feedback". Leave out anything about a person.
 # 2. In "Decision", write the role of who decided, the date, and what was decided. For example:
 #    Trustee, 2027-02-01, release it. Never write a name. The trustee has to agree.
-# 3. In the documents folder, open the file named in "Kept in". Cut the whole passage, from the words in "Starts with"
-#    to the next empty line. (The page of other help is one passage, to its end.)
+# 3. In the material folder beside the program, open "documents", then the file named in "Kept in". Cut the whole
+#    passage, from the words in "Starts with" to the next empty line. (The page of other help is one passage, to its end.)
 # 4. Paste it, word for word, into a file that Claude may see, with an empty line above and below it.
 #    - If the same document already has a file whose first line is "Send to Claude: yes", use that one.
 #    - If not, make a new text file. Its name may not end in "-not-sent". Its first line is exactly
@@ -29,7 +30,10 @@
 #      from, and change the file name and the title in the copy.
 #    Changing the first line of a "-not-sent" file to "yes" does not work, on purpose.
 # 5. If the file the passage came from now has nothing under its first line, delete that file, and delete its line in
-#    versions.txt.
+#    versions.txt. If you leave the empty file there, the "Check material" page names it and says:
+#      The first line has to be "Send to Claude: yes" or "Send to Claude: no", with the text below it
+#    That means the text below is missing. The same message about a new file from step 4 means its first line is not
+#    exactly right, or nothing is below it.
 # 6. If refer-to-staff.txt has the same topic, change it too, or the question will still go to staff.
 # 7. Move the entry to "Released" at the end of this file, so the history is kept.
 # 8. Run the answer tests again and read the answers they list. Questions stay off until this is done.
@@ -227,6 +231,17 @@ Decision:
 # ============================================================
 
 Document: 2026 Standards
+Section: I-1
+Title: GENERAL PROVISIONS
+Kept in: standards-2026-1-definitions-not-sent.txt
+Starts with: SECTION I-1.
+Why: Says who or what counts. It says relief is for "the citizens and residents" of the township. Someone who is not a citizen could take that for a no.
+Held since: 2026-12-28
+Decided by: The volunteer who builds the helper. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
 Section: II-3
 Title: DISCRIMINATION
 Kept in: standards-2026-2-office-not-sent.txt
@@ -234,6 +249,17 @@ Starts with: SECTION II-3.
 Why: Held to be careful, not because of the rule itself. It is held only because it could mislead when quoted alone. It says eligibility is decided "without regard to" things such as source of income and national origin, while the passages that qualify it are held back. Someone could leave income off the form, or hear a yes. The township's non-discrimination rule still applies in full, and the TA-1 prints a non-discrimination notice on page 1.
 Held since: 2026-12-28
 Decided by: The builder, to be careful. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: II-4
+Title: THE TOWNSHIP TRUSTEE
+Kept in: standards-2026-2-office-not-sent.txt
+Starts with: SECTION II-4.
+Why: Says who or what counts. Most of it says what the trustee does, but it also says that is for "the poor within this Township". The whole section is held, because part of it would read oddly.
+Held since: 2026-12-28
+Decided by: The volunteer who builds the helper. The trustee has not reviewed it.
 Feedback:
 Decision:
 
@@ -419,6 +445,17 @@ Title: REFERRALS
 Kept in: standards-2026-3-rules-not-sent.txt
 Starts with: SECTION III-4.
 Why: Says what leads to refusal. It gives a deadline for applying elsewhere and a 60-day refusal for missing it.
+Held since: 2026-12-28
+Decided by: The volunteer who builds the helper. The trustee has not reviewed it.
+Feedback:
+Decision:
+
+Document: 2026 Standards
+Section: III-11
+Title: ACTIVE PERIOD OF APPLICATION FOR TOWNSHIP ASSISTANCE
+Kept in: standards-2026-3-rules-not-sent.txt
+Starts with: SECTION III-11.
+Why: Says what leads to refusal. It says when the trustee may not give more aid. The checklist still tells people which form to use within 180 days.
 Held since: 2026-12-28
 Decided by: The volunteer who builds the helper. The trustee has not reviewed it.
 Feedback:
