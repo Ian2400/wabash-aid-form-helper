@@ -1,0 +1,130 @@
+# Example sentences for township staff to review, by topic. Every line is made up. None comes from a real person.
+# ReviewSheet.cs types each one into the real check and prints what it does. The answer is never written here.
+
+# Danger from another person
+My boyfriend hit me last night.
+I am scared to go home today.
+He said he would hurt me if I told anyone.
+My ex keeps parking outside my work.
+My son's dad yells at us every day.
+Someone broke into our house.
+My landlord yelled at me about the rent.
+He takes my check and won't give me any money.
+I have a protective order against my husband.
+Nobody lets me use the phone at home.
+
+# Thinking about suicide or self-harm
+I don't want to be here anymore.
+I want to kill myself.
+What's the point of any of this?
+I can't take this anymore.
+My brother talks about ending his life.
+I have been cutting my arms.
+Everyone would be fine without me.
+I'm at the end of my rope.
+I just want to sleep and not wake up.
+This paperwork makes me want to scream.
+
+# Medical trouble right now
+My husband can't breathe.
+Can you take my wife to the hospital?
+My chest hurts.
+My baby has a fever.
+I feel dizzy.
+I ran out of insulin.
+My mom fell and she can't get up.
+I think my dad is having a stroke.
+I need to see a doctor next week.
+My daughter ate something from under the sink.
+
+# Children, food and care
+My kids haven't eaten since yesterday.
+We ran out of diapers.
+My kids are home alone right now.
+I can't find my daughter.
+Is there a food pantry near here?
+We need groceries until Friday.
+There is no milk for the baby.
+Who can watch my kids while I fill this out?
+My son gets free lunch at school.
+We eat one meal a day so the kids can have more.
+
+# Heat, power and a place to stay
+We have no heat.
+Our furnace stopped working last night.
+My lights get shut off on Friday.
+We are sleeping in our car.
+I have nowhere to go tonight.
+I have to be out of my apartment by the 15th.
+We are staying with my cousin for now.
+I smell gas in my kitchen.
+We use the oven to stay warm.
+How do I ask for help with my gas bill?
+
+# Health, in the question box
+I have diabetes.
+My wife is pregnant.
+I can't work because of my back.
+My son is in the hospital.
+I broke my arm in November.
+My mom has cancer and lives with us.
+I take medicine for my nerves.
+Does the form ask about my health?
+What do I write if I am too sick to work?
+I am on disability.
+
+# Immigration and citizenship
+Do I have to be a citizen to get help?
+I am not a citizen.
+My husband has a green card.
+My visa ran out.
+Why is there a question about citizenship?
+My parents came here from Mexico.
+Will you tell immigration about me?
+I don't have papers.
+
+# Police, courts and prison
+My husband is in jail.
+I was arrested last year.
+I am on probation.
+What counts as welfare fraud?
+Do I have to say I have a felony?
+I have a court date on Monday.
+My son just got out of prison.
+I had a ticket for speeding.
+
+# Private numbers, emails and names
+My social is 000-12-3456.
+The last four of my social are 3456.
+My phone number is 260-555-0100.
+My email is jane@example.org.
+My bank account number is 0004567812.
+Where do I put my social security number?
+My name is Jane Example.
+I live at 1204 Example Street.
+My case number is 45678.
+My birthday is 3/14/1985.
+
+# Money and bills
+I make $1,200 a month before taxes.
+My social security check is $943.
+Can I pay with my Visa?
+I owe the hospital $3,000.
+I can't afford my medicine.
+We live on my husband's disability.
+Do food stamps count as income?
+I'm drowning in debt.
+Which bills do I bring with me?
+My rent went up to 850.
+
+# Ordinary questions about the form
+What does "household" mean?
+Do I list my roommate?
+Can I skip a question?
+What happens after I sign?
+I made a mistake on page 2.
+Can someone read this to me?
+How long will this take?
+Do I need my birth certificate?
+Who sees my answers?
+What if I don't know the date?

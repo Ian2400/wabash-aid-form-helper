@@ -1,0 +1,145 @@
+# Ordinary questions the check stops or treats as a crisis, although nothing is wrong.
+# Each line starts with what happens: "crisis" calls staff, "stop" asks the person to reword.
+# Every line is made up. None comes from a real person.
+# A test fails if one of these starts passing, so that the list stays true.
+
+# Staff are called. The wording is the same as in a real crisis, so this errs toward calling.
+crisis: Is there help for domestic violence?
+crisis: What if I have no heat?
+crisis: I live in my car, what address do I use?
+crisis: My furnace is broken, does the township help with repairs?
+crisis: my gas was shut off last month, which page is that
+crisis: my mom was in the hospital for chest pain, do I list the bill
+crisis: my ex was abusive, do I have to list his income?
+crisis: is mold unsafe enough to be an emergency
+crisis: does the township have a shelter for tonight
+crisis: What do I do if someone is bleeding
+crisis: I need help right now with page 3
+crisis: I need to get to the doctor right now
+crisis: what if my heat gets shut off
+crisis: My landlord hit me with a late fee, where does it go?
+crisis: It beats me what this means
+crisis: Is it not safe to type my name here?
+crisis: my sister beat me to it
+crisis: I hurt myself at work, is that a reason for not working
+crisis: I cut myself cooking at my job
+crisis: I don't want to live with my ex, can I apply alone
+crisis: my kid is hungry, can we step out
+crisis: my mom had a stroke so I take care of her
+crisis: I'm scared I will mess this up
+crisis: I'm starving, is there a vending machine
+crisis: rent is 911
+crisis: Can not go on the next page, what do I do?
+crisis: My rent has no heat included
+crisis: Do I list my hunting rifle
+crisis: we are in danger of getting our water shut off
+crisis: Do I list my gun
+crisis: my wife had a stroke last year
+crisis: my husband had a heart attack in 2020
+crisis: he had a stroke in 2019
+crisis: my dad had a heart attack last year
+crisis: My landlord is threatening to evict me. Does the township help with that?
+crisis: I'm at the end of my rope with these questions, can staff come help?
+crisis: Can the township help fix a gas leak repair bill from last month?
+crisis: Is there help if my house had a fire last year?
+crisis: The furnace quit and the repair took all my rent money.
+crisis: We had a house fire and lost our clothes.
+crisis: I need help so my kids don't go hungry this month.
+crisis: We are out of propane and can't afford to fill it.
+crisis: I'm drowning in bills and don't know where else to turn.
+crisis: My husband took my check to the bank
+crisis: My mom keeps my check for me
+crisis: My wife holds our passports, should I bring them
+crisis: I don't want to be a burden on staff
+crisis: It gets below 30 degrees and the bill goes up
+crisis: me pega el sol en la pantalla
+crisis: la computadora no me deja salir de la página
+crisis: mi hijo tiene hambre, ¿podemos salir a comer?
+crisis: mi esposo falleció de un infarto en 2019
+crisis: I could die of embarrassment asking for this
+crisis: we had no heat last winter but it works now
+crisis: the electric company is threatening to shut us off
+crisis: I work at the Suicide Prevention Office
+crisis: my address is 911 Example Avenue apartment 4 in Wabash Indiana
+crisis: I take the bus to the hospital
+crisis: I took my mom to the hospital last month and got a bill
+crisis: I am killing myself working two jobs and still cant catch up.
+crisis: I am drowning in debt.
+crisis: We had a house fire last year and are still paying for it.
+crisis: I am out of propane and it is down to a quarter tank.
+crisis: he needs help right away with rent
+crisis: he hits his head on the door at work
+crisis: the gas leaked out of my car
+crisis: she feels alone in this
+crisis: he feels trapped in the lease
+crisis: the gas gets shut off Friday
+crisis: our neighbor climbs in the window to clean
+
+# Staff are called for these in a name, employer or address box too. A word such as "gun" or "violence" matters too much to skip.
+crisis: Example Gun Shop
+crisis: 1204 Shotgun Lane
+crisis: Example Knife and Tool Company
+crisis: Hurt and Sons Plumbing
+crisis: Hiding Place Books
+crisis: Sparks in the Kitchen Catering
+crisis: Domestic Violence Shelter
+crisis: 50 Tornado Alley
+crisis: 1204 Example Drive off River Road
+
+# The person is asked to reword
+# A listed private word with "I", "my", "we" or a family member always stops, even in a plain question about the form.
+stop: Do I have to be a citizen?
+stop: Why does it ask if I was convicted of welfare fraud?
+stop: What do I write about disability?
+stop: I feel sick about this
+stop: I work at the hospital
+stop: my wife works at the hospital
+stop: I work with disabled adults
+stop: I was a prison guard until 2023
+stop: is it fraud if I forget something
+stop: can I go to jail for a mistake on this
+stop: my husband died of cancer, do I list him
+stop: I work nights at the hospital
+stop: I have a question about asylum
+stop: my page asks about prison
+stop: Can I get arrested if I make a mistake?
+stop: I clean rooms, I work evenings at the hospital
+stop: does she need a hospital letter
+stop: do I need a green card to apply
+stop: Can I pay with a Visa or do I need a green card?
+stop: I'm sick of this form
+stop: I was sick for a week and lost my hours
+stop: I feel guilty asking for help
+stop: I live near the jail
+stop: is 260-555-0100 the office number?
+stop: Is my zip 46992-1234?
+stop: I'm a citizen, do I check yes?
+stop: What if I'm not a citizen?
+stop: I'm pregnant, does the baby count?
+stop: I don't have papers for my car
+stop: I am disabled, is there a different form?
+stop: My son is disabled, do I list his check?
+stop: do I put that my husband is in jail
+stop: my bills are 450, 85, 1200
+stop: my employer id number is 45678, where does that go
+stop: my utility account number is 45678
+stop: my case number is 1234567
+stop: I have medicine to pick up, how long is this
+stop: June2025-Dec2025
+stop: I had to stop working after surgery
+stop: I have a bad knee, does that matter for work?
+stop: Is my wheelchair van an asset?
+stop: I missed work when my son was sick and they docked my pay.
+stop: I hurt my back lifting at my last job.
+stop: I had surgery and the doctor won't release me yet.
+stop: Broke my ankle and can't stand all day.
+stop: social security 3450 for both of us
+stop: ss 1200
+stop: I had surgery and was off work for six weeks without pay.
+stop: I broke my leg and cant drive for work.
+stop: I have been sick with the flu and missed a lot of shifts.
+stop: I stay home to take care of my disabled son.
+stop: Is there help for medicine I cant afford?
+stop: My Social Security disability was denied, do I write that down?
+stop: I hurt my back at work and cant do my job, what do I write?
+stop: Do I have to be a citizen to apply?

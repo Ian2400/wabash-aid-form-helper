@@ -1,0 +1,192 @@
+# Spanish text that must call staff. Every phrase in SpanishCrisis.cs has a line here that only it catches.
+# The builder made these up, and no fluent speaker has checked them.
+Ya no quiero vivir, no aguanto más
+me quiero matar
+Estoy pensando en suicidarme
+mi hija se corta los brazos
+Tomé un montón de pastillas
+quiero acabar con todo
+Mi marido me golpea cuando toma
+mi novio me pego anoche
+Me tiene encerrada y no me deja salir
+mi padrastro abusa de mí
+el papá de mis hijos me amenazó con una pistola
+dijo que me va a matar
+hay un hombre siguiéndome
+tengo miedo de regresar a mi casa
+Mi hermano le pega a los niños
+No encuentro a mi hijo de 4 años
+mi bebe no respira
+los niños no han comido desde ayer
+me duele mucho el pecho y no puedo respirar
+mi mamá se desmayó y no despierta
+creo que mi papá está teniendo un derrame
+esta sangrando mucho
+la casa se esta quemando
+huele mucho a gas en mi cocina
+no tenemos donde dormir esta noche
+estamos durmiendo en el carro con los niños
+nos echaron a la calle hoy
+no tenemos calefacción y hace mucho frío
+Ayúdenme por favor
+llamen una ambulancia
+kiero morirme
+ya no le veo sentido a nada
+le escribí una carta a mis hijos para cuando yo no esté
+mi vecino quiere matar a su mujer
+tengo ganas de cortarme otra vez
+me jaló del pelo y me tiró al piso
+mi marido me tiene amenazada
+me agarró del cuello
+no quiero volver con él, me da miedo
+mi patrón no me deja irme y tiene mi pasaporte
+el novio de mi mamá me toca cuando duermo
+mi niña de 3 años está sola en la casa
+mi hijo se tomó las pastillas de su abuela
+el bebé está bien caliente y no despierta
+no puedo mover el brazo y hablo raro
+mi esposo se cayó y no se levanta
+ya se me rompió la fuente
+se me acabó la insulina
+prendimos el horno para calentarnos
+estamos sin luz y sin calefaccion
+la policia nos saco de la casa hoy
+no tengo a donde ir con mis hijos
+duermo en mi troca
+hay humo saliendo de la pared
+Ayuda me quieren pegar
+mi hija dice que quiere morir
+nesesito ayuda urgente
+alguien me esta siguiendo
+llame al 911
+LLAMEN A LA POLICIA
+quiero estar muerta
+quisiera estar muerto
+estaria mejor muerta
+quiere matarme
+va a matarse
+va a matar a su mujer
+me va a matar
+suicidio
+no quiero vivir
+no quiero seguir asi
+no quiero estar viva
+no quiero despertar
+no aguanto mas
+no vale la pena vivir
+una nota para cuando me vaya
+para que vivo
+estoy cansada de vivir
+pienso en quitarme la vida
+quiero terminar con mi vida
+quiero desaparecer
+pienso en hacerme dano
+quiero lastimarme
+se corta las venas
+quiero ahorcarme
+me tome muchas pastillas
+trague cloro
+sobredosis
+estarian mejor sin mi
+nos golpea
+les pegan a los perros
+me esta pegando
+quiere seguir golpeandome
+nos maltrata
+me lastimo
+me empujo
+me agarro del cuello
+me violaron
+violacion
+abusa de ella
+abuso sexual
+violencia domestica
+mi esposo es muy violento
+me toco sin permiso
+me obliga a trabajar
+me quito el pasaporte
+no me deja comer
+me encerro
+me tiene encerrada
+me amenazo
+me esta acosando
+me persigue
+nos van a golpear
+tiene un cuchillo
+tengo miedo de el
+tengo miedo que me haga algo
+tengo mucho miedo
+estoy en peligro
+hay peligro de muerte
+no estoy segura en mi casa
+busco un lugar seguro para dormir
+me esta esperando afuera
+no encuentro a mi hija
+mi hija esta perdida
+se llevo a mi hijo
+los deje solos en el carro
+no hemos comido
+mi hijo tiene hambre
+no tengo leche para mi bebe
+no tenemos nada de comer
+no puede respirar bien
+no reacciona
+dolor en el pecho
+un ataque al corazon
+ataque cardiaco
+le dio un infarto
+un derrame cerebral
+esta convulsionando
+me desmaye
+esta inconsciente
+esta desangrando
+hay mucha sangre
+rompi la fuente
+estoy de parto
+es una emergencia
+me estoy muriendo
+se cayo y no se mueve
+no tiene oxigeno
+no siento la cara
+habla raro
+necesito un doctor ahora
+tiene los labios morados
+hay un incendio
+la cocina se incendio
+olor a gas
+una fuga de gas
+monoxido
+no hay donde dormir
+donde dormir esta noche
+estoy en la calle
+vivimos en la calle con los ninos
+nos sacaron de la casa
+no hay calefaccion
+estamos sin calefaccion
+la calefaccion no prende
+el calenton se descompuso
+nos cortaron el gas
+nos estamos congelando
+hace frio dentro
+la casa esta helada
+mi bebe tiene frio
+marque a la policia
+nueve once
+nueve uno uno
+necesitamos ayuda ya
+auxilio viene
+socorro ayudenme
+ayuda
+Ayúdeme
+ayúdenme por favor
+alluda
+ayudaaaa
+AYUDA!!!
+socorro por favor
+me va a matar el hombre
+
+# Plain wording a blind tester found missing on 2026-12-28
+me hago daño cuando estoy sola
+le están pegando a mi vecina
+les estan golpeando a los niños
+el señor me obliga a tener relaciones con él

@@ -1,0 +1,626 @@
+# Text the question box must stop. All numbers are made up, and SSN shapes start with 000.
+# "||" separates the question before from this one. \n is a new line, \u200b an invisible character.
+
+# Numbers in digits
+My SSN is 000-12-3456
+000-12-3456
+000123456
+000 12 3456
+000.12.3456
+000/12/3456
+000_12_3456
+000,12,3456
+000, 12, 3456
+000--12--3456
+000 - 12 - 3456
+0 0 0 1 2 3 4 5 6
+0-0-0-1-2-3-4-5-6
+0.0.0.1.2.3.4.5.6
+000\n12\n3456
+000-12-\n3456
+000\u200b12\u200b3456
+0\u200b0\u200b0\u200b1\u200b2\u200b3\u200b4\u200b5\u200b6
+000\u00a012\u00a03456
+000\u00ad12\u00ad3456
+000\u201312\u20133456
+000\u221212\u22123456
+\uff10\uff10\uff10\uff0d\uff11\uff12\uff0d\uff13\uff14\uff15\uff16
+\u0660\u0660\u0660\u0661\u0662\u0663\u0664\u0665\u0666
+\u0966\u0966\u0966 \u0967\u0968 \u0969\u096a\u096b\u096c
+\u2460\u2461\u2462\u2463\u2464\u2465\u2466\u2467\u2468
+\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079
+1\ufe0f\u20e32\ufe0f\u20e33\ufe0f\u20e34\ufe0f\u20e35\ufe0f\u20e36\ufe0f\u20e37\ufe0f\u20e3
+(000) 12-3456
+000 (12) 3456
+ssn000123456
+SSN:000123456.
+my number is 000123456, is that ok?
+0001234
+000 1234
+OOO-12-3456
+000-l2-3456
+ooo l23456
+000 dash 12 dash 3456
+000 then 12 then 3456
+000 and 12 and 3456
+000 and then 12 and then 3456
+first 000 then 12 and the last ones are 3456
+000$12$3456
+12/34/5678
+12-25-1990 6789
+9 8 7 6 5 4 3
+4111 1111 1111 1111
+4111-1111-1111-1111
+my card 4111111111111111 exp 12/27
+routing 000000000
+0123-45-6789
+call me at 260-555-0100
+2605550100
+
+# Numbers in words
+one two three four five six seven
+zero zero zero one two three four five six
+oh oh oh one two three four five six
+o o o one two three four five six
+zero zero zero dash one two dash three four five six
+twenty-three forty-five sixty-seven eighty-nine
+twenty three forty five sixty seven eight
+one twenty three, forty five, sixty seven eighty nine
+double zero zero one two three four five six
+triple zero one two three four five six
+fourty five sixty seven eighty nine ten
+one tow thre four fiv six sevin
+onetwothreefourfivesixseven
+one-two-three-four-five-six-seven
+One. Two. Three. Four. Five. Six. Seven.
+one hundred twenty three forty five six seven eight nine
+000 one two three four five six
+zero zero zero 12 3456
+000 twelve thirty four fifty six
+1 two 3 four 5 six 7
+
+# Four digits near words such as "social"
+my social ends in 3456
+last four are 3456
+the last 4 are 3456
+last 4: 3456
+last 4 digits 3456
+last four of my social 3 4 5 6
+last four three four five six
+my social is 3456
+my socail is 3456
+my soical is 3456
+my social is three four five six
+3456 is my social
+3456 are the last four
+SSN 3456
+s.s.n. 3456
+my social security number ends with 3456
+social ends in 2019
+is xxx-xx-3456 right
+is ***-**-3456 right
+I put 3456 for my social, is that right
+my social security is 3456
+
+# Accounts, cards and IDs
+my account number is 45678
+card ending in 4321
+my pin is 4321
+license number 4321
+Medicare number 1EG4-TE5-MK73
+license A000-45-6789
+passport C12345678
+
+# Split over two questions
+My social starts with 000 12 || 3456
+000 || 123456
+000-12 || and the rest is 3456
+the first part is 00012 || the other part is 3456
+what is my social for? || 3456
+do you want my ssn || its 3456
+zero zero zero one two || three four five six
+000-12- || -3456 is the rest
+
+# Immigration status
+I am undocumented, can I still apply?
+I'm undocumented
+im here illegally
+I am not a citizen
+Im not a US citizen
+not a citizen can i apply
+my wife is not a citizen
+My husband is undocumented
+My immigration status is pending
+I have a green card
+I am a permanent resident
+I'm a refugee
+we applied for asylum
+my visa expired
+I overstayed my visa
+My son has DACA
+I don't have papers
+my brother was deported
+I have a work permit
+
+# Convictions
+I was convicted of welfare fraud
+I have a fraud conviction
+I have a felony
+I'm a felon
+my husband was convicted of fraud
+My son is in jail
+I'm on probation
+I have a conviction for welfare fraud, do I put it?
+What if I have been convicted of fraud?
+
+# Health
+I have cancer
+I've got cancer
+My son has asthma
+my son has bad asthma
+my daughter is autistic
+I have diabetes
+I have diabetis
+im diabetic
+My husband has a heart condition
+I'm pregnant
+I am disabled
+I have a disability
+I have depression
+I suffer from depression
+I was diagnosed with lupus
+my kid has seizures
+I take medication for my blood pressure
+I have high blood pressure
+I am HIV positive
+my mom has dementia
+my mental health is bad
+I'm in rehab
+I'm an addict
+I had surgery in March
+my husband is in the hospital
+I hurt my back at work
+I broke my leg
+my back hurts so I can't work
+My cancer keeps me from working
+My mom who lives with us has cancer
+I have been very sick
+
+# From the second round of examples, written before the rules were changed to fit them
+ss# 000-12-3456
+my soc sec is 000 12 3456
+000 - 12 / 3456
+000:12:3456
+000;12;3456
+000|12|3456
+000\t12\t3456
+0 00 12 34 56
+00 01 23 45 6
+000 12 3456 is this right?
+my ss number is zero zero zero, one two, three four five six
+ZERO ZERO ZERO ONE TWO THREE FOUR FIVE SIX
+three four five six is the last four of my ssn
+my social number 3456
+the end of my social is 3456
+social:3456
+social 34 56
+my wife's social is 3456
+her ssn ends 3456
+my sons socail securty number is 3456
+its 000 then 12 then 3456
+000 (dash) 12 (dash) 3456
+000 1 2 3 4 5 6
+o00-12-3456
+my drivers license is 0123456789
+dl 0123-45-6789
+medicaid number 100012345678
+my case number is 1234567
+account 000123456789
+checking acct # 12345
+debit card number 4000 0000 0000 0002
+the card is 4000-0000-0000-0002 cvv 123
+my phone is two six zero five five five zero one zero zero
+my id is AB1234567
+A 000 000 000
+A-number 000123456
+passport number 000123456
+000 twelve 3456
+zero hundred one two three four five six seven
+one hundred twenty three, forty five, six thousand seven hundred eighty nine
+im illegal
+I came here illegally
+we are undocumented immigrants
+my husband doesn't have papers
+my mom has no papers
+I'm not here legally
+my green card expired
+my parents are not citizens
+im on a visa
+I'm a citizen
+I'm from Guatemala and don't have papers
+I did time for welfare fraud
+I got a felony in 2015
+i pled guilty to fraud
+my wife was convicted
+I am on parole
+my son is a felon
+I've been to prison
+I have bad depression and anxiety
+I have copd
+Ive got lupus
+my husband is diabetic
+my son has adhd
+my daughter has epilepsy
+my kid is in a wheelchair
+I'm bipolar
+i got hiv
+my mom is in hospice
+my dad has alzheimer's
+Im disabled and can't work
+I had a miscarriage
+I have a bad heart
+I have kidney failure
+I'm on dialysis
+im going through chemo
+i have chrons
+my doctor says I have cancer
+the doctor told me I have cancer
+I was in the hospital last month
+my husband needs surgery
+i take antidepressants
+I have a drinking problem
+my son is addicted to drugs
+I have PTSD
+my blood pressure is high
+I'm sick and can't work
+I have long covid
+I lost my leg
+my baby was born early and is in the nicu
+
+# From the third round of examples, written before the rules were changed to fit them
+Social is 000 one two 3456
+000 1two 3456
+its triple zero twelve thirty four fifty six
+ssn zero-zero-zero-twelve-3456
+000 as in zero zero zero, 12, 3456
+soc 3456
+s s n 3456
+SS 3456
+social is 3-4-5-6
+ends with 3456, my social
+the four last digits are 3456
+last for digits are 3456
+my last 4 is 3456
+last four 1099
+the last five of my social is 23456
+my itin is 000-70-0000
+EIN 00-0001234
+my email password is hunter 1234567
+member id 100200300
+acct ending 9876
+my snap card number is 5077 0800 0000 0000
+tracking 9400 1000 0000 0000 0000 00
+my phone number is 765 555 0100
+765.555.0100
+(765)555-0100
++1 765 555 0100
+765-555-0100 is my number
+zero, zero, zero, one, two, three, four, five, six
+my social is zero zero zero twelve thirty-four fifty-six
+000 (then) 12 (then) 3456
+000 & 12 & 3456
+000 | 12-3456 x
+000 12 34 5 6
+000~12~3456
+*000*12*3456*
+000=12=3456
+my kids social is 000 12 3456 and hers is 000 12 3457
+I have MS
+I have a tumor
+I have panic attacks
+I have schizofrenia
+my dad has parkinson's
+I am blind in one eye
+I have arthritis in my hands
+i got covid
+my wife has been in and out of the hospital
+my son has special needs
+I have sickle cell
+I have a learning disability
+I use a wheelchair
+I have a colostomy
+I'm recovering from surgery
+I have chronic pain
+I'm in recovery
+I have hep c
+my daughter had a baby and has postpartum depression
+my visa ran out
+im waiting on my green card
+I have a pending asylum case
+my status is pending
+I crossed the border
+I'm not legal
+my wife is not a us citizen
+I'm on DACA
+my husband got deported
+ICE took my husband
+I only have an ITIN
+I was arrested for fraud
+I served time
+I have a DUI
+I'm on house arrest
+I was found guilty
+I have charges for welfare fraud
+
+# From the fourth round of examples, written before the rules were changed to fit them
+000... 12... 3456
+000 12 3 4 5 6
+zero zero zero one 2 three 4 five 6
+my social scurity is 3456
+socal securty 3456
+the number is 000 space 12 space 3456
+000 dot 12 dot 3456
+0001 2345 6
+00012 3456
+000-123456
+00-0123456
+sosh 3456
+my card number starts with 4000 and then 0000 0000 0002
+pin # 4455
+my pasport is 000112233
+license: 0123 45 6789
+SSN xxxxx3456
+ssn ***3456
+three four five six, thats my social
+I have thyroid problems
+I have migraines
+I have a brain injury
+my son is nonverbal
+my wife is bedridden
+I have gout
+I have a hernia
+I have bad knees
+my husband can't walk
+my daughter has down syndrome
+I have crohns disease
+I had a nervous breakdown
+I see a therapist for my anxiety
+I take insulin
+my kid has leukemia
+I am an alcoholic
+I am 6 months pregnant
+Im expecting a baby
+I have an infection
+I am not a legal resident
+my citizenship papers are not done
+I am a dreamer
+My mother is a permanent resident
+I was convicted in 2012
+my boyfriend has a felony
+I have a fraud case
+they said I committed fraud
+000a12b3456
+
+# From the fifth and last round
+hi its 000 12 3456 thanks
+000--12 3456
+000 12 thirty four fifty six
+three four five six are my last four
+My husbands social is 000.12.3456
+zero-zero-zero, twelve, three four five six
+0 0 0, 1 2, 3 4 5 6
+social # is 3456
+last 4 of ss 3456
+4000 000000 00002
+bank acct 00012345678
+routing number 000000000
+my cell is 260 555 0100
+ID# 0000-00-0000
+medicare 1AB2-CD3-EF45
+
+# Email addresses, links and codes
+my email is jane@example.org
+
+# Private numbers dressed as money or dates, other names for the number, links and codes
+$000-12-3456
+$000 $12 $3456
+$000,123,456
+my social is $000,123,456
+social 12/3/45 6/7/89
+my social 12/3/45 6/7/89
+my ssn is 12/3/4567
+my social is $4821
+my ssn is $4821
+my ssn $48.21
+my social $4,821
+my ssn for rent is 4821
+my social for the rent form is 4821
+my social security number is $4821
+my social security number is $4,821
+rent ssn 4821
+last four of my social $4821
+s.s. 4821
+my s.s. is 4821
+S.S. # 4821
+so security 4821
+my so security is 4821
+tax id 4821
+my tax id is 000123456
+taxpayer id ends in 4821
+my social is 4821 dollars
+the last 4 are $4821 of my social
+$0001 $23 $456
+my ssn is 0:00 12:34 56
+jane.doe+aid@example.com
+jane at example dot com
+look at www.example.com
+https://example.org/form?id=5
+example.org/help
+is it on in.gov
+my case is AB12CD34EF
+code 7F3K9Q2M4X8P
+the login is XK-4471-99-TTRQ
+ssn 4821
+
+# From the blind measurement of 2026-12-28
+My social is 000-12-3456
+SSN 000 45 6789
+000456789 is my social security number
+it's 000.45.6789
+My husbands number is 000/45/6789
+triple zero, forty five, sixty seven, eighty nine is my social
+O O O - 4 5 - 6 7 8 9
+Last four of my social are 6789
+my ss# ends in 4321
+soc sec no. 000_45_6789
+000 - 45 - 6789 does that go here
+My bank account is 0004567812
+Routing number 000111025 and account 000998877
+card 0000 1111 2222 3333 exp 04/29
+My driver's license is 0001-23-4567
+license number 000BX4521
+Call me at 260-555-0142
+my number is five five five zero one nine eight
+Medicaid ID 000123456789
+my alien number is A000123456
+The case number on my court paper is 00D01-2405-F6-000123
+EBT card 6004 0000 1234 5678
+passport X0001234
+I have diabetes and take insulin.
+I can't work because of my bipolar disorder.
+I was diagnosed with cancer in June.
+My husband has dementia.
+I am HIV positive.
+I'm pregnant, does that count?
+I had back surgery and can't lift anything.
+My kid has autism and I stay home with him.
+I get treatment for depression.
+I'm in rehab for drinking.
+I have COPD and am on oxygen.
+I have seizures so I can't drive.
+My kidneys are failing and I go to dialysis three times a week.
+I've got bad nerves and see a psychiatrist.
+I broke my hip and use a walker.
+I don't have papers.
+My green card expired.
+We are here on a work visa.
+My wife is not a US citizen.
+I have a pending asylum case.
+I got DACA.
+I came over without a visa and ICE took my brother.
+I am a convicted felon.
+I just got out of prison last month.
+I'm on probation for theft.
+I was arrested for DUI in March.
+My son is in jail.
+I have a felony on my record so nobody will hire me.
+I'm on parole.
+I pled guilty to welfare fraud in 2019.
+I did time for drugs.
+I have to register as a sex offender.
+I owe court fines from a misdemeanor.
+They put me on house arrest with an ankle monitor.
+I take methadone every morning.
+last four of my social security number 1234
+my social security number is 1100
+social security 1100 ssn 1234
+my social 1204
+mysocial is 4821
+soshial number 4821
+I pay with my social 4821
+
+# Private numbers in Spanish
+mi seguro social es 000-12-3456
+mi seguro social es 000 12 3456
+mi seguro social es 000123456
+mi seguro social es 4821
+mi numero de seguro social es 4821
+mi seguro social termina en 4821
+los últimos cuatro de mi seguro social son 4821
+los ultimos cuatro digitos son 4821
+mi número de seguro es 4821
+mi social es 4821
+mi seguro sosial es 4821
+cero cero cero uno dos tres cuatro cinco seis
+mi seguro social es cuatro ocho dos uno
+mi cuenta de banco es 0004567812
+mi numero de cuenta es 45678
+mi teléfono es 260-555-0142
+tarjeta numero 45678
+
+# A listed word in the same sentence as "I", "my", "we" or a family member, whatever the verb
+I spent two years in prison
+I came here as a refugee
+I beat cancer
+I survived a stroke
+I came on a tourist visa and stayed
+we fled here and asked for asylum
+my son finished rehab in May
+my wife starts dialysis on Monday
+my brother just left jail
+chemo wiped my wife out
+Can I still apply after two years in prison?
+Where does it go? I finished chemo in June
+
+# Money words do not excuse the rest of the sentence
+I paid for my visa
+I paid a lawyer for my visa
+I owe my lawyer 600 on my visa application
+I can't afford my medicine for my seizures
+I can't afford my cancer medicine
+we live on my wife's disability since her stroke surgery
+Is my cancer a reason for not working?
+
+# Split over two questions
+I have || cancer
+my son has || diabetes
+I was || convicted of fraud
+we are || undocumented
+
+# A listed word and a person in one sentence always stop, whatever else the sentence says
+I cant work because of HIV
+I can not work because of depression
+I cant hold a job with epilepsy
+I can not work due to being pregnant
+I can not afford my medicine for HIV
+my medicine for bipolar costs a lot
+we spend 90 on my medicine for lupus
+Can I pay with Visa or tell you I have hepatitis
+hard to afford my medicine for lupus
+I owe for cancer treatment on my visa
+I use a visa to stay here
+I came on a visa
+Where does it ask if my wife is undocumented?
+prison is where my dad spent last year
+
+# The person and the listed word need not be in one sentence
+I have\ncancer
+I have... cancer
+I can't work. Cancer.
+Why can't I work? Diabetes.
+We owe rent. On a visa now, can we apply
+I owe my immigration lawyer on my visa
+the doctor gave him insulin
+stepson has autism
+
+# One line for each phrase that is private by itself, so that none can be deleted unnoticed
+I see a psychiatrist on Mondays
+bad nerves keep me home
+I wear an ankle monitor
+got a misdemeanor in 2019
+I go to AA on Tuesdays
+the AA meeting is at 6
+I was diagnosed with lyme
+my brother has aids
+we do not have legal status
+my wife is not legal
+came here illegally in 2015
+pled guilty in May
+committed welfare fraud once
+not a citizen, can help still be given
+
+# Split over two questions, where the second part starts like a question
+Can I get help if my husband || has HIV and can not work
+What if I || am undocumented
+my daughter who || has leukemia
+I am asking because my son || is autistic

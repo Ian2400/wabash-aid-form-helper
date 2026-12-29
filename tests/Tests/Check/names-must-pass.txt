@@ -1,0 +1,296 @@
+# Names, streets and businesses that must not call staff or stop when typed in the form. All are made up or common words.
+# "surname" is tried alone and with first names. "street" is tried in the address boxes, "business" as employer and landlord.
+# Names that DO call staff, such as a gun shop, are in false-alarms.txt.
+
+# The most common surnames in the United States
+surname: Smith
+surname: Johnson
+surname: Williams
+surname: Brown
+surname: Jones
+surname: Garcia
+surname: Miller
+surname: Davis
+surname: Rodriguez
+surname: Martinez
+surname: Hernandez
+surname: Lopez
+surname: Gonzalez
+surname: Wilson
+surname: Anderson
+surname: Thomas
+surname: Taylor
+surname: Moore
+surname: Jackson
+surname: Martin
+surname: Lee
+surname: Perez
+surname: Thompson
+surname: White
+surname: Harris
+surname: Sanchez
+surname: Clark
+surname: Ramirez
+surname: Lewis
+surname: Robinson
+surname: Walker
+surname: Young
+surname: Allen
+surname: King
+surname: Wright
+surname: Scott
+surname: Torres
+surname: Nguyen
+surname: Hill
+surname: Flores
+surname: Green
+surname: Adams
+surname: Nelson
+surname: Baker
+surname: Hall
+surname: Rivera
+surname: Campbell
+surname: Mitchell
+surname: Carter
+surname: Roberts
+surname: Gomez
+surname: Phillips
+surname: Evans
+surname: Turner
+surname: Diaz
+surname: Parker
+surname: Cruz
+surname: Edwards
+surname: Collins
+surname: Reyes
+surname: Stewart
+surname: Morris
+surname: Morales
+surname: Murphy
+surname: Cook
+surname: Rogers
+surname: Gutierrez
+surname: Ortiz
+surname: Morgan
+surname: Cooper
+surname: Peterson
+surname: Bailey
+surname: Reed
+surname: Kelly
+surname: Howard
+surname: Ramos
+surname: Kim
+surname: Cox
+surname: Ward
+surname: Richardson
+surname: Watson
+surname: Brooks
+surname: Chavez
+surname: Wood
+surname: James
+surname: Bennett
+surname: Gray
+surname: Mendoza
+surname: Ruiz
+surname: Hughes
+surname: Price
+surname: Alvarez
+surname: Castillo
+surname: Sanders
+surname: Patel
+surname: Myers
+surname: Long
+surname: Ross
+surname: Foster
+surname: Jimenez
+
+# Surnames that are also words of danger, or close to one
+surname: Sparks
+surname: Burden
+surname: Faint
+surname: Limp
+surname: Rope
+surname: Hurt
+surname: Burns
+surname: Dye
+surname: Gunn
+surname: Fever
+surname: Razor
+surname: Dizzy
+surname: Stalker
+surname: Shook
+surname: Savage
+surname: Slaughter
+surname: Coffin
+surname: Graves
+surname: Payne
+surname: Love
+surname: Cutter
+surname: Cruel
+surname: Death
+surname: Fear
+surname: Strange
+surname: Shooter
+surname: Boom
+surname: Pitts
+surname: Leak
+surname: Cold
+surname: Winter
+surname: Frost
+surname: Fell
+surname: Falls
+surname: Black
+surname: Blue
+surname: Blood
+surname: Rush
+surname: Rushing
+surname: Self
+surname: Head
+surname: Hand
+surname: Foote
+surname: Arms
+surname: Fallen
+surname: Swallow
+surname: Cole
+surname: Moody
+surname: Pounds
+surname: Child
+surname: Bridges
+surname: Danger
+surname: Hunger
+surname: Rapp
+surname: Raper
+surname: Roper
+surname: Knott
+surname: Lost
+surname: Storm
+surname: Quick
+surname: Dyer
+surname: Cage
+surname: Locke
+surname: Rage
+surname: Grief
+surname: Steele
+surname: Hammer
+surname: Speed
+surname: Early
+surname: Sharp
+surname: Weak
+surname: Sleep
+surname: Rest
+surname: Bath
+surname: Skinner
+surname: Butcher
+surname: Lynch
+surname: Hyde
+surname: Bond
+surname: Chain
+surname: Crow
+surname: Heater
+surname: Freeze
+surname: Cough
+surname: Boozer
+surname: Drinkwater
+surname: Waters
+surname: Rivers
+surname: Banks
+surname: Street
+surname: Lane
+surname: Doctor
+surname: Police
+surname: Sheriff
+surname: Hostler
+surname: Hazard
+surname: Gale
+surname: Fire
+surname: Smoke
+surname: Gass
+surname: Pill
+surname: Killian
+surname: Kilgore
+surname: Gore
+
+# Streets
+street: 1204 Gun Club Road
+street: 88 Gun Barrel Lane
+street: 1204 Shooting Star Drive
+street: 12 Rifle Range Road
+street: 77 Razor Road
+street: 9 Rope Street
+street: 1204 Burden Road
+street: 310 Sparks Street
+street: Faint Creek Road
+street: 14 Burns Street
+street: Dye Street
+street: 1204 Bridge Street
+street: 1204 Railroad Street
+street: 5 Fire Lane
+street: 33 Harbor Shelter Drive
+street: 12 Safe Harbor Lane
+street: 7 Hospital Drive
+street: Cold Springs Road
+street: 80 Dead End Road
+street: 80 Killdeer Lane
+street: 44 Hammer Lane
+street: 44 Police Memorial Drive
+street: 44 Dizzy Dean Drive
+street: 44 Smoke Rise Road
+street: 44 Hope Street
+street: 44 East End Avenue
+street: Falling Water Lane
+street: Burnt Mill Road
+street: Burning Tree Lane
+street: Jump Off Road
+
+# Employers and landlords
+business: Sparks and Sons Plumbing
+business: Burden Auto Repair
+business: Burns and Sons Plumbing
+business: Burns & Sons
+business: Burns Family Farm
+business: Rope Company
+business: Faint Design
+business: Razor Barber
+business: Naked Pretzel Example Co
+business: SOS Staffing
+business: S.O.S. Electric
+business: Dizzy's Diner
+business: Cabin Fever Quilts
+business: Texas Grill House
+business: Bar and Grill Kitchen
+business: Barbecue House
+business: Example Hospital
+business: Hospital Laundry
+business: Wabash County Ambulance Service
+business: Example Police Department
+business: County Sheriff
+business: Example Fire Department
+business: Water and Electrical Department
+business: Tree Service
+business: Roof and Wall Company
+business: Jane Example OD
+business: Dr Example, O.D.
+business: Smith & Co
+business: Warm Shelter
+business: Homeless Shelter
+business: Example Sleep Inn and Suites
+business: Budget Motel
+business: Heating and Cooling
+business: Furnace Repair
+business: Oven Fresh Bakery
+business: Right Now Urgent Care
+business: Crisis Center
+business: Smoke Shop
+business: Blood Bank
+business: Dead Head Trucking
+business: Funeral Home
+business: Cutting Edge Tree Service
+business: Head Start
+business: Example Shake Stand
+business: Hammer and Nail
+business: Pill Box Pharmacy
+business: Life Care Center
+business: End of Life Care
+business: Black & Blue Grill
+business: none
+business: no employer
