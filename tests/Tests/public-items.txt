@@ -3,7 +3,9 @@
 # - email address: public office addresses only, never one person's own address.
 # - key: only the name of a setting, never a key itself.
 # - local path: the whole path. It allows nothing beneath it. A page address that holds /home/ goes here too.
-# - old version: one past version of one file, by its full git id, after someone has read it. Never for a real leak.
+# - old version: one exact version of one file, past or present, by its full git ID, after a person has read it.
+#   It turns off every rule for the text in that version, keys included. Any change to the file is checked again.
+#   It does not cover the file's name or a commit. Never use it for a real leak.
 email address | ta@wabashtownship79.in.gov | township assistance office, printed on the township's January 2025 checklist
 email address | trustee@wabashtownship79.in.gov | the trustee's office, printed on the township's January 2025 checklist
 key | ANTHROPIC_API_KEY | the usual name of the setting that holds the AI service's key

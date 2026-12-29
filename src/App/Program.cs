@@ -154,16 +154,20 @@ public sealed class Helper : IAsyncDisposable
     /// True if this Windows account can add files to the folder and also change and delete the files already there.
     /// It finds out by trying, and changes nothing. A new file alone proves little, because whoever makes a file
     /// can usually change it. A folder that is missing or empty, or any problem at all, means no.
+    /// Links are never followed, because one that leads back into the folder would never end. A link inside counts
+    /// only as something the account must be able to change too, so that staff can reach the page that names it.
     /// </summary>
     static bool CanChange(string folder)
     {
         try
         {
-            var everything = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = 0 };
-            var files = Directory.GetFiles(folder, "*", everything);
-            return files.Length > 0
-                && files.All(CanChangeAndDelete)
-                && Directory.GetDirectories(folder, "*", everything).Append(folder).All(CanAddTo);
+            var root = new DirectoryInfo(folder);
+            if (IsLink(root)) return false; // what it leads to cannot be judged without following it
+
+            var inside = Inside(root).ToList();
+            return inside.Any(entry => entry is FileInfo && !IsLink(entry))
+                && inside.Where(entry => entry is FileInfo || IsLink(entry)).All(CanChangeAndDelete)
+                && inside.Where(entry => entry is DirectoryInfo && !IsLink(entry)).Append(root).All(CanAddTo);
         }
         catch (Exception)
         {
@@ -171,22 +175,38 @@ public sealed class Helper : IAsyncDisposable
         }
     }
 
-    static bool CanAddTo(string folder)
+    /// <summary>Everything in the folder and the folders in it, hidden ones too. A folder that cannot be read is an error.</summary>
+    static IEnumerable<FileSystemInfo> Inside(DirectoryInfo folder)
+    {
+        var everything = new EnumerationOptions { IgnoreInaccessible = false, AttributesToSkip = 0 };
+        foreach (var entry in folder.EnumerateFileSystemInfos("*", everything))
+        {
+            yield return entry;
+            if (entry is DirectoryInfo inner && !IsLink(inner))
+                foreach (var deeper in Inside(inner)) yield return deeper;
+        }
+    }
+
+    static bool IsLink(FileSystemInfo entry) => entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
+
+    static bool CanAddTo(FileSystemInfo folder)
     {
         // Windows removes this file as soon as it is closed, even if the program is stopped.
         using var trial = new FileStream(
-            Path.Combine(folder, $".access-check-{Guid.NewGuid():N}"),
+            Path.Combine(folder.FullName, $".access-check-{Guid.NewGuid():N}"),
             FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, bufferSize: 1, FileOptions.DeleteOnClose);
         return true;
     }
 
-    static bool CanChangeAndDelete(string file)
+    static bool CanChangeAndDelete(FileSystemInfo entry)
     {
         // .NET cannot ask for permission to delete without deleting, so this asks Windows directly.
         const uint writeAndDelete = 0x40000000 | 0x00010000;
         const uint openExisting = 3;
-        using var opened = CreateFileW(file, writeAndDelete,
-            FileShare.ReadWrite | FileShare.Delete, 0, openExisting, 0, 0);
+        const uint theLinkItself = 0x00200000;
+        const uint allowFolder = 0x02000000;
+        using var opened = CreateFileW(entry.FullName, writeAndDelete,
+            FileShare.ReadWrite | FileShare.Delete, 0, openExisting, theLinkItself | (entry is DirectoryInfo ? allowFolder : 0), 0);
         return !opened.IsInvalid;
     }
 
