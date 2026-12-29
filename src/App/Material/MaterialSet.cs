@@ -28,6 +28,7 @@ public abstract record MaterialState
 public sealed record DocumentInfo(string Title, string Version, DateOnly CopiedOn, string PostedAt);
 
 /// <summary>One line of refer-to-staff.txt. Why is for staff, never for residents.</summary>
+/// <param name="Words">Phrases to look for. The notes at the top of refer-to-staff.txt say how they match.</param>
 public sealed record ReferTopic(string Topic, IReadOnlyList<string> Words, string Why);
 
 /// <param name="Path">For example documents/checklist-2025-01.txt</param>

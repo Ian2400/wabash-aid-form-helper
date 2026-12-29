@@ -134,6 +134,7 @@ public static partial class MaterialStore
         bool practice, DateOnly today)
     {
         var waiting = Stopwatch.StartNew();
+        var before = CurrentRecord(folder, practice, waiting);
         var now = Read(folder, settings, waiting);
         if (now.IsUnread) throw new ApprovalRefusedException(now.Problems);
         var minimum = MinimumAnswersToRead(now, settings, FindApproval(folder, now, practice, waiting, out _));
@@ -160,7 +161,7 @@ public static partial class MaterialStore
             ReviewBy = reviewBy,
             Practice = practice,
             NewDates = [],
-        }, waiting);
+        }, before, waiting);
     }
 
     /// <summary>
@@ -174,6 +175,7 @@ public static partial class MaterialStore
     internal static void Redate(string folder, AskSettings settings, string approverName, DateOnly reviewBy, bool practice, DateOnly today)
     {
         var waiting = Stopwatch.StartNew();
+        var before = CurrentRecord(folder, practice, waiting);
         var now = Read(folder, settings, waiting);
         var approval = FindApproval(folder, now, practice, waiting, out var trouble);
         var reasons = Changes(now, settings, approval, trouble, today);
@@ -182,7 +184,7 @@ public static partial class MaterialStore
 
         // In practice this leaves a real approval alone and writes a practice one.
         NewDate added = new(approverName.Trim(), today, reviewBy);
-        Write(folder, approval! with { NewDates = [.. approval.NewDates, added], Practice = practice }, waiting);
+        Write(folder, approval! with { NewDates = [.. approval.NewDates, added], Practice = practice }, before, waiting);
     }
 
     static DateOnly Today() => DateOnly.FromDateTime(DateTime.Now);
@@ -268,11 +270,23 @@ public static partial class MaterialStore
             .FirstOrDefault();
     }
 
+    static string RecordPath(string folder, bool practice) => Path.Combine(folder, practice ? PracticeApprovalFile : ApprovalFile);
+
+    /// <summary>The record as it is before anything is decided, so that Write can tell if someone else changed it since. Empty if there is none.</summary>
+    static byte[] CurrentRecord(string folder, bool practice, Stopwatch waiting)
+    {
+        var file = RecordPath(folder, practice);
+        if (!Path.Exists(file)) return [];
+        if (TryRead(file, waiting, out var content, out var whyNot)) return content;
+        throw new ApprovalRefusedException([$"{NotSaved} The record of the last approval could not be read. {whyNot}"]);
+    }
+
     static Approval? ReadApproval(string folder, bool practice, Stopwatch waiting, out string? trouble)
     {
         trouble = null;
-        var file = Path.Combine(folder, practice ? PracticeApprovalFile : ApprovalFile);
+        var file = RecordPath(folder, practice);
         if (!Path.Exists(file)) return null;
+        var waitingForRecord = new Stopwatch(); // its own, or a load that already waited for a page would not look twice
         while (true)
         {
             if (!TryRead(file, waiting, out var content, out var whyNot))
@@ -295,36 +309,53 @@ public static partial class MaterialStore
             catch (JsonException)
             {
                 // Someone may be approving right now, with the record half written, so look again.
-                if (!WaitALittle(waiting, PatienceWithRecord)) break;
+                waitingForRecord.Start();
+                if (!WaitALittle(waitingForRecord, PatienceWithRecord)) break;
             }
         }
         trouble = "The record of the last approval is damaged, so it does not count.";
         return null;
     }
 
+    const string NotSaved = "The approval was not saved and does not count.";
+    internal const long PlaceOfLock = 1L << 62;
+
     /// <summary>
     /// Writes the record in place. A new file moved here from elsewhere would keep the access rights of the place it came
     /// from, and the residents' Windows account might then not be able to read it.
+    /// One writer at a time, in this program or another: the lock is on a byte far past the end, so it keeps no reader out.
     /// </summary>
-    static void Write(string folder, Approval approval, Stopwatch waiting)
+    /// <param name="expected">The record this approval was decided on. If it is no longer that, someone else was first.</param>
+    static void Write(string folder, Approval approval, byte[] expected, Stopwatch waiting)
     {
-        var path = Path.Combine(folder, approval.Practice ? PracticeApprovalFile : ApprovalFile);
+        if (OperatingSystem.IsMacOS()) throw new PlatformNotSupportedException("Files cannot be locked in part there.");
+        var path = RecordPath(folder, approval.Practice);
         var content = JsonSerializer.SerializeToUtf8Bytes(approval, Json);
         while (true)
         {
             try
             {
                 using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, SharedWithAll);
-                var before = new byte[file.Length];
-                file.ReadExactly(before);
+                file.Lock(PlaceOfLock, 1);
                 try
                 {
-                    Replace(file, content);
+                    var before = new byte[file.Length];
+                    file.ReadExactly(before);
+                    if (!before.AsSpan().SequenceEqual(expected))
+                        throw new ApprovalRefusedException([$"{NotSaved} Someone else approved at the same moment. Look at the page again before you decide."]);
+                    try
+                    {
+                        Replace(file, content);
+                    }
+                    catch (IOException)
+                    {
+                        Replace(file, before); // for example a full disk: keep the last approval if at all possible
+                        throw;
+                    }
                 }
-                catch (IOException)
+                finally
                 {
-                    Replace(file, before); // for example a full disk: keep the last approval if at all possible
-                    throw;
+                    file.Unlock(PlaceOfLock, 1);
                 }
                 return;
             }
@@ -332,8 +363,8 @@ public static partial class MaterialStore
             {
                 if (error is IOException && WaitALittle(waiting)) continue;
                 throw new ApprovalRefusedException([error is IOException
-                    ? "The approval was not saved and does not count. Close other programs that use the material folder, check that the disk is not full, and try again."
-                    : "The approval was not saved and does not count. This Windows account is not allowed to change the record, or the record is marked read-only."]);
+                    ? $"{NotSaved} Close other programs that use the material folder, check that the disk is not full, and try again."
+                    : $"{NotSaved} This Windows account is not allowed to change the record, or the record is marked read-only."]);
             }
         }
     }
@@ -368,14 +399,16 @@ public static partial class MaterialStore
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
                 if (error is IOException && WaitALittle(waiting)) continue;
-                whyNot = error is IOException
-                    ? "Another program may be using it. Try again."
-                    : "This Windows account is not allowed to read it. Ask the person who looks after this computer.";
+                whyNot = WhyNot(error);
                 content = [];
                 return false;
             }
         }
     }
+
+    static string WhyNot(Exception error) => error is IOException
+        ? "Another program may be using it. Try again."
+        : "This Windows account is not allowed to read it. Ask the person who looks after this computer.";
 
     static bool WaitALittle(Stopwatch waiting, TimeSpan? limit = null)
     {
@@ -409,9 +442,14 @@ public static partial class MaterialStore
                 }
             }
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception error) when (error is DirectoryNotFoundException or ArgumentException)
         {
-            problems.Add("The material folder is missing or cannot be read.");
+            problems.Add("The material folder is missing.");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // What is in it is not known, so its files must not be reported as removed.
+            unread.Add($"The material folder, or a folder in it, could not be opened. {WhyNot(error)}");
         }
 
         problems.AddRange(NameProblems(hashes.Keys));

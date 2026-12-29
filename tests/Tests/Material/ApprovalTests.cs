@@ -287,6 +287,109 @@ public sealed class ApprovalTests : IDisposable
         Assert.IsType<MaterialState.Approved>(Load().State);
     }
 
+    [Theory]
+    [InlineData("documents")]
+    [InlineData("")]
+    public void Check19_AFolderThisAccountMayNotOpenIsNotReportedAsRemovedFiles(string path)
+    {
+        Approve();
+        var closed = new DirectoryInfo(At(path));
+        var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory, AccessControlType.Deny);
+        var rights = closed.GetAccessControl();
+        rights.AddAccessRule(rule);
+        closed.SetAccessControl(rights);
+        try
+        {
+            var reason = Assert.Single(Changes(Load()));
+            Assert.Contains("could not be opened", reason);
+            Assert.Contains("not allowed", reason);
+            Assert.Null(Load().ExplanationFor("name"));
+            Assert.Throws<ApprovalRefusedException>(() => Approve(GoodReport()));
+        }
+        finally
+        {
+            rights.RemoveAccessRule(rule);
+            closed.SetAccessControl(rights);
+        }
+        Assert.IsType<MaterialState.Approved>(Load().State);
+    }
+
+    /// <summary>Two people press the button together, many times. Returns how many of the presses were saved.</summary>
+    static int AtTheSameMoment(int rounds, Action<string> sign, Action afterEach)
+    {
+        // Names of different lengths, because a short record over a long one is what left damage behind.
+        string[] names = ["Al", "Somebody With A Much Longer Made-up Name"];
+        var saved = 0;
+        for (var round = 0; round < rounds; round++)
+        {
+            using var together = new Barrier(names.Length);
+            var savedNow = 0;
+            Parallel.ForEach(names, new ParallelOptions { MaxDegreeOfParallelism = names.Length }, name =>
+            {
+                together.SignalAndWait();
+                try
+                {
+                    sign(name);
+                    Interlocked.Increment(ref savedNow);
+                }
+                catch (ApprovalRefusedException refused)
+                {
+                    Assert.Contains("not saved", refused.Message);
+                }
+            });
+            Assert.InRange(savedNow, 1, 2);
+            saved += savedNow;
+            afterEach();
+        }
+        return saved;
+    }
+
+    [Fact]
+    public void Check19_TwoApprovalsAtTheSameMomentLeaveOneGoodRecord()
+    {
+        const int rounds = 50;
+        var saved = AtTheSameMoment(rounds, name => Approve(approver: name), () =>
+        {
+            Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+            File.Delete(At(MaterialStore.ApprovalFile)); // start again from no record
+        });
+        Assert.True(saved < 2 * rounds, "never two at the same moment, so this proved nothing");
+    }
+
+    [Fact]
+    public async Task Check20_NewDatesAtTheSameMomentAreNeverLostAndLoadingStillWorks()
+    {
+        const int rounds = 30;
+        Approve();
+        using var stop = new CancellationTokenSource();
+        var loading = Task.Run(() =>
+        {
+            var loads = 0;
+            for (; !stop.IsCancellationRequested; loads++) Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+            return loads;
+        }, TestContext.Current.CancellationToken);
+
+        var saved = AtTheSameMoment(rounds, name => MaterialStore.Redate(folder, Settings, name, ReviewBy, practice: false, Today), () => { });
+        await stop.CancelAsync();
+
+        Assert.True(await loading > 10);
+        // Every date that was reported as saved is in the record, and no other.
+        Assert.Equal(saved, File.ReadAllText(At(MaterialStore.ApprovalFile)).Split("\"SignedOn\"").Length - 1);
+        Assert.True(saved < 2 * rounds, "never two at the same moment, so this proved nothing");
+    }
+
+    [Fact]
+    public void Check19_WhileSomeoneElseIsSavingAnApprovalIsRefusedAndLoadingWorks()
+    {
+        Approve();
+        using var other = new FileStream(At(MaterialStore.ApprovalFile), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+        if (!OperatingSystem.IsMacOS()) other.Lock(MaterialStore.PlaceOfLock, 1);
+
+        Assert.Contains("not saved", Assert.Throws<ApprovalRefusedException>(() => Approve(approver: "Someone Else")).Message);
+        Assert.Equal(new MaterialState.Approved(ReviewBy), Load().State);
+        Assert.True(CanChange(folder), "staff were taken for residents");
+    }
+
     [Fact]
     public void Check19_AFileInUseForAMomentIsWaitedFor()
     {
