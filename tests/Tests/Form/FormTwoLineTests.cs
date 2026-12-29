@@ -52,7 +52,6 @@ public class FormTwoLineTests
         Assert.True((outside, touching) == (0, 0), $"page {page}: {outside} dots outside, {touching} against print");
     }
 
-
     [Fact]
     public async Task Check08_NothingCutOff_SixLongAddressesTakeTwoLinesEach()
     {
@@ -203,9 +202,23 @@ public class FormTwoLineTests
     [InlineData("relative.contact", 1, "(765) 555-0142 or (765) 555-0187", "(765) 555-0142 or")]
     [InlineData("relative.contact", 1, "765 555 0142 or 765 555 0187", "765 555 0142 or")]
     [InlineData("relative.contact", 1, "765 - 555 - 0142 or 765 - 555 - 0187", "765 - 555 - 0142 or")]
+    [InlineData("property.years-owned", 0, "about 3 1/2", "about")]
+    [InlineData("debt.last-paid", 0, "we paid for about 1 1/2 months", "we paid for about")]
+    [InlineData("payment.amount", 0, "it came to $2 million", "it came to")]
+    [InlineData("payment.amount", 0, "it came to $5 Thousand", "it came to")]
+    [InlineData("payment.amount", 0, "it comes to $2 hundred", "it comes to")]
+    [InlineData("payment.amount", 0, "it all came to $5 k", "it all came to")]
+    [InlineData("payment.amount", 0, "it was $1,200 .50", "it was")]
+    [InlineData("payment.amount", 0, "it came to $1 ,200", "it came to")]
+    [InlineData("payment.amount", 0, "between $50 -$75", "between")]
+    [InlineData("payment.amount", 0, "between $50 - $75", "between $50 -")]
+    [InlineData("payment.amount", 0, "it came to $1. 200", "it came to")]
+    [InlineData("relative.contact", 1, "765 555. 0142 or 765 555. 0187", "765 555. 0142 or")]
     // These may be parted.
     [InlineData("debt.purchased", 0, "December 15, 2026", "December 15,")]
     [InlineData("debt.last-paid", 0, "12/1, 12/8, 12/15, 12/22", "12/1,")]
+    [InlineData("debt.last-paid", 0, "12/1 12/8 12/15 12/22", "12/1 12/8 12/15")]
+    [InlineData("debt.last-paid", 0, "12/15 12/22 1/5 1/8", "12/15 12/22 1/5")]
     [InlineData("relative.address", 1, "Apt 4, 200 Main Street, North Manchester, IN", "Apt 4, 200 Main Street,")]
     // Words the person put on two lines stay as they were.
     [InlineData("relative.contact", 0, "(765) 555-0142 Ana\n765 555-0187 Luis", "(765) 555-0142 Ana")]
@@ -221,6 +234,7 @@ public class FormTwoLineTests
     [InlineData("payment.amount", "$1 200 000 000 000 000")]
     [InlineData("relative.contact", "765 555 0142 765 555 0187")]
     [InlineData("debt.purchased", "12 / 15 / 2026 / 12 / 16")]
+    [InlineData("property.years-owned", "about 3 1/2 years")] // too narrow for "3 1/2 years"
     public void Check08_NothingCutOff_WithNoOtherBreakANumberIsReported(string id, string text) =>
         Assert.Equal([(id, Reason.TooLong)], FormFiller.WouldNotPrint(Map, With((id, 0, text))).Select(left => (left.FieldId, left.Reason)));
 
